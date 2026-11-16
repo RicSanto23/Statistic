@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework 6: Statistical independence and the chi-square test</title>
+<meta name="description" content="Homework 6 by Riccardo Santoni: the contingency table of the 1973 Berkeley graduate admissions, marginal and conditional frequencies, expected counts under independence, Pearson's chi-square with exact p-values and a permutation test, and why the association between gender and admission is not causal.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' fill='%23C3C6C1'/><rect x='4' y='4' width='80' height='80' fill='%231F2120'/><text x='44' y='62' font-size='44' text-anchor='middle' font-family='Georgia,serif' fill='%23F8F8F6'>χ²</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  /* neutral greys; colour only where it carries meaning */
+  --paper: #ECEDEA;
+  --paper-2: #E3E4E0;
+  --sheet: #F8F8F6;
+  --ink: #1F2120;
+  --muted: #5E625F;
+  --rule: #CDD0CB;
+  --line: #2B2E2C;
+  --on-fill: #1F2120;
+  --key: #1F7A6C;    --key-fill: #EAF3EF;  --key-soft: rgba(31, 122, 108, .12); --key-deep: #1A6E61;
+  --pub: #B33A5C;    --pub-fill: #F7E7EC;
+  --step: #B87C12;   --step-fill: #F5EDD8; --step-ink: #8F6008;
+  --hash: #5B52C4;   --hash-fill: #E4E2F5;
+  --shadow-c: #C3C6C1;
+  --sh-sm: 2px 2px 0 var(--shadow-c);
+  --sh: 4px 4px 0 var(--shadow-c);
+  --sh-lg: 6px 6px 0 var(--shadow-c);
+  --bw: 1.5px;
+  --display: "Gloock", "Bodoni 72", Didot, "Times New Roman", serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* canvas labels */
+  --text: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="dark"] {
+  --paper: #161A20; --paper-2: #1C2128; --sheet: #20262E; --ink: #E8ECEF; --muted: #A0A9B3; --rule: #333B45; --line: #5E6873; --on-fill: #E8ECEF;
+  --key: #5FD0BC; --key-fill: #1E3B38; --key-deep: #5FD0BC; --pub: #F291AD; --pub-fill: #43273A;
+  --step: #E9C066; --step-ink: #E9C066; --step-fill: #3E3423; --hash: #AFA9F7; --hash-fill: #2C2B4C;
+  --shadow-c: #0B0D11;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html, body { overflow-x: clip; }
+body {
+  margin: 0; background-color: var(--paper); color: var(--ink);
+  font-family: var(--text); font-size: 17px; line-height: 1.62; -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+img, canvas, svg { max-width: 100%; display: block; }
+a { color: var(--ink); text-decoration-color: var(--key); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--key-soft); }
+:focus-visible { outline: 3px dashed var(--hash); outline-offset: 3px; }
+::selection { background: var(--step-fill); color: var(--on-fill); }
+p { margin: 0 0 1rem; }
+
+/* custom scrollbars: thick, inked, mint thumb */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 13px; height: 13px; }
+::-webkit-scrollbar-track { background: var(--paper-2); border-left: 2px solid var(--line); }
+::-webkit-scrollbar-thumb { background: var(--key-fill); border: 2.5px solid var(--line); }
+::-webkit-scrollbar-thumb:hover { background: var(--step-fill); }
+::-webkit-scrollbar-corner { background: var(--paper-2); }
+
+/* math stays in a textbook serif */
+.m { font-family: var(--math); font-style: italic; font-size: 1.07em; }
+.m b, .m strong { font-weight: 600; }
+.mk { color: var(--key-deep); }
+
+.formula {
+  font-family: var(--math); font-size: 1.12rem; line-height: 1.9; margin: 1.2rem 0; padding: .9rem 1.2rem; overflow-x: auto;
+  background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh);
+  border-left: 12px solid var(--key-fill);
+}
+.formula i { font-style: italic; }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); border-bottom: var(--bw) solid var(--line); }
+.bar-in { max-width: 1320px; margin: 0 auto; padding: .6rem 1.5rem; display: flex; gap: 1.4rem; align-items: center; }
+.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--ink); flex: none; }
+.brand:hover { background: none; }
+.brand-mark {
+  width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-family: var(--display); font-size: 1.5rem;
+  background: var(--key-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.brand-txt { font-family: var(--display); font-size: 1.25rem; line-height: 1; }
+.brand-txt small { display: block; font-family: var(--mono); font-size: .62rem; color: var(--muted); margin-top: .25rem; letter-spacing: .02em; }
+.nav { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin-left: auto; min-width: 0; padding: 4px 6px 7px 2px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  font-family: var(--mono); font-size: .76rem; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap;
+  padding: .38rem .7rem; border: 2px solid transparent;
+}
+.nav a .n { color: var(--key-deep); font-weight: 800; margin-right: .35rem; }
+.nav a:hover { background: var(--sheet); border-color: var(--line); }
+.nav a.on { background: var(--step-fill); color: var(--on-fill); border-color: var(--line); box-shadow: var(--sh-sm); }
+.nav a.on .n { color: var(--on-fill); }
+.theme-btn {
+  width: 2.4rem; height: 2.4rem; flex: none; cursor: pointer; font-size: 1.05rem; color: var(--on-fill);
+  background: var(--hash-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.theme-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 1.5rem; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h2 { font-family: var(--display); font-size: clamp(2.1rem, 3.4vw, 2.9rem); line-height: 1.02; letter-spacing: -.01em; }
+h3 { font-family: var(--display); font-size: 1.65rem; line-height: 1.1; margin: 2.8rem 0 .9rem; }
+.lede { color: var(--muted); font-size: 1rem; margin: .9rem 0 0; }
+.prose { max-width: 68ch; }
+.prose p { margin: 0 0 1rem; }
+.small { font-size: .9rem; color: var(--muted); }
+
+/* ---------- hero: asymmetric, overlapping ---------- */
+.hero { padding-block: 3.2rem 4.2rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 3.5rem; align-items: center; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
+.pill { font-family: var(--mono); font-size: .72rem; font-weight: 600; padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--line); box-shadow: var(--sh-sm); }
+.pill-key { background: var(--key-fill); color: var(--on-fill); }
+.hero h1 { font-family: var(--display); font-size: clamp(3rem, 7.4vw, 6.4rem); line-height: .92; letter-spacing: -.02em; }
+.hero h1 .h-priv, .hero h1 .h-pub { display: inline-block; padding: .02em .18em .1em; border: var(--bw) solid var(--line); box-shadow: var(--sh); color: var(--on-fill); }
+.hero h1 .h-priv { background: var(--key-fill); transform: rotate(-1.5deg); }
+.hero h1 .h-pub { background: var(--pub-fill); transform: rotate(1deg); margin-left: .5em; }
+.hero h1 .arrow { display: block; font-family: var(--mono); font-size: max(.72rem, .17em); letter-spacing: .01em; line-height: 1.4; color: var(--muted); margin: .9em 0 .9em .4em; }
+.hero h1 .arrow::before { content: "↳ "; color: var(--ink); }
+.hero-lede { font-size: 1.08rem; max-width: 50ch; margin: 2rem 0 1.6rem; }
+
+.hero-visual { position: relative; padding: 1.2rem 1.6rem 0 0; }
+.window { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg); transform: rotate(1.2deg); }
+.window-bar { display: flex; align-items: center; gap: .8rem; padding: .5rem .8rem; border-bottom: var(--bw) solid var(--line); background: var(--step-fill); color: var(--on-fill); font-family: var(--mono); font-size: .72rem; font-weight: 600; }
+.wb-dots { display: flex; gap: .35rem; }
+.wb-dots i { width: .8rem; height: .8rem; border: 2px solid var(--on-fill); background: var(--sheet); border-radius: 50%; }
+.wb-dots i:nth-child(1) { background: var(--pub-fill); } .wb-dots i:nth-child(2) { background: var(--key-fill); }
+.wb-meta { margin-left: auto; opacity: .75; }
+
+.sticker { position: absolute; z-index: 2; font-family: var(--mono); font-weight: 800; font-size: 1rem; color: var(--on-fill); padding: .55rem .8rem; border: var(--bw) solid var(--line); box-shadow: var(--sh); line-height: 1.2; }
+.sticker small { display: block; font-size: .62rem; font-weight: 500; opacity: .8; }
+
+.sticker-k { background: var(--key-fill); left: -2.6rem; top: -1.5rem; transform: rotate(-5deg); }
+
+/* ---------- summary ---------- */
+#summary { padding-block: 4.2rem 0; }
+.summary-box { position: relative; max-width: 62rem; margin-left: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: 10px 10px 0 var(--pub-fill), 10px 10px 0 2.5px var(--line); padding: 2rem 2.3rem 1.2rem; }
+.summary-box h2 { margin-bottom: 1rem; }
+.summary-text { max-width: 70ch; }
+.sum-sticker { position: absolute; top: -1.2rem; left: -1.2rem; font-family: var(--mono); font-weight: 800; font-size: .9rem; padding: .35rem .7rem; color: var(--on-fill); background: var(--step-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); transform: rotate(-8deg); }
+
+/* ---------- task sections: sticky sidebar + content ---------- */
+section.task { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 3rem; padding-block: 6rem 1rem; align-items: start; }
+.task-head { position: sticky; top: 6.2rem; display: flex; flex-direction: column; gap: 0; }
+.task-num {
+  width: 5.6rem; height: 5.6rem; display: grid; place-items: center; margin-bottom: 1.2rem;
+  font-family: var(--display); font-size: 3.6rem; line-height: 1; color: var(--on-fill);
+  background: var(--key-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-4deg);
+}
+section.task:nth-of-type(2n) .task-num { background: var(--pub-fill); transform: rotate(3deg); }
+
+.task-head .lede { font-size: .95rem; }
+.task-body { min-width: 0; }
+.task-body > :first-child { margin-top: 0; }
+
+/* sub-navigation inside the sidebar */
+.subnav { display: flex; flex-direction: column; gap: .35rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 2px dashed var(--line); }
+.subnav a { font-family: var(--mono); font-size: .72rem; font-weight: 500; text-decoration: none; padding: .3rem .55rem; border: 2px solid transparent; }
+.subnav a::before { content: "→ "; color: var(--key); }
+.subnav a:hover { background: var(--sheet); border-color: var(--line); box-shadow: var(--sh-sm); }
+
+/* ---------- panels ---------- */
+
+/* ---------- controls: chunky, inked ---------- */
+.controls {
+  display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; align-items: flex-end; margin: 1.4rem 0 1.6rem;
+  padding: 1.1rem 1.2rem 1.25rem; background: var(--paper-2); border: var(--bw) dashed var(--line);
+}
+.field { display: flex; flex-direction: column; gap: .35rem; font-family: var(--mono); font-size: .68rem; font-weight: 600; color: var(--muted); }
+.field label { color: var(--ink); }
+.field label .m { font-size: 1.2em; }
+select, input[type=number], input[type=text] {
+  font-family: var(--mono); font-size: .86rem; font-weight: 500; color: var(--ink);
+  background-color: var(--sheet); border: var(--bw) solid var(--line); border-radius: 0; padding: .6rem .75rem;
+  min-width: 7.5rem; box-shadow: var(--sh-sm); transition: transform .1s, box-shadow .1s;
+}
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.4rem; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--key-fill), var(--key-fill));
+  background-position: calc(100% - 1.15rem) 52%, calc(100% - .8rem) 52%, 100% 0;
+  background-size: 6px 6px, 6px 6px, 1.95rem 100%; background-repeat: no-repeat;
+}
+select:focus, input[type=number]:focus, input[type=text]:focus { outline: none; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--hash); }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 10rem; height: 2.6rem; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; background: var(--key-fill); border: 2.5px solid var(--line); box-shadow: 2px 2px 0 var(--shadow-c); }
+input[type=range]::-moz-range-track { height: 6px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 0; background: var(--key-fill); border: 2.5px solid var(--line); }
+button.btn {
+  font-family: var(--mono); font-weight: 700; font-size: .8rem; cursor: pointer; color: var(--on-fill);
+  border: var(--bw) solid var(--line); border-radius: 0; padding: .7rem 1.1rem; background: var(--key-fill); box-shadow: var(--sh);
+  transition: transform .1s, box-shadow .1s;
+}
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-c); }
+button.btn:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: none; }
+button.btn:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { button.btn, select, input { transition: none; } }
+
+/* ---------- the toy public key ---------- */
+.result {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; margin: 1.8rem 0 2rem;
+  padding: 1.4rem 1.6rem 1.2rem; background: var(--pub-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg);
+}
+
+/* ---------- facts: stat tiles ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .9rem; margin: .4rem 0 1.2rem; }
+.fact { position: relative; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .8rem .9rem .7rem; }
+.fact::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--key-fill); border-bottom: 2px solid var(--line); }
+.fact:nth-child(2n)::before { background: var(--hash-fill); }
+.fact b { display: block; font-family: var(--mono); font-weight: 800; font-size: 1.55rem; margin-top: .3rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fact span { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.5; display: block; }
+.fact.warn::before { background: var(--step-fill); }
+.fact.warn b { color: var(--step-ink); }
+
+/* point chips */
+
+/* ---------- tables as infographics ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.two h3 { margin-top: 1rem; font-size: 1.35rem; }
+.scroll { overflow-x: auto; }
+.tbl-box { max-height: 26rem; overflow: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-family: var(--mono); font-size: .74rem; }
+th, td { padding: .55rem .75rem; text-align: left; vertical-align: top; border-bottom: 1.5px solid var(--rule); }
+th { position: sticky; top: 0; z-index: 1; background: var(--ink); color: var(--paper); font-weight: 700; font-size: .7rem; border-bottom: var(--bw) solid var(--line); }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--key-fill) 9%, var(--sheet)); }
+tbody tr { transition: background-color .12s; }
+tbody tr:hover td { background: var(--step-fill); color: var(--on-fill); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--on-fill); font-weight: 800; border-block: 2px solid var(--line); }
+tr.zero td { color: var(--muted); font-style: italic; }
+
+/* ---------- visualiser ---------- */
+
+/* operation list as a terminal */
+
+.legend { display: flex; flex-wrap: wrap; gap: .45rem; font-family: var(--mono); font-size: .66rem; color: var(--ink); }
+.legend > span { display: inline-block; padding: .25rem .55rem; background: var(--sheet); border: 2px solid var(--line); }
+.legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .4rem; border: 1.5px solid var(--line); vertical-align: -.1rem; }
+.legend i.line { height: .3rem; width: 1.3rem; border-radius: 0; }
+.legend i.dash { height: 0; width: 1.3rem; border: 0; border-top: 2px dashed var(--ink); background: none !important; }
+
+/* ---------- statistics ---------- */
+
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-top: 1rem; }
+.chart { display: flex; flex-direction: column; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.chart.wide { grid-column: 1 / -1; }
+.chart h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.22rem; line-height: 1.15; padding: .75rem 1rem .6rem; border-bottom: var(--bw) solid var(--line); background: color-mix(in srgb, var(--key-fill) 22%, var(--sheet)); }
+.chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: color-mix(in srgb, var(--hash-fill) 30%, var(--sheet)); }
+.chart .look { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.6; margin: .7rem 1rem .4rem; }
+.chart canvas { width: calc(100% - 1.4rem); height: 240px; margin: 0 .7rem; }
+.chart.wide canvas { height: 260px; }
+.chart .verdict { font-size: .86rem; margin: .7rem 1rem 1rem; padding: .65rem .8rem; background: var(--paper-2); border: 2px dashed var(--line); }
+.status { font-family: var(--mono); font-size: .72rem; color: var(--muted); min-height: 1.4em; }
+
+/* scoreboard and other tables */
+.score td.hs { white-space: nowrap; }
+
+.score td.hs { color: var(--hash); font-weight: 800; }
+
+.score td.apart { white-space: nowrap; font-weight: 800; }
+.score td.apart.y::before { content: ""; display: inline-block; width: .7rem; height: .7rem; background: var(--step-fill); border: 2px solid var(--line); margin-right: .45rem; vertical-align: -.1rem; }
+.score td.apart.n { color: var(--muted); font-weight: 500; }
+.score tr.group td, .score tr.group:hover td { background: var(--key-fill) !important; color: var(--on-fill); font-weight: 800; font-size: .7rem; border-block: 2px solid var(--line); }
+tbody tr:hover td.hs { color: var(--on-fill); }
+
+  
+
+.rel { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); padding: 1rem 1.1rem; }
+.rel:nth-child(2) { transform: translateY(1rem); }
+
+.rel p { font-size: .84rem; color: var(--muted); margin: 0; }
+
+.callout { position: relative; max-width: 66ch; margin: 1.6rem 0; padding: .9rem 1.1rem; background: var(--step-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-.6deg); }
+.callout strong { font-family: var(--mono); font-size: .82rem; }
+
+/* section 5 output: a block explorer */
+
+footer { margin-top: 6rem; padding-block: 1.6rem 3rem; border-top: var(--bw) solid var(--line); font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+footer strong { color: var(--ink); background: var(--key-fill); color: var(--on-fill); padding: 0 .3rem; }
+
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.4px); }
+.hero h1 .h-priv, .hero h1 .h-pub, .window, .sticker, .task-num, section.task:nth-of-type(2n) .task-num,
+.sum-sticker, .callout, .rel:nth-child(2) { transform: none; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-width: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+a:hover { background: none; color: var(--key); }
+
+/* top bar */
+.brand-mark { background: var(--ink); color: var(--paper); box-shadow: none; }
+.nav a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+.nav a.on .n { color: var(--paper); }
+.theme-btn { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-sm); }
+
+/* hero */
+.pill { box-shadow: none; }
+.pill-key { background: var(--sheet); color: var(--key); }
+.hero h1 .h-priv, .hero h1 .h-pub { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); padding-left: .3em; }
+.hero h1 .h-priv { border-left: .14em solid var(--key); }
+.hero h1 .h-pub { border-left: .14em solid var(--pub); }
+
+.window-bar { background: var(--paper-2); color: var(--ink); }
+.wb-dots i, .wb-dots i:nth-child(1), .wb-dots i:nth-child(2) { background: var(--sheet); border-color: var(--muted); }
+.sticker { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); }
+ 
+.sticker-k { border-left: 6px solid var(--key); } .sticker-k small { color: var(--key); opacity: 1; }
+
+/* summary */
+.summary-box { box-shadow: var(--sh-lg); }
+.sum-sticker { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+/* sticky sidebar number tiles */
+.task-num, section.task:nth-of-type(2n) .task-num {
+  background: var(--sheet); color: var(--ink); box-shadow: var(--sh);
+}
+.subnav { border-top-style: solid; border-top-color: var(--rule); }
+
+/* controls */
+.controls { background: var(--paper-2); border: var(--bw) solid var(--rule); }
+select { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--paper-2), var(--paper-2)); }
+select:focus, input[type=number]:focus, input[type=text]:focus { box-shadow: 4px 4px 0 var(--key); }
+input[type=range]::-webkit-slider-thumb { background: var(--ink); box-shadow: none; }
+input[type=range]::-moz-range-thumb { background: var(--ink); }
+button.btn { background: var(--ink); color: var(--paper); box-shadow: var(--sh-sm); }
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { box-shadow: 5px 5px 0 var(--shadow-c); }
+
+/* results and numbers */
+.result { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-lg); border-left: 10px solid var(--pub); }
+
+.fact::before, .fact:nth-child(2n)::before { background: var(--paper-2); border-bottom-color: var(--rule); }
+.fact.warn::before { background: var(--step-fill); }
+
+/* tables */
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3.5%, var(--sheet)); }
+tbody tr:hover td { background: var(--paper-2); color: var(--ink); }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--pub); }
+
+.score tr.group td, .score tr.group:hover td { background: var(--paper-2) !important; color: var(--ink); }
+.score td.apart.y::before { background: var(--ink); border-color: var(--ink); }
+ tbody tr:hover td.hs { color: var(--hash); }
+
+/* visualiser */
+
+/* charts and cards */
+.chart h4, .chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: var(--paper-2); }
+.chart .verdict { border-style: solid; border-color: var(--rule); }
+
+.callout { background: var(--sheet); color: var(--ink); border-left: 8px solid var(--step); box-shadow: var(--sh); }
+
+footer strong { background: none; color: var(--ink); padding: 0; }
+
+/* =====================================================================
+   EXERCISE 1.2 COMPONENTS, in the same calm design system as exercise 1.1.
+   One colour per kind of operation (the script reads these as #rrggbb).
+   ===================================================================== */
+:root { --c-hash: #5B52C4; --c-sum: #2A6399;
+}
+:root[data-theme="dark"] { --c-hash: #AFA9F7; --c-sum: #79B4E8; }
+
+.brand-mark { font-family: var(--mono); font-size: .95rem; font-weight: 800; }
+
+/* kind-of-operation chips */
+.cat { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .6rem; font-weight: 700; padding: .2rem .5rem; border: 1.5px solid currentColor; background: var(--sheet); white-space: nowrap; }
+.cat::before { content: ""; width: .5rem; height: .5rem; background: currentColor; }
+  
+.cat.hash { color: var(--c-hash); } .cat.sum { color: var(--c-sum); } 
+
+/* hero: the pipeline inside the window */
+
+.hero-visual .window { max-width: 520px; margin-left: auto; }
+
+/* the lab */
+
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+
+/* building blocks */
+
+/* tables with sentences in them */
+.why td { font-family: var(--text); font-size: .86rem; }
+
+/* statistics */
+
+.toggle { display: inline-flex; border: var(--bw) solid var(--line); background: var(--sheet); }
+.toggle button { font-family: var(--mono); font-size: .66rem; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: .35rem .7rem; cursor: pointer; }
+.toggle button + button { border-left: var(--bw) solid var(--line); }
+.toggle button.on { background: var(--ink); color: var(--paper); }
+
+/* history */
+
+ 
+
+.pad { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .35rem; }
+.pad span { font-family: var(--mono); font-size: .62rem; padding: .1rem .3rem; background: var(--paper-2); border: 1.5px solid var(--rule); }
+.pad span.d { background: var(--c-hash); color: var(--sheet); border-color: var(--c-hash); font-weight: 800; }
+.pad span.e { background: var(--key); color: var(--sheet); border-color: var(--key); font-weight: 800; }
+
+/* why several */
+.why td, .why th { text-align: center; }
+.why td:first-child, .why th:first-child { text-align: left; }
+.why td.y::before { content: ""; display: inline-block; width: .8rem; height: .8rem; background: var(--key); border: 1.5px solid var(--line); }
+
+@media (max-width: 900px) {
+  
+  
+  
+  
+  
+  .hero-visual .window { margin-left: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wb-meta { display: none; }
+  .window-bar { min-width: 0; }
+  .wb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* link back to the course home page */
+.home-link { flex: none; font-family: var(--mono); font-size: .7rem; font-weight: 700; color: var(--ink); text-decoration: none; padding: .38rem .65rem; background: var(--sheet); border: 1.5px solid var(--line); box-shadow: var(--sh-sm); white-space: nowrap; }
+.home-link:hover { color: var(--key); background: var(--sheet); }
+
+/* ---------- print ---------- */
+@media print {
+  .bar, .controls, .subnav, .theme-btn, button, .sticker { display: none !important; }
+  body { background: #fff; color: #000; font-size: 10.5pt; }
+  section.task { display: block; padding-block: 1.5rem .5rem; }
+  .task-head { position: static; }
+  .chart, .rel, .result, table, .summary-box { break-inside: avoid; }
+  .tbl-box { max-height: none !important; overflow: visible !important; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  section.task { grid-template-columns: 1fr; gap: 1.6rem; padding-block: 4.5rem 1rem; }
+  .task-head { position: static; }
+  .task-num { width: 4.4rem; height: 4.4rem; font-size: 2.8rem; }
+  .subnav { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .hero-grid, .two { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .rel:nth-child(2) { transform: none; }
+  .hero-visual { max-width: 460px; padding-right: 1rem; }
+  .sticker-k { left: auto; right: -.4rem; top: -.4rem; }
+  .brand-txt small { display: none; }
+  
+}
+@media (max-width: 640px) {
+  .brand-txt { display: none; }
+  .nav { margin-left: 0; }
+  .hero h1 .h-pub { margin-left: 0; margin-top: .1em; }
+  .summary-box { padding: 1.8rem 1.2rem 1rem; box-shadow: 6px 6px 0 var(--pub-fill), 6px 6px 0 2.5px var(--line); }
+  .controls { padding: .9rem; }
+  .field { max-width: 100%; }
+  select, input[type=number], input[type=text] { max-width: 100%; }
+}
+
+/* =====================================================================
+   HOMEWORK 4 COMPONENTS — Welford's formulas, sampling mean and variance.
+   Same calm neobrutalist system as the other pages.
+   Colour meanings on this page: teal = the sample mean, raspberry = the sample
+   variance (divisor n−1), indigo = the alternative being compared (divisor n,
+   the textbook formula, the z-interval), dashed ink = exact theory,
+   amber = the step being looked at.
+   ===================================================================== */
+[hidden] { display: none !important; }
+.brand-mark { font-family: var(--display); font-size: 1.4rem; font-weight: 400; }
+
+/* hero window: the three core lines and the running means */
+.hcode { margin: 0; padding: .9rem 1.1rem .8rem; font-family: var(--mono); font-size: .86rem; line-height: 1.75; background: var(--sheet); border-bottom: var(--bw) solid var(--line); overflow-x: auto; }
+.hcode .c { color: var(--muted); }
+.hero-plot { display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--sheet); }
+.hplot-cap { font-family: var(--mono); font-size: .66rem; color: var(--muted); line-height: 1.55; margin: 0; max-width: none; padding: .5rem .9rem .6rem; background: var(--sheet); border-top: 1.5px solid var(--rule); }
+
+/* code listings */
+.codebox { margin: 1.2rem 0; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.codebox .cb-title { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .66rem; font-weight: 700; padding: .45rem .85rem; border-bottom: var(--bw) solid var(--line); background: var(--paper-2); }
+.codebox .cb-title span:last-child { font-weight: 500; color: var(--muted); }
+.codebox pre { margin: 0; padding: .8rem 0; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.8; tab-size: 2; }
+.codebox pre .ln { display: block; padding: 0 1rem; white-space: pre; }
+.codebox pre .ln.core { background: var(--step-fill); color: var(--on-fill); border-left: 5px solid var(--step); padding-left: calc(1rem - 5px); font-weight: 600; }
+.codebox pre .cm { color: var(--muted); font-weight: 400; }
+.codebox pre .ln.core .cm { color: var(--on-fill); opacity: .8; }
+
+/* derivation steps (a real sequence, so they are numbered) */
+.deriv { display: grid; gap: .8rem; margin: 1.2rem 0; }
+.dstep { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .9rem; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .85rem 1.1rem; }
+.dstep .dn { display: grid; place-items: center; width: 2rem; height: 2rem; font-family: var(--mono); font-weight: 800; font-size: .78rem; border: 2px solid var(--line); background: var(--paper-2); }
+.dstep .dm { font-family: var(--math); font-size: 1.08rem; line-height: 1.95; overflow-x: auto; padding-bottom: .1rem; }
+.up { font-style: normal; font-family: var(--text); font-size: .9em; }
+.dstep .dm i, .formula i { font-style: italic; }
+.dstep .dw { font-size: .88rem; color: var(--muted); margin: .15rem 0 0; }
+.dstep .dchk { font-family: var(--mono); font-size: .64rem; color: var(--key-deep); margin-top: .4rem; }
+.dstep.final { border-left: 8px solid var(--key); }
+.formula.big { font-size: 1.22rem; border-left-color: var(--key); }
+.formula sub, .dstep sub, .m sub { font-size: .72em; line-height: 0; }
+
+/* tables */
+table.num th, table.num td { text-align: right; white-space: nowrap; }
+table.num th:first-child, table.num td:first-child { text-align: left; }
+table.num td.ok { color: var(--key-deep); font-weight: 800; }
+table.num td.bad { color: var(--pub); font-weight: 800; }
+table.num td.alt { color: var(--hash); }
+table.num td.mean { color: var(--key-deep); }
+table.num td.var { color: var(--pub); }
+table.num td.dim { color: var(--muted); }
+
+.tbl-box.auto { max-height: none; }
+table.txt td, table.txt th { white-space: normal; text-align: left; font-family: var(--text); font-size: .86rem; }
+table.txt th { font-family: var(--mono); font-size: .7rem; }
+
+/* charts: three small multiples in a row */
+.charts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.charts.three .chart h4 { font-size: 1.05rem; padding: .6rem .8rem .5rem; }
+.chart.sm canvas { height: 190px; }
+.chart .legend { margin: .6rem 1rem 0; }
+.chart-sel { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1rem; }
+.chart-sel label { font-family: var(--mono); font-size: .7rem; font-weight: 700; }
+
+/* the inputs of the experiment */
+.controls .field input[type=number] { min-width: 5.5rem; }
+.controls .field.grow { flex: 1 1 14rem; }
+.fact b.sci { font-size: 1.12rem; white-space: nowrap; margin-top: .55rem; }
+.status.busy { color: var(--step-ink); font-weight: 700; }
+
+/* mini bar behind a number (n vs target) */
+.try-in { width: 100%; max-width: 46rem; }
+.note-line { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin: .5rem 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .charts.three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .dstep { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .codebox pre { font-size: .74rem; }
+  .formula.big { font-size: 1.05rem; }
+}
+
+
+/* homework 5 additions */
+:root{--blue:#2A6399}:root[data-theme=dark]{--blue:#79B4E8}
+.chart canvas.tall{height:300px}
+.verdict{font-size:.86rem;padding:.65rem .8rem;background:var(--paper-2);border:1.5px solid var(--rule)}
+.legend i.dash{background:none}
+
+/* homework 6 additions
+   Colour meanings on this page: teal = cells above what independence predicts, raspberry = below;
+   indigo = men, amber = women (section 3); dashed ink = what independence predicts. */
+.brand-mark{font-size:1.1rem;letter-spacing:-.04em}
+.toggle{flex-wrap:wrap}
+table.ct td.mg,table.ct th.mg{font-weight:800}
+table.ct tr.mg td{border-top:2px solid var(--line);font-weight:800}
+table.ct td.pred,table.ct tr:hover td.pred{background:var(--key-fill)!important;color:var(--on-fill)}
+table.ct .dim{color:var(--muted);font-weight:400;font-size:.88em;margin-left:.35rem}
+table.ct td.rs{color:var(--on-fill)}
+.ct-note{font-family:var(--mono);font-size:.66rem;color:var(--muted);line-height:1.6;margin:.6rem 0 0}
+textarea.own{width:100%;min-height:10rem;font-family:var(--mono);font-size:.78rem;line-height:1.55;padding:.6rem .75rem;background:var(--sheet);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--sh-sm);border-radius:0;resize:vertical}
+textarea.own:focus{outline:none;box-shadow:4px 4px 0 var(--key)}
+.check{display:flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:.7rem;font-weight:600}
+.verdict.dep{border-left:8px solid var(--pub)}
+.verdict.ind{border-left:8px solid var(--key)}
+.controls .field select{min-width:19rem}
+#facts3{grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr))}
+#tAll th,#tAll td{padding-inline:.5rem}
+@media (max-width:640px){.controls .field select{min-width:0;width:100%}}
+/* the six χ² tiles in section 2: two rows of three instead of five plus one */
+@media (min-width:641px){#facts2{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">χ²</span><span class="brand-txt">Independence<small>contingency tables and χ²</small></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#table"><span class="n">1</span>Contingency table</a>
+      <a href="#chi"><span class="n">2</span>Expected counts and χ²</a>
+      <a href="#theory"><span class="n">3</span>Independence and causality</a>
+    </nav>
+    <a class="home-link" href="index.html">All homework</a>
+    <button class="theme-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme">◐</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="hero-tags"><span class="pill">Homework 6</span><span class="pill">Riccardo Santoni</span><span class="pill">Student ID 2007183</span><span class="pill pill-key">statistical independence</span></div>
+      <h1><span class="h-priv">Count the pairs</span><span class="arrow">then compare with what independence predicts</span><span class="h-pub">χ² decides</span></h1>
+      <p class="hero-lede">The dataset is the 4,526 applications to the six largest graduate departments of UC Berkeley in 1973, with X = gender and F = admission decision. I build the contingency table from the raw pairs, compute the counts that independence would predict, and measure the gap with Pearson’s χ². Then the same test, run department by department, shows why a strong association is not evidence of a cause.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="window">
+        <div class="window-bar"><span class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wb-title">contingency.js</span><span class="wb-meta">Berkeley 1973, n = 4,526</span></div>
+<pre class="hcode"><span class="c">// if X and F were independent</span>
+E[i][j] = row[i] · col[j] / n
+<span class="c">// Pearson's distance</span>
+χ² = Σ (O − E)² / E</pre>
+        <canvas id="heroPlot" class="hero-plot" role="img" aria-label="Mosaic plot of gender and admission: the admitted share is higher for men than for women"></canvas>
+        <p class="hplot-cap">Mosaic plot. Column width: share of applicants of each gender. Teal: share admitted. If gender and admission were independent, both teal blocks would reach the dashed line.</p>
+      </div>
+      <div class="sticker sticker-k" aria-hidden="true"><small>gender × admission</small>χ² = <span id="stk">…</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="wrap" id="summary" aria-labelledby="summary-title">
+  <div class="summary-box">
+    <span class="sum-sticker" aria-hidden="true">tl;dr</span>
+    <h2 id="summary-title">Summary</h2>
+    <div class="summary-text">
+      <p>I used the 1973 Berkeley graduate admissions as the bivariate dataset: X = gender, F = admitted or rejected, 4,526 applications. The page builds the contingency table by counting the records, then derives the joint, marginal and conditional frequencies from it. Overall 44.5% of men and 30.4% of women were admitted. Independence predicts the same admission rate for both; the observed table is far from that, with χ² = <b id="sChi">…</b> on 1 degree of freedom and p = <b id="sP">…</b>. A permutation test agrees: <b id="sPerm">…</b> reached the observed value. So in these data gender and admission are <b>statistically dependent</b>, although the association is weak (Cramér’s V = <b id="sV">…</b>).</p>
+      <p>The association does not survive the split by department. In five of the six departments the χ² test finds no evidence of dependence (p from 0.32 to 0.61). In the only department where it does (A), women were admitted more often than men, 82% against 62%. Women had applied mostly to departments that rejected most of their applicants. The department is a third variable linked to both gender and admission, so the overall association is real but it is not evidence that gender caused the decisions.</p>
+      <p>What surprised me most: the same records say “dependent” or “nearly independent” depending on whether you condition on a third variable. The χ² test cannot tell which picture is the causal one. Only knowledge of how the data were produced can.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 1. CONTINGENCY TABLE ================= -->
+<section class="task wrap" id="table">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">1</div>
+    <div>
+      <h2>The contingency table</h2>
+      <p class="lede">From a list of (X, F) pairs to the table of counts, and from the counts to joint, marginal and conditional frequencies.</p>
+      <nav class="subnav" aria-label="Parts of section 1">
+        <a href="#t-data">The dataset</a><a href="#t-code">The code</a><a href="#t-table">The table</a><a href="#t-cond">Conditional profiles</a><a href="#t-own">Your own data</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="t-data">The dataset: one record per application</h3>
+    <div class="prose">
+      <p>Each application to one of the six largest graduate departments at Berkeley in autumn 1973 is a record with three fields: gender, department (A to F) and decision (admitted or rejected). The data were published as counts (Bickel, Hammel and O’Connell, <i>Science</i>, 1975), and R distributes them as the <code>UCBAdmissions</code> table. The page turns the 24 published counts into 4,526 separate records, shuffles them, and from then on works only with the records. The contingency table is rebuilt by counting raw pairs, as it would be from the original application files, and the same code works on any list of pairs, including yours (at the end of this section).</p>
+      <p>A check of the expansion: the table counted from the records must give back the published numbers. The R documentation quotes 1198 of 2691 men admitted (44.5%) and 557 of 1835 women (30.4%), and an odds ratio of 1.83. From these counts the odds ratio is 1198·1278 / (1493·557) = 1.841, so the documentation’s 1.83 is slightly off; the counts and percentages match exactly.</p>
+    </div>
+    <div class="facts" id="facts0"></div>
+    <div class="tbl-box auto scroll" style="max-width:34rem"><table id="tPrev"><thead></thead><tbody></tbody></table></div>
+    <p class="ct-note">The first 8 shuffled records of the selected pair. Each one adds 1 to exactly one cell of the table.</p>
+
+    <h3 id="t-code">The code</h3>
+    <div class="prose">
+      <p>The listing is printed from the functions the page actually runs. <code>contingency</code> finds the levels of X and F, counts every record into its cell, and adds up rows and columns to get the marginal counts <span class="m">n<sub>i·</sub></span> and <span class="m">n<sub>·j</sub></span>. <code>frequencies</code> divides by the right total: by <span class="m">n</span> for the joint and marginal frequencies, by a row total for <span class="m">f(F | X)</span>, by a column total for <span class="m">f(X | F)</span>.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, from pairs to frequencies</span><span>printed live from the running code</span></div><pre id="code1"></pre></div>
+
+    <h3 id="t-table">The table</h3>
+    <div class="controls">
+      <div class="field"><label for="dsel">Pair (X, F) and records used</label><select id="dsel"></select></div>
+      <span class="status" id="st0">The choice applies to sections 1 and 2.</span>
+    </div>
+    <div class="chart-sel"><label>Show</label>
+      <div class="toggle" id="viewTg" role="group" aria-label="What the cells show">
+        <button data-v="count" class="on">counts n<sub>ij</sub></button><button data-v="joint">joint f<sub>ij</sub></button><button data-v="row">f(F | X), by row</button><button data-v="col">f(X | F), by column</button>
+      </div>
+    </div>
+    <div class="tbl-box auto scroll"><table class="num ct" id="tObs"><thead></thead><tbody></tbody></table></div>
+    <p class="ct-note" id="viewNote"></p>
+    <div class="facts" id="facts1" style="margin-top:1.2rem"></div>
+
+    <h3 id="t-cond">Conditional profiles: what independence would look like</h3>
+    <div class="prose">
+      <p>Independence has a direct reading in the conditional frequencies: the distribution of F is the same in every row, and equal to the marginal distribution of F. The chart draws one bar per level of X, split by F, with the marginal bar at the bottom. If X and F were independent in the data, every bar would split exactly where the dashed lines are.</p>
+    </div>
+    <div class="chart">
+      <h4>Conditional distribution of F within each level of X</h4>
+      <p class="look">Each bar is 100% of one row of the table. Dashed lines: where the marginal bar (bottom) splits. The farther a bar’s splits are from the dashed lines, the stronger the dependence in that row.</p>
+      <div class="legend" id="legCond"></div>
+      <canvas id="cvCond" role="img" aria-label="Stacked bars of the conditional distribution of F for each level of X"></canvas>
+      <div class="verdict" id="vCond"></div>
+    </div>
+
+    <h3 id="t-own">Your own data</h3>
+    <div class="prose">
+      <p>The assignment says “any bivariate dataset”, so the same functions accept pasted data: one record per line, X and F separated by a comma, semicolon or tab (extra fields are ignored). The box starts with the first 40 Berkeley records. Paste anything else, press the button, and sections 1 and 2 recompute on your data.</p>
+    </div>
+    <textarea class="own" id="ownTxt" spellcheck="false" aria-label="Your own data, one X,F pair per line"></textarea>
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="ownHead" checked> first line is a header</label>
+      <button class="btn" id="ownGo">Use these data</button>
+      <span class="status" id="ownSt"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. EXPECTED AND CHI-SQUARE ================= -->
+<section class="task wrap" id="chi">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">2</div>
+    <div>
+      <h2>Expected counts and the χ² statistic</h2>
+      <p class="lede">What the table would look like under independence, how far the observed table is from it, and how unlikely that distance is.</p>
+      <nav class="subnav" aria-label="Parts of section 2">
+        <a href="#c-deriv">From independence to E</a><a href="#c-code">The code</a><a href="#c-tables">Expected and residuals</a><a href="#c-p">The p-value</a><a href="#c-check">Independent check</a><a href="#c-perm">Permutation test</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="c-deriv">From independence to the expected counts</h3>
+    <p class="small prose">The checks under each step use the pair selected in section 1 (currently <b id="dsName">…</b>).</p>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">E1</span><div><div class="dm">X and F independent &nbsp;⇔&nbsp; <i>P</i>(X = <i>i</i>, F = <i>j</i>) = <i>P</i>(X = <i>i</i>) · <i>P</i>(F = <i>j</i>) &nbsp;for every <i>i</i>, <i>j</i></div><p class="dw">The definition for discrete variables: the joint distribution is the product of the two marginals, <i>p<sub>ij</sub></i> = <i>p<sub>i·</sub></i> <i>p<sub>·j</sub></i>.</p></div></div>
+      <div class="dstep"><span class="dn">E2</span><div><div class="dm"><i>p̂<sub>i·</sub></i> = <i>n<sub>i·</sub></i> / <i>n</i>, &nbsp;&nbsp; <i>p̂<sub>·j</sub></i> = <i>n<sub>·j</sub></i> / <i>n</i></div><p class="dw">The marginals are unknown, so they are estimated by the marginal frequencies (the maximum-likelihood estimates under independence). Only the marginals need estimating: independence fixes everything else.</p><div class="dchk" id="dk2"></div></div></div>
+      <div class="dstep"><span class="dn">E3</span><div><div class="dm"><i>E<sub>ij</sub></i> = <i>n</i> · <i>p̂<sub>i·</sub></i> · <i>p̂<sub>·j</sub></i> = <i>n<sub>i·</sub></i> · <i>n<sub>·j</sub></i> / <i>n</i></div><p class="dw">The expected count: n records, each falling in cell (i, j) with the estimated probability. E has the same row and column totals as the observed table.</p><div class="dchk" id="dk3"></div></div></div>
+      <div class="dstep"><span class="dn">E4</span><div><div class="dm"><i>E<sub>ij</sub></i> / <i>n<sub>i·</sub></i> = <i>n<sub>·j</sub></i> / <i>n</i> &nbsp;&nbsp;for every row <i>i</i></div><p class="dw">The same statement through conditional frequencies: under independence every row profile f(F | X = i) equals the marginal profile f(F), the empirical form of P(F | X) = P(F).</p><div class="dchk" id="dk4"></div></div></div>
+      <div class="dstep"><span class="dn">E5</span><div><div class="dm">χ² = Σ<sub><i>i</i></sub> Σ<sub><i>j</i></sub> (<i>O<sub>ij</sub></i> − <i>E<sub>ij</sub></i>)² / <i>E<sub>ij</sub></i></div><p class="dw">Pearson’s statistic (1900). Each squared gap is divided by E because a count with expected value E fluctuates by about √E (its variance is about E), so every term is a squared standardized gap.</p><div class="dchk" id="dk5"></div></div></div>
+      <div class="dstep"><span class="dn">E6</span><div><div class="dm">χ² = Σ <i>O</i>²/<i>E</i> − 2 Σ <i>O</i> + Σ <i>E</i> = <i>n</i> ( Σ<sub><i>i</i>,<i>j</i></sub> <i>n<sub>ij</sub></i>² / (<i>n<sub>i·</sub></i> <i>n<sub>·j</sub></i>) − 1 )</div><p class="dw">Expanding the square, with Σ O = Σ E = n. This is the shortcut the permutation test uses, and a check that the two forms agree.</p><div class="dchk" id="dk6"></div></div></div>
+      <div class="dstep final"><span class="dn">E7</span><div><div class="dm">under independence &nbsp;χ² ≈ χ²<sub>df</sub>, &nbsp;&nbsp; df = (<i>rc</i> − 1) − (<i>r</i> − 1) − (<i>c</i> − 1) = (<i>r</i> − 1)(<i>c</i> − 1)</div><p class="dw">An r × c table has rc − 1 free cell probabilities (they sum to 1); independence describes it with r − 1 + c − 1 marginal parameters; the difference is the degrees of freedom. The approximation is good when no expected count is small (a common rule: all E ≥ 5 in a 2 × 2 table).</p><div class="dchk" id="dk7"></div></div></div>
+    </div>
+    <div class="formula">strength, not significance: &nbsp; Cramér’s <i>V</i> = √( χ² / ( <i>n</i> · (min(<i>r</i>, <i>c</i>) − 1) ) ) &nbsp;∈ [0, 1]</div>
+
+    <h3 id="c-code">The code</h3>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, expected counts, χ², degrees of freedom and Cramér’s V</span><span>printed live from the running code</span></div><pre id="code2"></pre></div>
+
+    <h3 id="c-tables">Expected counts and Pearson residuals</h3>
+    <div class="two">
+      <div>
+        <p class="small">Expected counts <span class="m">E<sub>ij</sub> = n<sub>i·</sub> n<sub>·j</sub> / n</span>, with the same margins as the observed table.</p>
+        <div class="tbl-box auto scroll"><table class="num ct" id="tExp"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <p class="small">Residuals <span class="m">(O − E)/√E</span>; the small number is the cell’s contribution to χ². Teal: more than expected; raspberry: fewer.</p>
+        <div class="tbl-box auto scroll"><table class="num ct" id="tRes"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="facts" id="facts2" style="margin-top:1.4rem"></div>
+    <div class="verdict" id="vChi"></div>
+    <p class="small prose" id="yat" style="margin-top:1rem"></p>
+
+    <h3 id="c-p">The p-value (optional part)</h3>
+    <div class="prose">
+      <p>The p-value is the probability that a χ² variable with df degrees of freedom is at least the observed value, <span class="m">p = P(χ²<sub>df</sub> ≥ x) = Q(df/2, x/2)</span>, where <span class="m">Q</span> is the regularized upper incomplete gamma function. For an integer df it has an exact finite form. The two starting values are <span class="m">Q(½, y) = erfc(√y) = 2Φ(−√(2y))</span> and <span class="m">Q(1, y) = e<sup>−y</sup></span>, and each step up adds one positive term: <span class="m">Q(a + 1, y) = Q(a, y) + y<sup>a</sup>e<sup>−y</sup>/Γ(a + 1)</span>.</p>
+      <p>I evaluate Φ with the hybrid method of homework 5 (power series near the centre, Laplace’s continued fraction in the tail), so the small tail is computed directly and never as 1 − something. Everything is kept in logarithms, so even p-values below about 10⁻³⁰⁸, the smallest a double can hold, are reported correctly. The Berkeley tables do not need this (the smallest p, Department × Gender, is about 10⁻²²⁸), but pasted data with a few thousand strongly associated records can go beyond it.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the exact p-value, in logarithms</span><span>printed live from the running code</span></div><pre id="code3"></pre></div>
+
+    <h3 id="c-check">Check against an independent computation</h3>
+    <p class="small prose">I also computed every χ² and p-value with a separate Python script, outside this page: χ² in exact rational arithmetic (fractions), and p from the series of the lower incomplete gamma function with 400-digit decimals (π from Machin’s formula). The script’s results, printed to 12 significant digits, are embedded below and compared with what the page computes. The relative differences are at the level of the 12 printed digits.</p>
+    <div class="tbl-box auto scroll"><table class="num" id="tPy"><thead><tr><th>Records</th><th>χ² (page)</th><th>χ² (Python)</th><th>p (page)</th><th>p (Python)</th><th>rel. diff.</th></tr></thead><tbody></tbody></table></div>
+
+    <h3 id="c-perm">A check by simulation: the permutation test</h3>
+    <div class="prose">
+      <p>If X and F are independent, the F label of a record says nothing about its X. Shuffling the F labels among the records therefore produces tables that are just as likely, under independence, as the observed one, and it keeps both sets of margins fixed. I reshuffle B times and count how often the reshuffled χ² is at least the observed one: <span class="m">p<sub>perm</sub> = (1 + #{χ²<sub>perm</sub> ≥ χ²<sub>obs</sub>}) / (B + 1)</span>. This test does not rely on the χ² approximation. It is the Monte Carlo test that R’s <code>chisq.test</code> runs with <code>simulate.p.value = TRUE</code>, which samples tables with the given margins.</p>
+      <p>For a 2 × 2 table the reshuffling distribution can also be computed exactly. With both margins fixed, the whole table is determined by its first cell, which follows a hypergeometric distribution. The exact permutation p is the sum of the probabilities of the tables whose χ² is at least the observed one. It is the value the simulation estimates, so it shows how much of any gap is Monte Carlo noise.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, one reshuffle, and the exact version for 2 × 2 tables</span><span>printed live from the running code</span></div><pre id="code4"></pre></div>
+    <div class="controls">
+      <div class="field"><label for="bsel">B reshuffles</label><select id="bsel"><option>1000</option><option selected>2000</option><option>5000</option><option>10000</option></select></div>
+      <button class="btn" id="permGo">Reshuffle again</button>
+      <span class="status" id="stP"></span>
+    </div>
+    <div class="chart">
+      <h4>χ² under independence: the formula and the reshuffled tables</h4>
+      <p class="look">Bars: histogram of χ² over the reshuffled tables. Black line: the χ² density with df degrees of freedom. Amber: the 5% critical value and the 5% tail. Raspberry: the observed χ². The bars should follow the line.</p>
+      <div class="legend" id="legChi"></div>
+      <canvas id="cvChi" class="tall" role="img" aria-label="Histogram of permuted chi-square values against the chi-square density"></canvas>
+      <div class="verdict" id="vPerm"></div>
+    </div>
+    <div class="facts" id="facts3" style="margin-top:1.2rem"></div>
+  </div>
+</section>
+
+<!-- ================= 3. THEORY, INTERPRETATION, CAUSALITY ================= -->
+<section class="task wrap" id="theory">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">3</div>
+    <div>
+      <h2>Independence: theory, verdict and causality</h2>
+      <p class="lede">What independence means in probability and in data, what the tests say about Berkeley, and why the association is not a cause.</p>
+      <nav class="subnav" aria-label="Parts of section 3">
+        <a href="#h-prob">In probability</a><a href="#h-stat">In statistics</a><a href="#h-verdict">The verdict</a><a href="#h-dept">Department by department</a><a href="#h-cause">Association vs causality</a><a href="#h-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="h-prob">Independence in probability</h3>
+    <div class="prose">
+      <p><b>Events.</b> A and B are independent when <span class="m">P(A ∩ B) = P(A) P(B)</span>. If <span class="m">P(B) &gt; 0</span> this is the same as <span class="m">P(A | B) = P(A)</span>: learning that B happened does not change the probability of A. The relation is symmetric. It is not the same as “disjoint”: two disjoint events with positive probability are always dependent, because one excludes the other.</p>
+      <p><b>Random variables.</b> X and F are independent when <span class="m">P(X ∈ A, F ∈ B) = P(X ∈ A) P(F ∈ B)</span> for all sets A and B. Equivalently the joint distribution function factorizes, <span class="m">F<sub>X,F</sub>(x, f) = F<sub>X</sub>(x) F<sub>F</sub>(f)</span>. For discrete variables it is enough to check every cell, <span class="m">p<sub>ij</sub> = p<sub>i·</sub> p<sub>·j</sub></span>, or equivalently that the conditional distribution of F given X = i is the same for every i.</p>
+      <p><b>Consequences and limits.</b> Independence gives <span class="m">E[g(X) h(F)] = E[g(X)] E[h(F)]</span> for any functions g and h. In particular two independent numerical variables have covariance 0, but zero covariance does not imply independence: if X is symmetric around 0 and Y = X², their covariance is 0 although Y is a function of X. For more than two variables, pairwise independence does not imply mutual independence. <b>Conditional independence</b>, <span class="m">P(X, F | Z) = P(X | Z) P(F | Z)</span> for every value of Z, is a different property again. Neither form implies the other, and the Berkeley data show exactly this: gender and admission are dependent overall and close to independent within each department.</p>
+    </div>
+
+    <h3 id="h-stat">Independence in statistics</h3>
+    <div class="prose">
+      <p><b>In a dataset.</b> X and F are <i>statistically independent in the data</i> when every observed count equals its expected count, <span class="m">n<sub>ij</sub> = n<sub>i·</sub> n<sub>·j</sub> / n</span>, which is the same as saying that all row profiles coincide with the marginal profile. This is a property of frequencies, and with integer counts it almost never holds exactly: even when the population probabilities are exactly independent, sampling noise makes O differ from E.</p>
+      <p><b>As inference.</b> The real question is about the population (or the process that produced the data): <span class="m">H<sub>0</sub>: p<sub>ij</sub> = p<sub>i·</sub> p<sub>·j</sub></span> for all cells, against the alternative that some cell differs. χ² measures the distance between O and E. The p-value says how often a distance at least this large would appear if H<sub>0</sub> were true. A small p (below the chosen level, here 5%) means the gap is too large to be chance, so we reject independence and call the variables dependent. A large p means only that the data are compatible with independence. It does not prove independence: a small sample can miss a real dependence.</p>
+      <p><b>Significance is not strength.</b> χ² can be written as <span class="m">n · Σ (f<sub>ij</sub> − f<sub>i·</sub>f<sub>·j</sub>)² / (f<sub>i·</sub>f<sub>·j</sub>)</span>, so with the same proportions it grows linearly with n. For Berkeley, a dataset ten times smaller with the same percentages would give χ² = <b id="tenChi">…</b> and p = <b id="tenP">…</b>, still significant but far less extreme; a hundred times smaller, χ² = <b id="hunChi">…</b>, p = <b id="hunP">…</b>, not significant. With 4,526 records even a modest gap is significant. That is why I also report Cramér’s V, which does not depend on n.</p>
+    </div>
+
+    <h3 id="h-verdict">The verdict: every test on the Berkeley records</h3>
+    <p class="small prose">Computed with the same functions as sections 1 and 2. V is Cramér’s V, min E the smallest expected count, M / W men and women. “Σ over the six departments” adds the six within-department χ² values: if gender and admission are independent inside every department, the six statistics are independent χ²₁ variables and their sum is χ²₆. This gives a simple test of conditional independence.</p>
+    <div class="tbl-box auto scroll"><table class="num" id="tAll"><thead><tr><th>Records</th><th>n</th><th>χ²</th><th>df</th><th>p</th><th>V</th><th>min E</th><th>admitted M / W</th><th>at 5%</th></tr></thead><tbody></tbody></table></div>
+    <div class="verdict" id="vAll" style="margin-top:1.2rem"></div>
+
+    <h3 id="h-dept">Department by department: Simpson’s paradox</h3>
+    <div class="charts">
+      <div class="chart">
+        <h4>Admission rate by gender</h4>
+        <p class="look">Indigo: men. Amber: women. The first pair is all departments together; the other six pairs are the departments.</p>
+        <div class="legend"><span><i style="background:var(--hash)"></i>men</span><span><i style="background:var(--step)"></i>women</span></div>
+        <canvas id="cvRates" role="img" aria-label="Admission rate of men and women overall and in each department"></canvas>
+        <div class="verdict" id="vRates"></div>
+      </div>
+      <div class="chart">
+        <h4>Where men and women applied</h4>
+        <p class="look">Share of each gender’s applications that went to each department. Departments are ordered from the highest admission rate (left) to the lowest.</p>
+        <div class="legend"><span><i style="background:var(--hash)"></i>men</span><span><i style="background:var(--step)"></i>women</span></div>
+        <canvas id="cvShares" role="img" aria-label="Share of applications by department for men and women"></canvas>
+        <div class="verdict" id="vShares"></div>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p>The two charts together explain the paradox. Department is strongly associated with gender (where people applied) and with admission (how selective the department is). Men applied mostly to the two departments that admitted most applicants, women mostly to the ones that rejected most. Adding the departments together mixes these two effects and produces a gap of 14 points that is not present, in that direction, in any single department. This is Simpson’s paradox: an association in the aggregated table can weaken, vanish or reverse inside every subgroup.</p>
+    </div>
+
+    <h3 id="h-cause">Conclusions: association is not causation</h3>
+    <div class="prose">
+      <p><b>What the χ² test establishes.</b> In the 1973 records, gender and admission are statistically dependent. Knowing an applicant’s gender changes the probability of admission (44.5% against 30.4%), and chance alone would almost never produce a gap this large. That is a statement about frequencies. It is symmetric (admission is equally “associated” with gender) and it says nothing about mechanism.</p>
+      <p><b>What it does not establish.</b> That gender <i>caused</i> the rejections. An association between X and F can arise in several ways:</p>
+    </div>
+    <div class="tbl-box auto"><table class="txt"><thead><tr><th>Source of association</th><th>What it means</th><th>At Berkeley</th></tr></thead><tbody>
+      <tr><td>X causes F</td><td>changing X would change F</td><td>the claim in question: departments treating applicants differently by gender</td></tr>
+      <tr><td>F causes X (reverse causation)</td><td>the direction is the other way</td><td>impossible here: a decision cannot change the applicant’s gender</td></tr>
+      <tr><td>A common cause or confounder Z</td><td>Z is linked to both X and F</td><td>the department: women chose more selective departments, and selectivity drives admission</td></tr>
+      <tr><td>Selection</td><td>who ends up in the data</td><td>only applicants, and only the six largest departments; nothing about who chose not to apply</td></tr>
+      <tr><td>Chance</td><td>a random fluctuation</td><td>ruled out by p ≈ 10⁻²¹; this is the <i>only</i> one of the five sources that the χ² test addresses</td></tr>
+    </tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p><b>Conditioning on the department changes the answer.</b> Within departments the dependence almost disappears. The sum of the five within-department χ² values without A is 2.69 on 5 degrees of freedom (p = 0.75), and department A shows a significant gap in favour of women. Bickel, Hammel and O’Connell concluded that the aggregate gap came from where women applied, not from the departments’ decisions.</p>
+      <p><b>But even the conditional analysis is not a causal proof.</b> Choosing what to condition on is itself a causal assumption. Conditioning on the department answers “did departments admit men and women at different rates?”. It does not answer “why did women apply to the most crowded departments?”, a question that could involve discouragement or funding and that this table cannot address. Other unmeasured variables, such as qualifications, could also differ between groups. Causal conclusions need a design that breaks the link with confounders, as random assignment does in an experiment, or explicit, defensible assumptions about how the variables affect each other. A test of independence only says whether the variables move together more than chance would allow.</p>
+    </div>
+
+    <div class="callout" id="h-src"><b>Sources.</b> <a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html">R documentation of UCBAdmissions</a> (the data, the 44.5% / 30.4% admission rates, the explanation through application patterns, and the reference to Bickel, Hammel and O’Connell); <a href="https://doi.org/10.1126/science.187.4175.398">Bickel, Hammel and O’Connell (1975), “Sex Bias in Graduate Admissions: Data from Berkeley”, <i>Science</i> 187(4175), 398–404</a>; <a href="https://vincentarelbundock.github.io/Rdatasets/csv/datasets/UCBAdmissions.csv">the same counts as a CSV file (Rdatasets)</a>, from which the 24 counts on this page were copied; <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html">R documentation of chisq.test</a> (the Monte Carlo p-value from tables with the given margins, and Yates’ correction used only for 2 × 2 tables); <a href="https://en.wikipedia.org/wiki/Pearson%27s_chi-squared_test">Pearson’s chi-squared test (Wikipedia)</a> (Pearson, 1900, and the rule of thumb on expected counts).</div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Riccardo Santoni, student ID 2007183, Statistics course, 2026</p>
+</footer>
+
+<script>
+/* ============================================================
+   SHARED HELPERS (same utilities as the other pages)
+   ============================================================ */
+const INC = 0x6D2B79F5;                                    // mulberry32 increment
+function mixU(a) { let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+/* seeded random numbers (mulberry32) */
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + INC) >>> 0; return mixU(a); }; }
+
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const redrawers = [];                     // functions to call when size or theme changes
+const fmtN = v => Number(v).toLocaleString('en-US');
+const SUPD = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const supStr = s => String(s).replace(/[-0-9]/g, c => SUPD[c]);
+const sci = (v, d = 1) => { if (v === 0) return '0'; if (!Number.isFinite(v)) return '—'; const [m, e] = v.toExponential(d).split('e'); return `${m.replace('-', '−')} × 10${supStr(parseInt(e, 10))}`; };
+const fe = v => !isFinite(v) ? '∞' : v === 0 ? '0' : v.toExponential(1);   // compact form for the tables
+const tileHtml = (v, label, warn) => `<div class="fact${warn ? ' warn' : ''}"><b${String(v).includes('×') ? ' class="sci"' : ''}>${v}</b><span>${label}</span></div>`;
+const pc = (v, d = 1) => (100 * v).toFixed(d) + '%';
+const f2 = v => v.toFixed(2);
+
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function hexA(color, a) {                 // '#rrggbb' -> rgba
+  const c = color.replace('#', '');
+  if (c.length !== 6) return color;
+  return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`;
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* theme toggle, and the section highlighted in the top bar */
+(() => {
+  const root = document.documentElement;
+  // the site opens in light mode; a switch to dark is kept only while moving between pages in this visit
+  try { const t = sessionStorage.getItem('ec-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  $('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { sessionStorage.setItem('ec-theme', root.dataset.theme); } catch (e) {}
+    redrawers.forEach(fn => fn());
+  });
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => redrawers.forEach(fn => fn()), 120); });
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.task').forEach(s => io.observe(s));
+})();
+
+/* the code listings, printed from the running functions */
+function showCode(id, fns) {
+  $(id).innerHTML = fns.map(fn => fn.toString().split('\n').map(l => {
+    const core = /\/\/ core:/.test(l), m = l.match(/^(.*?)(\/\/.*)$/);
+    const body = m ? esc(m[1].replace(/\s+$/, '')) + ' <span class="cm">' + esc(m[2].replace('core: ', '')) + '</span>' : esc(l);
+    return `<span class="ln${core ? ' core' : ''}">${body}</span>`;
+  }).join('')).join('<span class="ln"> </span>');
+}
+
+/* ============================================================
+   THE DATA: UC Berkeley graduate admissions, 1973 (R datasets::UCBAdmissions)
+   per department: [men admitted, men rejected, women admitted, women rejected]
+   ============================================================ */
+const UCB = { A: [512, 313, 89, 19], B: [353, 207, 17, 8], C: [120, 205, 202, 391],
+              D: [138, 279, 131, 244], E: [53, 138, 94, 299], F: [22, 351, 24, 317] };
+const DEPTS = Object.keys(UCB);
+const NAME = { Gender: 'Gender', Dept: 'Department', Admit: 'Decision', X: 'X', F: 'F' };
+
+/* one record per application, shuffled: the table is then rebuilt by counting */
+function buildRecords() {
+  const recs = [], rnd = mulberry32(1973);
+  for (const d of DEPTS) {
+    const [ma, mr, fa, fr] = UCB[d];
+    for (const [g, a, k] of [['Male', 'Admitted', ma], ['Male', 'Rejected', mr], ['Female', 'Admitted', fa], ['Female', 'Rejected', fr]])
+      for (let i = 0; i < k; i++) recs.push({ Gender: g, Dept: d, Admit: a });
+  }
+  for (let k = recs.length - 1; k > 0; k--) { const m = Math.floor(rnd() * (k + 1)); [recs[k], recs[m]] = [recs[m], recs[k]]; }
+  return recs;
+}
+const RECS = buildRecords();
+let OWN = [];                                       // pasted records, as { X, F }
+
+/* the pairs that can be analysed */
+const DS = [
+  { id: 'ga', name: 'Gender × Decision, all departments', X: 'Gender', F: 'Admit' },
+  { id: 'da', name: 'Department × Decision', X: 'Dept', F: 'Admit' },
+  { id: 'dg', name: 'Department × Gender', X: 'Dept', F: 'Gender' },
+  ...DEPTS.map(d => ({ id: d, name: `Gender × Decision, department ${d} only`, X: 'Gender', F: 'Admit', only: d })),
+  { id: 'own', name: 'Your own data (pasted in section 1)', X: 'X', F: 'F' }
+];
+const SHORT = id => ({ ga: 'Gender × Decision, all', da: 'Dept × Decision', dg: 'Dept × Gender' })[id] || 'Gender × Decision, dept ' + id;
+const recordsOf = ds => ds.id === 'own' ? OWN : ds.only ? RECS.filter(r => r.Dept === ds.only) : RECS;
+
+/* ============================================================
+   SECTION 1: FROM PAIRS TO THE CONTINGENCY TABLE AND ITS FREQUENCIES
+   ============================================================ */
+function contingency(recs, X, F) {
+  const order = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+  const xs = [...new Set(recs.map(r => r[X]))].sort(order);          // the levels of X
+  const fs = [...new Set(recs.map(r => r[F]))].sort(order);          // the levels of F
+  const xi = new Map(xs.map((v, i) => [v, i])), fj = new Map(fs.map((v, j) => [v, j]));
+  const O = xs.map(() => fs.map(() => 0));
+  for (const r of recs) O[xi.get(r[X])][fj.get(r[F])]++;             // core: one count per record
+  const row = O.map(r => r.reduce((s, o) => s + o, 0));              // core: marginal counts n_i· of X
+  const col = fs.map((_, j) => O.reduce((s, r) => s + r[j], 0));     // core: marginal counts n_·j of F
+  return { X, F, xs, fs, O, row, col, n: recs.length };
+}
+function frequencies(T) {
+  const { O, row, col, n } = T;
+  return {
+    joint: O.map(r => r.map(o => o / n)),                            // core: joint f_ij = n_ij / n
+    fx: row.map(v => v / n),                                         // core: marginal of X, n_i· / n
+    ff: col.map(v => v / n),                                         // core: marginal of F, n_·j / n
+    fGivenX: O.map((r, i) => r.map(o => o / row[i])),                // core: f(F = j | X = i) = n_ij / n_i·
+    xGivenF: O.map(r => r.map((o, j) => o / col[j]))                 // core: f(X = i | F = j) = n_ij / n_·j
+  };
+}
+
+/* ============================================================
+   SECTION 2: EXPECTED COUNTS, CHI-SQUARE, P-VALUE
+   ============================================================ */
+function chiSquare(T) {
+  const { O, row, col, n } = T;
+  const E = row.map(ri => col.map(cj => ri * cj / n));               // core: expected counts under independence
+  let chi2 = 0;
+  for (let i = 0; i < O.length; i++)
+    for (let j = 0; j < col.length; j++) chi2 += (O[i][j] - E[i][j]) ** 2 / E[i][j];   // core: Pearson's sum
+  const df = (row.length - 1) * (col.length - 1);                    // core: degrees of freedom
+  const V = Math.sqrt(chi2 / (n * (Math.min(row.length, col.length) - 1)));   // Cramér's V, in [0, 1]
+  return { E, chi2, df, V };
+}
+/* Yates' continuity correction, 2 × 2 tables only (R's default in chisq.test) */
+function yates(T) {
+  const [[a, b], [c, d]] = T.O, { row, col, n } = T;
+  const g = Math.max(0, Math.abs(a * d - b * c) - n / 2);
+  return n * g * g / (row[0] * row[1] * col[0] * col[1]);
+}
+
+/* the standard normal, from homework 5 */
+const SQ2PI = Math.sqrt(2 * Math.PI);
+const phi = x => Math.exp(-x * x / 2) / SQ2PI;
+function phiSeries(x) {                   // Kummer series: Φ(x) = ½ + φ(x)·Σ x^(2j+1) / (1·3·5···(2j+1))
+  let term = x, sum = x;
+  for (let j = 1; j < 400; j++) {
+    term *= x * x / (2 * j + 1);
+    sum += term;
+    if (Math.abs(term) <= 1e-17 * Math.abs(sum)) break;
+  }
+  return .5 + phi(x) * sum;
+}
+
+function lnGammaHalf(a2) {                          // ln Γ(a2/2), exactly
+  let s = a2 % 2 ? Math.log(Math.PI) / 2 : 0;       // Γ(½) = √π, Γ(1) = 1
+  for (let a = a2 % 2 ? .5 : 1; a < a2 / 2; a++) s += Math.log(a);   // Γ(a + 1) = a Γ(a)
+  return s;
+}
+function logPhiLow(a) {                             // ln Φ(−a) for a ≥ 0
+  if (a < 2) return Math.log(phiSeries(-a));        // centre: series (hw 5)
+  let t = a;
+  for (let k = 80; k > 0; k--) t = a + k / t;       // tail: continued fraction (hw 5)
+  return -a * a / 2 - Math.log(SQ2PI) - Math.log(t);   // ln φ(a) − ln(fraction)
+}
+function logPvalue(x, df) {                         // ln P(χ²_df ≥ x) = ln Q(df/2, x/2)
+  if (!(x > 0)) return 0;
+  const y = x / 2, odd = df % 2 === 1;
+  const terms = [odd ? Math.LN2 + logPhiLow(Math.sqrt(x)) : -y];   // core: Q(½,y) = 2Φ(−√x), Q(1,y) = e^−y
+  for (let a = odd ? .5 : 1; a < df / 2; a++)
+    terms.push(a * Math.log(y) - y - lnGammaHalf(2 * a + 2));   // core: + y^a e^−y / Γ(a+1)
+  const m = Math.max(...terms);
+  return m + Math.log(terms.reduce((s, t) => s + Math.exp(t - m), 0));   // core: log-sum-exp
+}
+/* the critical value: the x with P(χ²_df ≥ x) = alpha, by bisection */
+function critical(df, alpha = .05) {
+  let lo = 0, hi = df + 10;
+  while (logPvalue(hi, df) > Math.log(alpha)) hi *= 2;
+  for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; if (logPvalue(m, df) > Math.log(alpha)) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+/* p from its logarithm: three digits, or a power of ten when it is tiny */
+function fmtP(lp) {
+  const p = Math.exp(lp);
+  if (p >= .001) return p.toPrecision(3);
+  const l = lp / Math.LN10;
+  let e = Math.floor(l), m = 10 ** (l - e);
+  if (m >= 9.95) { m = 1; e++; }
+  return `${m.toFixed(1)} × 10${supStr(e)}`;
+}
+
+/* permutation test: shuffle the F labels among the records (both margins stay fixed) and recompute χ² */
+function permuteOnce(xi, fj, c, invRC, n, rnd, O) {
+  for (let k = n - 1; k > 0; k--) {                                    // core: Fisher–Yates shuffle of the F column
+    const m = Math.floor(rnd() * (k + 1)), t = fj[k]; fj[k] = fj[m]; fj[m] = t;
+  }
+  O.fill(0);
+  for (let k = 0; k < n; k++) O[xi[k] * c + fj[k]]++;                  // core: count the reshuffled table
+  let s = 0;
+  for (let q = 0; q < O.length; q++) s += O[q] * O[q] * invRC[q];
+  return n * (s - 1);                                                  // core: χ² = n(Σ n_ij² / (n_i· n_·j) − 1), step E6
+}
+/* 2 × 2 tables only: the exact permutation p-value. With both margins fixed the table is determined by its first
+   cell, which is hypergeometric; add the probabilities of every table with χ² ≥ observed. */
+function exactPerm2x2(T) {
+  const [r1, r2] = T.row, c1 = T.col[0], n = T.n, lf = new Float64Array(n + 1);
+  for (let k = 1; k <= n; k++) lf[k] = lf[k - 1] + Math.log(k);      // ln k!
+  const lC = (m, k) => lf[m] - lf[k] - lf[m - k];                      // ln of the binomial coefficient
+  const chi = a => {                                                  // χ² of the table whose first cell is a
+    const b = r1 - a, c = c1 - a, d = r2 - c;
+    return n * (a * d - b * c) ** 2 / (r1 * r2 * c1 * (n - c1));
+  };
+  const obs = chi(T.O[0][0]);
+  let p = 0;
+  for (let a = Math.max(0, c1 - r2); a <= Math.min(r1, c1); a++)
+    if (chi(a) >= obs * (1 - 1e-9)) p += Math.exp(lC(r1, a) + lC(r2, c1 - a) - lC(n, c1));
+  return p;
+}
+
+/* independent reference: a separate Python script (exact fractions for χ², 400-digit series for p), 12 digits */
+const PY = { ga: [92.2052804115, 7.813600388995e-22], da: [778.906531508, 4.229744953946e-166], dg: [1068.37167607, 9.444076976909e-229],
+  A: [17.2480134408, 3.280403617117e-5], B: [0.253721491425, 6.144667656688e-1], C: [0.753538928242, 3.853580929831e-1],
+  D: [0.29797759719, 5.851530722233e-1], E: [1.00106863809, 3.170520668205e-1], F: [0.384093282091, 5.354206813081e-1] };
+const PY_YATES = [91.6095978581, 1.055796808783e-21];    // gender × decision, all departments, with Yates' correction
+
+/* ============================================================
+   PAGE CODE
+   ============================================================ */
+const PAL = ['--key', '--pub', '--hash', '--step', '--blue', '--muted'];
+const cur = {};                                     // the pair being shown in sections 1 and 2
+let VIEW = 'count', permJob = 0, summaryPermDone = false;
+const tbl = (id, head, body) => { $(id).tHead.innerHTML = head; $(id).tBodies[0].innerHTML = body; };
+
+function analyse(recs, ds) {
+  const T = contingency(recs, ds.X, ds.F);
+  if (T.xs.length < 2 || T.fs.length < 2) return { T, bad: true };
+  const C = chiSquare(T);
+  return { T, Fq: frequencies(T), C, lp: logPvalue(C.chi2, C.df), crit: critical(C.df) };
+}
+
+function update() {
+  const ds = DS[+$('dsel').value], recs = recordsOf(ds);
+  if (ds.id === 'own' && recs.length === 0) { $('st0').textContent = 'No pasted records yet: paste data below and press “Use these data”.'; return; }
+  const A = analyse(recs, ds);
+  if (A.bad) { $('st0').textContent = 'X and F each need at least two different values.'; return; }
+  Object.assign(cur, A, { ds, recs, perm: null });
+  $('st0').textContent = `${fmtN(recs.length)} records, ${A.T.xs.length} × ${A.T.fs.length} table. The choice applies to sections 1 and 2.`;
+  $('dsName').textContent = ds.name;
+  preview(); renderTable(); drawCond(); section2();
+  runPerm();
+}
+
+/* ---------- section 1 ---------- */
+function preview() {
+  const { T, recs } = cur;
+  tbl('tPrev', `<tr><th>#</th><th>${esc(NAME[T.X] || T.X)} (X)</th><th>${esc(NAME[T.F] || T.F)} (F)</th></tr>`,
+    recs.slice(0, 8).map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r[T.X])}</td><td>${esc(r[T.F])}</td></tr>`).join(''));
+}
+function renderTable() {
+  const { T, Fq } = cur, { xs, fs, O, row, col, n } = T, v = VIEW;
+  const pj = x => (100 * x).toFixed(2) + '%';
+  const corner = `<th>${esc(NAME[T.X] || T.X)} \\ ${esc(NAME[T.F] || T.F)}</th>`;
+  const lastHead = { count: 'total n<sub>i·</sub>', joint: 'marginal f(X)', row: 'row total', col: 'marginal f(X)' }[v];
+  const head = `<tr>${corner}${fs.map(f => `<th>${esc(f)}</th>`).join('')}<th class="mg">${lastHead}</th></tr>`;
+  let body = xs.map((x, i) => {
+    const cells = fs.map((_, j) => v === 'count' ? fmtN(O[i][j]) : v === 'joint' ? pj(Fq.joint[i][j]) : v === 'row' ? pc(Fq.fGivenX[i][j]) : pc(Fq.xGivenF[i][j]));
+    const last = v === 'count' ? fmtN(row[i]) : v === 'joint' ? pj(Fq.fx[i]) : v === 'row' ? `100%<span class="dim">n = ${fmtN(row[i])}</span>` : pc(Fq.fx[i]);
+    return `<tr><td>${esc(x)}</td>${cells.map(c => `<td>${c}</td>`).join('')}<td class="mg${v === 'col' ? ' pred' : ''}">${last}</td></tr>`;
+  }).join('');
+  const bottom = v === 'count' ? ['total n<sub>·j</sub>', col.map(fmtN), fmtN(n)]
+    : v === 'joint' ? ['marginal f(F)', Fq.ff.map(pj), '100%']
+    : v === 'row' ? ['marginal f(F)', Fq.ff.map(x => pc(x)), `100%<span class="dim">n = ${fmtN(n)}</span>`]
+    : ['column total', col.map(c => `100%<span class="dim">n = ${fmtN(c)}</span>`), '100%'];
+  body += `<tr class="mg"><td>${bottom[0]}</td>${bottom[1].map(c => `<td class="${v === 'row' ? 'pred' : ''}">${c}</td>`).join('')}<td>${bottom[2]}</td></tr>`;
+  tbl('tObs', head, body);
+  $('viewNote').innerHTML = {
+    count: 'Observed counts n<sub>ij</sub>, with the marginal counts n<sub>i·</sub> (right) and n<sub>·j</sub> (bottom).',
+    joint: 'Joint frequencies f<sub>ij</sub> = n<sub>ij</sub>/n: the whole table sums to 100%. The margins are the marginal frequencies.',
+    row: 'Conditional frequencies of F given X: each row sums to 100%. The highlighted bottom row is the marginal f(F), which independence predicts for every row.',
+    col: 'Conditional frequencies of X given F: each column sums to 100%. The highlighted right column is the marginal f(X), which independence predicts for every column.'
+  }[v];
+  // largest distance of a row profile from the marginal profile, in percentage points
+  let gap = 0, gi = 0, gj = 0;
+  Fq.fGivenX.forEach((r, i) => r.forEach((f, j) => { const d = Math.abs(f - Fq.ff[j]); if (d > gap) { gap = d; gi = i; gj = j; } }));
+  cur.gap = [gap, gi, gj];
+  $('facts1').innerHTML =
+    tileHtml(fmtN(n), 'records counted') +
+    tileHtml(`${xs.length} × ${fs.length}`, `levels of X × levels of F (${xs.length * fs.length} cells)`) +
+    tileHtml(pc(Fq.ff[0]), `marginal frequency of F = ${esc(fs[0])}`) +
+    tileHtml((100 * gap).toFixed(1) + ' pts', `largest gap between a row profile and the marginal: f(${esc(fs[gj])} | ${esc(xs[gi])}) vs f(${esc(fs[gj])})`, gap > .05);
+}
+function drawCond() {
+  const cv = $('cvCond'), { T, Fq } = cur, r = T.xs.length, c = T.fs.length, BH = 26, GAP = 10;
+  cv.style.height = (r + 1) * (BH + GAP) + 26 + 'px';
+  const { ctx, w, h } = setupCanvas(cv), L = Math.min(150, w * .3), R = 10, pw = w - L - R;
+  const bars = [...Fq.fGivenX.map((p, i) => [T.xs[i], p]), ['all (marginal)', Fq.ff]];
+  ctx.font = '10px ' + css('--sans'); ctx.textBaseline = 'middle';
+  bars.forEach(([lab, p], b) => {
+    const y = 6 + b * (BH + GAP) + (b === r ? 8 : 0);
+    let x = L;
+    p.forEach((f, j) => {
+      const wd = f * pw, col = css(PAL[j % PAL.length]);
+      ctx.fillStyle = hexA(col, b === r ? .45 : .75); ctx.fillRect(x, y, wd, BH);
+      if (wd > 40) { ctx.fillStyle = css('--on-fill'); ctx.textAlign = 'center'; ctx.fillText(pc(f), x + wd / 2, y + BH / 2); }
+      x += wd;
+    });
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.strokeRect(L, y, pw, BH);
+    ctx.fillStyle = css('--ink'); ctx.textAlign = 'right';
+    const s = String(lab);
+    ctx.fillText(s.length > 22 ? s.slice(0, 21) + '…' : s, L - 6, y + BH / 2);
+  });
+  // where every bar would split under independence
+  ctx.strokeStyle = css('--ink'); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+  let acc = 0;
+  for (let j = 0; j < c - 1; j++) {
+    acc += Fq.ff[j];
+    ctx.beginPath(); ctx.moveTo(L + acc * pw, 2); ctx.lineTo(L + acc * pw, h - 18); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('0%', L, h - 8); ctx.textAlign = 'right'; ctx.fillText('100%', L + pw, h - 8);
+  $('legCond').innerHTML = T.fs.map((f, j) => `<span><i style="background:var(${PAL[j % PAL.length]})"></i>${esc(f)}</span>`).join('') + '<span><i class="dash"></i>marginal split</span>';
+  const [gap, gi, gj] = cur.gap;
+  $('vCond').innerHTML = `The largest deviation is in row <b>${esc(T.xs[gi])}</b>: ${pc(Fq.fGivenX[gi][gj])} of it has F = ${esc(T.fs[gj])}, against ${pc(Fq.ff[gj])} overall, a gap of <b>${(100 * gap).toFixed(1)} percentage points</b>. Whether a gap like this could be chance is what section 2 measures.`;
+}
+
+/* ---------- section 2 ---------- */
+function section2() {
+  const { T, C, lp, crit, ds } = cur, { xs, fs, O, row, col, n } = T, { E, chi2, df, V } = C;
+  const corner = `<th>${esc(NAME[T.X] || T.X)} \\ ${esc(NAME[T.F] || T.F)}</th>`;
+  const head = `<tr>${corner}${fs.map(f => `<th>${esc(f)}</th>`).join('')}<th class="mg">total</th></tr>`;
+  tbl('tExp', head, xs.map((x, i) => `<tr><td>${esc(x)}</td>${E[i].map(e => `<td>${f2(e)}</td>`).join('')}<td class="mg">${fmtN(row[i])}</td></tr>`).join('') +
+    `<tr class="mg"><td>total</td>${col.map(c => `<td>${fmtN(c)}</td>`).join('')}<td>${fmtN(n)}</td></tr>`);
+  const res = O.map((r, i) => r.map((o, j) => (o - E[i][j]) / Math.sqrt(E[i][j])));
+  const mx = Math.max(...res.flat().map(Math.abs)) || 1, key = css('--key'), pub = css('--pub');
+  tbl('tRes', head.replace('<th class="mg">total</th>', '<th class="mg">row χ²</th>'), xs.map((x, i) =>
+    `<tr><td>${esc(x)}</td>${res[i].map(z => `<td class="rs" style="background:${hexA(z >= 0 ? key : pub, .1 + .45 * Math.abs(z) / mx)}">${z >= 0 ? '+' : '−'}${f2(Math.abs(z))}<span class="dim">${f2(z * z)}</span></td>`).join('')}<td class="mg">${f2(res[i].reduce((s, z) => s + z * z, 0))}</td></tr>`).join('') +
+    `<tr class="mg"><td>χ²</td><td colspan="${fs.length}"></td><td>${f2(chi2)}</td></tr>`);
+  const Emin = Math.min(...E.flat()), dep = lp < Math.log(.05);
+  $('facts2').innerHTML =
+    tileHtml(f2(chi2), 'Pearson’s χ²') +
+    tileHtml(df, 'degrees of freedom (r − 1)(c − 1)') +
+    tileHtml(fmtP(lp), 'p-value, P(χ²<sub>df</sub> ≥ observed)', dep) +
+    tileHtml(f2(crit), '5% critical value of χ²<sub>df</sub>') +
+    tileHtml(V.toFixed(3), 'Cramér’s V (0 = independent, 1 = one variable determines the other)') +
+    tileHtml(f2(Emin), 'smallest expected count', Emin < 5);
+  const strength = V < .1 ? 'negligible' : V < .3 ? 'weak' : V < .5 ? 'moderate' : 'strong';
+  const xn = NAME[T.X] || T.X, fn = NAME[T.F] || T.F;
+  $('vChi').className = 'verdict ' + (dep ? 'dep' : 'ind');
+  $('vChi').innerHTML = `χ² = <b>${f2(chi2)}</b> with ${df} degree${df > 1 ? 's' : ''} of freedom, against a 5% critical value of ${f2(crit)}; p = <b>${fmtP(lp)}</b>. ` +
+    (dep ? `<b>Independence is rejected.</b> A gap between observed and expected counts at least this large would appear with probability ${fmtP(lp)} if ${esc(xn)} and ${esc(fn)} were independent, so in these data they are <b>statistically dependent</b>.`
+         : `<b>No evidence against independence.</b> A gap at least this large appears in ${pc(Math.exp(lp))} of samples when ${esc(xn)} and ${esc(fn)} really are independent, so the data are <b>compatible with independence</b>. This does not prove independence; it means the sample cannot tell the row profiles apart.`) +
+    ` Strength: Cramér’s V = ${V.toFixed(3)}, ${strength} (a rough conventional reading: below 0.1 negligible, 0.1–0.3 weak, 0.3–0.5 moderate).` +
+    (Emin < 5 ? ` <b>Caution:</b> the smallest expected count is ${f2(Emin)} &lt; 5, so the χ² approximation is doubtful here; trust the permutation p-value below.` : '');
+  if (xs.length === 2 && fs.length === 2) {
+    const y = yates(T), ly = logPvalue(y, 1);
+    $('yat').innerHTML = `<b>2 × 2 table.</b> R’s <code>chisq.test</code> applies Yates’ continuity correction to 2 × 2 tables by default (it subtracts n/2 from |ad − bc| before squaring). With it, χ² = <b>${f2(y)}</b> and p = <b>${fmtP(ly)}</b>, slightly more conservative than the uncorrected ${f2(chi2)}; the conclusion does not change.` +
+      (ds.id === 'ga' ? ` The Python check gives ${PY_YATES[0].toFixed(4)} and ${sci(PY_YATES[1], 3)}.` : '');
+  } else $('yat').innerHTML = '';
+  // the derivation checks, on the first cell
+  const Fq = cur.Fq, alt = n * (O.reduce((s, r, i) => s + r.reduce((t, o, j) => t + o * o / (row[i] * col[j]), 0), 0) - 1);
+  $('dk2').textContent = `check: p̂(${xs[0]}) = ${fmtN(row[0])}/${fmtN(n)} = ${Fq.fx[0].toFixed(4)}, p̂(${fs[0]}) = ${fmtN(col[0])}/${fmtN(n)} = ${Fq.ff[0].toFixed(4)}`;
+  $('dk3').textContent = `check: E(${xs[0]}, ${fs[0]}) = ${fmtN(row[0])} · ${fmtN(col[0])} / ${fmtN(n)} = ${f2(E[0][0])}, observed ${fmtN(O[0][0])}`;
+  $('dk4').textContent = `check: E(${xs[0]}, ${fs[0]}) / n(${xs[0]}) = ${(E[0][0] / row[0]).toFixed(4)} = n(${fs[0]}) / n = ${Fq.ff[0].toFixed(4)}; observed profile ${Fq.fGivenX[0][0].toFixed(4)}`;
+  $('dk5').textContent = `check: χ² = ${chi2.toFixed(6)}`;
+  $('dk6').textContent = `check: shortcut gives ${alt.toFixed(6)}, difference ${fe(Math.abs(alt - chi2))}`;
+  $('dk7').textContent = `check: ${xs.length} × ${fs.length} table, df = (${xs.length} − 1)(${fs.length} − 1) = ${df}; smallest E = ${f2(Emin)}`;
+}
+
+/* the permutation test runs in small chunks so the page stays responsive */
+function runPerm() {
+  const job = ++permJob, B = +$('bsel').value, { T, recs } = cur;
+  const xm = new Map(T.xs.map((v, i) => [v, i])), fm = new Map(T.fs.map((v, j) => [v, j]));
+  const xi = Int32Array.from(recs, r => xm.get(r[T.X])), fj = Int32Array.from(recs, r => fm.get(r[T.F]));
+  const c = T.fs.length, invRC = new Float64Array(T.xs.length * c);
+  T.row.forEach((ri, i) => T.col.forEach((cj, j) => { invRC[i * c + j] = 1 / (ri * cj); }));
+  const O = new Int32Array(invRC.length), rnd = mulberry32(2026), out = new Float64Array(B), t0 = performance.now();
+  let b = 0;
+  cur.perm = null; drawChi();
+  $('stP').classList.add('busy');
+  const step = () => {
+    if (job !== permJob) return;                    // a newer run replaced this one
+    for (const end = Math.min(B, b + 250); b < end; b++) out[b] = permuteOnce(xi, fj, c, invRC, T.n, rnd, O);
+    if (b < B) { $('stP').textContent = `Reshuffling… ${fmtN(b)} of ${fmtN(B)}`; setTimeout(step, 0); return; }
+    finishPerm(out, performance.now() - t0);
+  };
+  step();
+}
+function finishPerm(out, ms) {
+  const { C, lp, crit, ds } = cur, B = out.length, obs = C.chi2;
+  cur.perm = out;
+  let ge = 0, above = 0, mx = 0, mean = 0;
+  for (const v of out) { if (v >= obs * (1 - 1e-9)) ge++; if (v >= crit) above++; mx = Math.max(mx, v); mean += v / B; }
+  const two = cur.T.xs.length === 2 && cur.T.fs.length === 2, pEx = two ? exactPerm2x2(cur.T) : NaN;
+  const pRef = two ? pEx : Math.exp(lp), se = Math.sqrt(Math.max(pRef * (1 - pRef), 1e-300) / B), pPerm = (1 + ge) / (B + 1);
+  $('stP').classList.remove('busy');
+  $('stP').textContent = `${fmtN(B)} reshuffles in ${Math.round(ms)} ms.`;
+  $('facts3').innerHTML =
+    tileHtml(fmtP(lp), 'p from the χ² formula') +
+    (two ? tileHtml(pEx < .001 ? sci(pEx) : pEx.toPrecision(3), 'exact permutation p (2 × 2: hypergeometric sum)') : '') +
+    tileHtml(ge === 0 ? '< ' + (1 / (B + 1)).toPrecision(2) : pPerm.toPrecision(3), 'simulated permutation p, (1 + count)/(B + 1)') +
+    tileHtml(`${fmtN(ge)} / ${fmtN(B)}`, 'reshuffled tables with χ² ≥ observed') +
+    tileHtml(f2(mean), `mean reshuffled χ² (theory: about df = ${C.df})`) +
+    tileHtml(pc(above / B), 'reshuffled χ² above the 5% critical value (theory: 5%)');
+  $('vPerm').innerHTML = (ge === 0
+    ? `None of the ${fmtN(B)} reshuffled tables reached the observed χ² = ${f2(obs)}; the largest was ${f2(mx)}. The simulated p-value is therefore below 1/(B + 1) = ${(1 / (B + 1)).toPrecision(2)}, which agrees with the formula’s p = ${fmtP(lp)}${two ? ` and the exact permutation p = ${sci(pEx)}` : ''}: such a small p is far beyond what a feasible simulation can resolve.`
+    : `${fmtN(ge)} of ${fmtN(B)} reshuffled tables reached the observed χ² = ${f2(obs)}, so the simulated p = ${pPerm.toPrecision(3)}. ` +
+      (two ? `The exact permutation p is ${pEx.toPrecision(3)} and the χ² formula gives ${fmtP(lp)}, ${Math.abs(Math.exp(lp) - pEx) <= .1 * pEx ? 'within 10% of the exact answer' : `${pc(Math.abs(Math.exp(lp) - pEx) / pEx, 0)} away from the exact answer, so the χ² approximation is rough for this table`}. The simulation is ${(Math.abs(pPerm - pEx) / se).toFixed(1)} Monte Carlo standard errors from the exact value (one standard error is ${se.toPrecision(2)}); more reshuffles shrink this.`
+           : `The χ² formula gives ${fmtP(lp)}: the difference is ${(Math.abs(pPerm - pRef) / se).toFixed(1)} Monte Carlo standard errors (one standard error is ${se.toPrecision(2)}).`)) +
+    ` The reshuffled values average ${f2(mean)} (theory: about ${C.df}) and ${pc(above / B)} of them exceed the 5% critical value (theory: 5%), ` +
+    (Math.abs(mean - C.df) <= .15 * C.df && Math.abs(above / B - .05) <= .02
+      ? `so the χ²<sub>${C.df}</sub> distribution describes this table well under independence.`
+      : `so the χ²<sub>${C.df}</sub> distribution does <b>not</b> describe this table well (too few records or too small expected counts): use the permutation p-value.`);
+  drawChi();
+  if (ds.id === 'ga' && !summaryPermDone) {
+    summaryPermDone = true;
+    $('sPerm').textContent = ge === 0 ? `none of ${fmtN(B)} reshuffled tables` : `only ${ge} of ${fmtN(B)} reshuffled tables`;
+  }
+}
+const niceStep = (span, k) => { const raw = span / k, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+function drawChi() {
+  const { ctx, w, h } = setupCanvas($('cvChi')), { df, chi2: obs } = cur.C, crit = cur.crit, perm = cur.perm;
+  const L = 46, R = 14, T = 26, B = 30, pw = w - L - R, ph = h - T - B;
+  let xm = crit * 1.6;
+  if (perm) { const s = Float64Array.from(perm).sort(); xm = Math.max(xm, s[Math.floor(.999 * (s.length - 1))]); }
+  const off = obs > 3 * xm;                         // observed far beyond the reshuffled values: drawn as an arrow
+  if (!off) xm = Math.max(xm, obs * 1.08);
+  const NB = 40, bw = xm / NB, hist = new Float64Array(NB);
+  if (perm) { for (const v of perm) { const k = Math.floor(v / bw); if (k < NB) hist[k]++; } for (let k = 0; k < NB; k++) hist[k] /= perm.length * bw; }
+  const dens = x => Math.exp((df / 2 - 1) * Math.log(x) - x / 2 - df / 2 * Math.LN2 - lnGammaHalf(df));
+  let ym = Math.max(...hist);                       // for df ≤ 2 the density is largest at 0 (infinite for df = 1): skip the start
+  for (let x = df <= 2 ? xm / 20 : bw / 2; x <= xm; x += bw / 2) ym = Math.max(ym, dens(x));
+  ym *= 1.12;
+  const X = x => L + x / xm * pw, Y = y => T + ph - Math.min(y, ym) / ym * ph;
+  // axes and grid
+  ctx.font = '10px ' + css('--sans'); ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
+  const ys = niceStep(ym, 4);
+  for (let y = 0; y <= ym; y += ys) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(L + pw, Y(y)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(+y.toFixed(3), L - 5, Y(y) + 3); }
+  const xs = niceStep(xm, 6);
+  ctx.textAlign = 'center';
+  for (let x = 0; x <= xm; x += xs) ctx.fillText(+x.toFixed(2), X(x), h - 15);
+  ctx.textAlign = 'right'; ctx.fillText('χ² value', L + pw, h - 2);
+  // the 5% tail under the density
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  ctx.fillStyle = hexA(css('--step'), .25); ctx.beginPath(); ctx.moveTo(X(crit), Y(0));
+  for (let x = crit; x <= xm; x += xm / 300) ctx.lineTo(X(x), Y(dens(x)));
+  ctx.lineTo(X(xm), Y(0)); ctx.closePath(); ctx.fill();
+  // the histogram of the reshuffled values
+  ctx.fillStyle = hexA(css('--hash'), .35); ctx.strokeStyle = hexA(css('--hash'), .8);
+  for (let k = 0; k < NB; k++) if (hist[k] > 0) { ctx.fillRect(X(k * bw) + .5, Y(hist[k]), X(bw) - L - 1, Y(0) - Y(hist[k])); ctx.strokeRect(X(k * bw) + .5, Y(hist[k]), X(bw) - L - 1, Y(0) - Y(hist[k])); }
+  // the χ² density
+  ctx.strokeStyle = css('--ink'); ctx.lineWidth = 2; ctx.beginPath();
+  for (let q = 1; q <= 400; q++) { const x = q / 400 * xm; if (q === 1) ctx.moveTo(X(x), Y(dens(x))); else ctx.lineTo(X(x), Y(dens(x))); }
+  ctx.stroke(); ctx.restore();
+  // critical value and observed value
+  ctx.strokeStyle = css('--step'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(X(crit), T - 4); ctx.lineTo(X(crit), T + ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.fillText(`5% critical value ${f2(crit)}`, X(crit) + 4, T - 12);
+  ctx.strokeStyle = css('--pub'); ctx.fillStyle = css('--pub'); ctx.lineWidth = 2.4;
+  if (off) {
+    ctx.textAlign = 'right'; ctx.font = '700 11px ' + css('--sans');
+    ctx.fillText(`observed χ² = ${f2(obs)} →  (far off the chart)`, L + pw, T + 14);
+  } else {
+    ctx.beginPath(); ctx.moveTo(X(obs), T - 4); ctx.lineTo(X(obs), T + ph); ctx.stroke();
+    ctx.font = '700 11px ' + css('--sans'); ctx.textAlign = X(obs) > L + pw * .7 ? 'right' : 'left';
+    ctx.fillText(`observed ${f2(obs)}`, X(obs) + (ctx.textAlign === 'right' ? -5 : 5), T + 14);
+  }
+  $('legChi').innerHTML = `<span><i style="background:var(--hash);opacity:.6;border-radius:0"></i>reshuffled tables${perm ? ` (B = ${fmtN(perm.length)})` : ' (running…)'}</span>` +
+    `<span><i class="line" style="background:var(--ink)"></i>χ² density, df = ${df}</span><span><i class="dash" style="border-top-color:var(--step)"></i>5% critical value</span><span><i class="line" style="background:var(--pub)"></i>observed</span>`;
+}
+
+/* ---------- section 3: every test on the Berkeley records ---------- */
+function section3() {
+  const rows = [], stats = {};
+  for (const ds of DS.filter(d => d.id !== 'own')) {
+    const A = analyse(recordsOf(ds), ds), { T, C, lp } = A;
+    stats[ds.id] = A;
+    let rates = '—';
+    if (ds.X === 'Gender' && ds.F === 'Admit') {
+      const m = T.xs.indexOf('Male'), f = T.xs.indexOf('Female'), a = T.fs.indexOf('Admitted');
+      rates = `${pc(A.Fq.fGivenX[m][a])} / ${pc(A.Fq.fGivenX[f][a])}`;
+    }
+    rows.push([SHORT(ds.id), T.n, C.chi2, C.df, lp, C.V.toFixed(3), f2(Math.min(...C.E.flat())), rates]);
+  }
+  const sumAll = DEPTS.reduce((s, d) => s + stats[d].C.chi2, 0), sum5 = sumAll - stats.A.C.chi2;
+  rows.push(['Σ over the six departments', RECS.length, sumAll, 6, logPvalue(sumAll, 6), '—', '—', '—']);
+  rows.push(['Σ over B to F (without A)', RECS.length - stats.A.T.n, sum5, 5, logPvalue(sum5, 5), '—', '—', '—']);
+  $('tAll').tBodies[0].innerHTML = rows.map(([nm, n, c, df, lp, V, Em, rt]) => {
+    const dep = lp < Math.log(.05);
+    return `<tr><td>${nm}</td><td>${fmtN(n)}</td><td>${f2(c)}</td><td>${df}</td><td>${fmtP(lp)}</td><td>${V}</td><td>${Em}</td><td>${rt}</td><td class="${dep ? 'bad' : 'ok'}">${dep ? 'dependent' : 'no evidence'}</td></tr>`;
+  }).join('');
+  const pr = DEPTS.slice(1).map(d => Math.exp(stats[d].lp));
+  $('vAll').innerHTML = `<b>Overall</b>, gender and decision are dependent (χ² = ${f2(stats.ga.C.chi2)}, p = ${fmtP(stats.ga.lp)}), but weakly (V = ${stats.ga.C.V.toFixed(3)}). Department is strongly associated with both the decision (χ² = ${f2(stats.da.C.chi2)}) and gender (χ² = ${f2(stats.dg.C.chi2)}). <b>Within departments</b>, B to F show no evidence of dependence (p from ${Math.min(...pr).toFixed(2)} to ${Math.max(...pr).toFixed(2)}); only A is significant (p = ${fmtP(stats.A.lp)}), and in A the women’s admission rate is the higher one. The sum over all six departments is significant (χ² = ${f2(sumAll)}, p = ${fmtP(logPvalue(sumAll, 6))}) only because of A: without it, χ² = ${f2(sum5)} on 5 df, p = ${fmtP(logPvalue(sum5, 5))}.`;
+  // significance against n: the same proportions with fewer records
+  const g = stats.ga.C.chi2;
+  $('tenChi').textContent = f2(g / 10); $('tenP').textContent = fmtP(logPvalue(g / 10, 1));
+  $('hunChi').textContent = f2(g / 100); $('hunP').textContent = fmtP(logPvalue(g / 100, 1));
+  // summary and hero
+  $('sChi').textContent = f2(g); $('sP').textContent = fmtP(stats.ga.lp); $('sV').textContent = stats.ga.C.V.toFixed(3); $('stk').textContent = f2(g);
+  // the independent Python check
+  $('tPy').tBodies[0].innerHTML = Object.entries(PY).map(([id, [c, p]]) => {
+    const A = stats[id], pp = Math.exp(A.lp), d = Math.max(Math.abs(A.C.chi2 - c) / c, Math.abs(pp - p) / p);
+    return `<tr><td>${SHORT(id)}</td><td>${A.C.chi2.toPrecision(12)}</td><td>${c.toPrecision(12)}</td><td>${pp.toExponential(8)}</td><td>${p.toExponential(8)}</td><td class="${d < 1e-9 ? 'ok' : 'bad'}">${fe(d)}</td></tr>`;
+  }).join('');
+}
+
+/* ---------- section 3 charts ---------- */
+const sumOf = k => DEPTS.reduce((s, d) => s + UCB[d][k], 0);
+const ALL = [0, 1, 2, 3].map(sumOf);
+const rateM = c => c[0] / (c[0] + c[1]), rateF = c => c[2] / (c[2] + c[3]);
+function barChart(cv, groups, yMax, yFmt) {         // groups: [{ lab, sub, v: [men, women] }]
+  const { ctx, w, h } = setupCanvas(cv), L = 40, R = 8, T = 16, B = 36, pw = w - L - R, ph = h - T - B;
+  const Y = v => T + ph - v / yMax * ph, gw = pw / groups.length, bw = Math.min(26, gw * .34);
+  ctx.font = '10px ' + css('--sans'); ctx.strokeStyle = css('--rule'); ctx.fillStyle = css('--muted'); ctx.lineWidth = 1;
+  const st = niceStep(yMax, 4);
+  for (let v = 0; v <= yMax + 1e-9; v += st) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(yFmt(v), L - 5, Y(v) + 3); }
+  groups.forEach((g, k) => {
+    const cx = L + gw * (k + .5);
+    [['--hash', g.v[0], cx - bw - 1], ['--step', g.v[1], cx + 1]].forEach(([c, v, x]) => {
+      ctx.fillStyle = hexA(css(c), .8); ctx.fillRect(x, Y(v), bw, Y(0) - Y(v));
+      ctx.strokeStyle = css('--line'); ctx.strokeRect(x, Y(v), bw, Y(0) - Y(v));
+      ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.font = '9px ' + css('--sans'); ctx.fillText(Math.round(100 * v), x + bw / 2, Y(v) - 3);
+    });
+    ctx.font = '700 11px ' + css('--sans'); ctx.fillStyle = css('--ink'); ctx.fillText(g.lab, cx, h - 20);
+    ctx.font = '9px ' + css('--sans'); ctx.fillStyle = css('--muted'); ctx.fillText(g.sub, cx, h - 7);
+  });
+}
+function drawRates() {
+  const G = [{ lab: 'All', sub: 'n=4,526', v: [rateM(ALL), rateF(ALL)] },
+    ...DEPTS.map(d => ({ lab: d, sub: 'n=' + fmtN(UCB[d].reduce((s, v) => s + v, 0)), v: [rateM(UCB[d]), rateF(UCB[d])] }))];
+  barChart($('cvRates'), G, 1, v => Math.round(100 * v) + '%');
+  const gaps = DEPTS.map(d => [d, rateM(UCB[d]) - rateF(UCB[d])]), womenAhead = gaps.filter(g => g[1] < 0).length;
+  const lo = gaps.reduce((a, b) => b[1] < a[1] ? b : a), hi = gaps.reduce((a, b) => b[1] > a[1] ? b : a);
+  $('vRates').innerHTML = `All departments together: men ${pc(rateM(ALL))}, women ${pc(rateF(ALL))}, a gap of <b>${(100 * (rateM(ALL) - rateF(ALL))).toFixed(1)} points</b> for men. Inside the departments the gap (men minus women) goes from ${(100 * lo[1]).toFixed(1).replace('-', '−')} points (${lo[0]}) to +${(100 * hi[1]).toFixed(1)} (${hi[0]}), and women have the higher rate in <b>${womenAhead} of the 6</b> departments.`;
+}
+function drawShares() {
+  const rate = d => (UCB[d][0] + UCB[d][2]) / UCB[d].reduce((s, v) => s + v, 0);
+  const order = [...DEPTS].sort((a, b) => rate(b) - rate(a)), M = ALL[0] + ALL[1], W = ALL[2] + ALL[3];
+  const G = order.map(d => ({ lab: d, sub: Math.round(100 * rate(d)) + '% adm.', v: [(UCB[d][0] + UCB[d][1]) / M, (UCB[d][2] + UCB[d][3]) / W] }));
+  barChart($('cvShares'), G, .35, v => Math.round(100 * v) + '%');
+  const top2 = order.slice(0, 2), sh = (g, ds) => ds.reduce((s, d) => s + G[order.indexOf(d)].v[g], 0);
+  $('vShares').innerHTML = `Departments ${top2.join(' and ')} admitted ${pc(rate(top2[0]), 0)} and ${pc(rate(top2[1]), 0)} of their applicants. <b>${pc(sh(0, top2))}</b> of the men’s applications went there, against only <b>${pc(sh(1, top2))}</b> of the women’s. The women’s applications went mostly to C to F, which admitted between ${pc(rate(order[5]), 0)} and ${pc(rate(order[2]), 0)}.`;
+}
+function drawHero() {                               // mosaic plot of gender × decision, all departments
+  const { ctx, w, h } = setupCanvas($('heroPlot')), P = 14, T = 22, pw = w - 2 * P, ph = h - T - 24;
+  const cols = [['Men', ALL[0], ALL[1]], ['Women', ALL[2], ALL[3]]], n = ALL.reduce((s, v) => s + v, 0);
+  let x = P;
+  ctx.font = '10px ' + css('--sans'); ctx.textBaseline = 'alphabetic';
+  cols.forEach(([lab, a, r]) => {
+    const cw = (a + r) / n * pw - 3, ah = a / (a + r) * ph;
+    ctx.fillStyle = hexA(css('--pub'), .25); ctx.fillRect(x, T, cw, ph - ah);
+    ctx.fillStyle = hexA(css('--key'), .7); ctx.fillRect(x, T + ph - ah, cw, ah);
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.strokeRect(x, T, cw, ph);
+    ctx.fillStyle = css('--on-fill'); ctx.textAlign = 'center'; ctx.font = '700 11px ' + css('--sans');
+    ctx.fillText(`${pc(a / (a + r))} admitted`, x + cw / 2, T + ph - ah / 2 + 4);
+    ctx.font = '10px ' + css('--sans'); ctx.fillStyle = css('--muted');
+    ctx.fillText(`${lab}, n = ${fmtN(a + r)}`, x + cw / 2, T + ph + 15);
+    x += cw + 6;
+  });
+  const yInd = T + ph - (ALL[0] + ALL[2]) / n * ph;  // the admitted share if gender did not matter
+  ctx.strokeStyle = css('--ink'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(P - 4, yInd); ctx.lineTo(w - P + 4, yInd); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.fillText(`independence: ${pc((ALL[0] + ALL[2]) / n)} admitted in both`, P, T - 8);
+}
+
+/* ---------- facts on the dataset, and your own data ---------- */
+function datasetFacts() {
+  let ok = 0;
+  for (const d of DEPTS) {                          // the 24 published counts, rebuilt by counting the records
+    const T = contingency(RECS.filter(r => r.Dept === d), 'Gender', 'Admit');   // rows Female, Male; columns Admitted, Rejected
+    const got = [T.O[1][0], T.O[1][1], T.O[0][0], T.O[0][1]];
+    got.forEach((v, k) => { if (v === UCB[d][k]) ok++; });
+  }
+  const odds = (ALL[0] * ALL[3]) / (ALL[1] * ALL[2]);
+  $('facts0').innerHTML =
+    tileHtml(fmtN(RECS.length), 'records, one per application') +
+    tileHtml(`${ok} / 24`, 'published counts given back by counting the records') +
+    tileHtml(pc(rateM(ALL)), `men admitted (${fmtN(ALL[0])} of ${fmtN(ALL[0] + ALL[1])})`) +
+    tileHtml(pc(rateF(ALL)), `women admitted (${fmtN(ALL[2])} of ${fmtN(ALL[2] + ALL[3])})`) +
+    tileHtml(odds.toFixed(3), 'odds ratio of admission, men vs women');
+  $('ownTxt').value = 'gender,decision\n' + RECS.slice(0, 40).map(r => `${r.Gender},${r.Admit}`).join('\n');
+}
+function useOwn() {
+  const lines = $('ownTxt').value.split(/\r?\n/), recs = [];
+  let skipped = 0;
+  lines.forEach((l, k) => {
+    if (k === 0 && $('ownHead').checked) return;
+    if (!l.trim()) return;
+    const p = l.split(/[,;\t]/).map(s => s.trim());
+    if (p.length < 2 || !p[0] || !p[1]) { skipped++; return; }
+    recs.push({ X: p[0], F: p[1] });
+  });
+  OWN = recs;
+  $('ownSt').textContent = `${fmtN(recs.length)} records read${skipped ? `, ${skipped} line${skipped > 1 ? 's' : ''} skipped (fewer than two fields)` : ''}.`;
+  $('dsel').value = DS.findIndex(d => d.id === 'own');
+  update();
+  if (cur.ds && cur.ds.id === 'own') $('t-table').scrollIntoView();
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+$('dsel').innerHTML = DS.map((d, i) => `<option value="${i}">${d.name}</option>`).join('');
+$('dsel').addEventListener('change', update);
+$('viewTg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  VIEW = b.dataset.v;
+  $('viewTg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  renderTable();
+});
+$('permGo').addEventListener('click', runPerm);
+$('bsel').addEventListener('change', runPerm);
+$('ownGo').addEventListener('click', useOwn);
+showCode('code1', [contingency, frequencies]);
+showCode('code2', [chiSquare]);
+showCode('code3', [lnGammaHalf, logPhiLow, logPvalue]);
+showCode('code4', [permuteOnce, exactPerm2x2]);
+redrawers.push(drawHero, drawRates, drawShares, () => cur.T && (drawCond(), drawChi(), section2()));
+datasetFacts();
+section3();
+setTimeout(() => { drawHero(); drawRates(); drawShares(); update(); }, 50);
+</script>
+</body>
+</html>
