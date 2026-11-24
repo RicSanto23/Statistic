@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework 7: Modes of convergence and Bayesian inference</title>
+<meta name="description" content="Homework 7 by Riccardo Santoni: almost sure convergence, convergence in probability, in mean square and in distribution, with counterexamples, their roles in the law of large numbers and the central limit theorem, why the square root of n appears; then conditional probability, Bayes' theorem, prior, likelihood and posterior on an intrusion alarm and a Beta-binomial attack success rate.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' fill='%23C3C6C1'/><rect x='4' y='4' width='80' height='80' fill='%231F2120'/><text x='44' y='62' font-size='40' text-anchor='middle' font-family='Georgia,serif' fill='%23F8F8F6'>√n</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  /* neutral greys; colour only where it carries meaning */
+  --paper: #ECEDEA;
+  --paper-2: #E3E4E0;
+  --sheet: #F8F8F6;
+  --ink: #1F2120;
+  --muted: #5E625F;
+  --rule: #CDD0CB;
+  --line: #2B2E2C;
+  --on-fill: #1F2120;
+  --key: #1F7A6C;    --key-fill: #EAF3EF;  --key-soft: rgba(31, 122, 108, .12); --key-deep: #1A6E61;
+  --pub: #B33A5C;    --pub-fill: #F7E7EC;
+  --step: #B87C12;   --step-fill: #F5EDD8; --step-ink: #8F6008;
+  --hash: #5B52C4;   --hash-fill: #E4E2F5;
+  --shadow-c: #C3C6C1;
+  --sh-sm: 2px 2px 0 var(--shadow-c);
+  --sh: 4px 4px 0 var(--shadow-c);
+  --sh-lg: 6px 6px 0 var(--shadow-c);
+  --bw: 1.5px;
+  --display: "Gloock", "Bodoni 72", Didot, "Times New Roman", serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* canvas labels */
+  --text: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="dark"] {
+  --paper: #161A20; --paper-2: #1C2128; --sheet: #20262E; --ink: #E8ECEF; --muted: #A0A9B3; --rule: #333B45; --line: #5E6873; --on-fill: #E8ECEF;
+  --key: #5FD0BC; --key-fill: #1E3B38; --key-deep: #5FD0BC; --pub: #F291AD; --pub-fill: #43273A;
+  --step: #E9C066; --step-ink: #E9C066; --step-fill: #3E3423; --hash: #AFA9F7; --hash-fill: #2C2B4C;
+  --shadow-c: #0B0D11;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html, body { overflow-x: clip; }
+body {
+  margin: 0; background-color: var(--paper); color: var(--ink);
+  font-family: var(--text); font-size: 17px; line-height: 1.62; -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+img, canvas, svg { max-width: 100%; display: block; }
+a { color: var(--ink); text-decoration-color: var(--key); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--key-soft); }
+:focus-visible { outline: 3px dashed var(--hash); outline-offset: 3px; }
+::selection { background: var(--step-fill); color: var(--on-fill); }
+p { margin: 0 0 1rem; }
+
+/* custom scrollbars: thick, inked, mint thumb */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 13px; height: 13px; }
+::-webkit-scrollbar-track { background: var(--paper-2); border-left: 2px solid var(--line); }
+::-webkit-scrollbar-thumb { background: var(--key-fill); border: 2.5px solid var(--line); }
+::-webkit-scrollbar-thumb:hover { background: var(--step-fill); }
+::-webkit-scrollbar-corner { background: var(--paper-2); }
+
+/* math stays in a textbook serif */
+.m { font-family: var(--math); font-style: italic; font-size: 1.07em; }
+.m b, .m strong { font-weight: 600; }
+.mk { color: var(--key-deep); }
+
+.formula {
+  font-family: var(--math); font-size: 1.12rem; line-height: 1.9; margin: 1.2rem 0; padding: .9rem 1.2rem; overflow-x: auto;
+  background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh);
+  border-left: 12px solid var(--key-fill);
+}
+.formula i { font-style: italic; }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); border-bottom: var(--bw) solid var(--line); }
+.bar-in { max-width: 1320px; margin: 0 auto; padding: .6rem 1.5rem; display: flex; gap: 1.4rem; align-items: center; }
+.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--ink); flex: none; }
+.brand:hover { background: none; }
+.brand-mark {
+  width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-family: var(--display); font-size: 1.5rem;
+  background: var(--key-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.brand-txt { font-family: var(--display); font-size: 1.25rem; line-height: 1; }
+.brand-txt small { display: block; font-family: var(--mono); font-size: .62rem; color: var(--muted); margin-top: .25rem; letter-spacing: .02em; }
+.nav { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin-left: auto; min-width: 0; padding: 4px 6px 7px 2px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  font-family: var(--mono); font-size: .76rem; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap;
+  padding: .38rem .7rem; border: 2px solid transparent;
+}
+.nav a .n { color: var(--key-deep); font-weight: 800; margin-right: .35rem; }
+.nav a:hover { background: var(--sheet); border-color: var(--line); }
+.nav a.on { background: var(--step-fill); color: var(--on-fill); border-color: var(--line); box-shadow: var(--sh-sm); }
+.nav a.on .n { color: var(--on-fill); }
+.theme-btn {
+  width: 2.4rem; height: 2.4rem; flex: none; cursor: pointer; font-size: 1.05rem; color: var(--on-fill);
+  background: var(--hash-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.theme-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 1.5rem; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h2 { font-family: var(--display); font-size: clamp(2.1rem, 3.4vw, 2.9rem); line-height: 1.02; letter-spacing: -.01em; }
+h3 { font-family: var(--display); font-size: 1.65rem; line-height: 1.1; margin: 2.8rem 0 .9rem; }
+.lede { color: var(--muted); font-size: 1rem; margin: .9rem 0 0; }
+.prose { max-width: 68ch; }
+.prose p { margin: 0 0 1rem; }
+.small { font-size: .9rem; color: var(--muted); }
+
+/* ---------- hero: asymmetric, overlapping ---------- */
+.hero { padding-block: 3.2rem 4.2rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 3.5rem; align-items: center; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
+.pill { font-family: var(--mono); font-size: .72rem; font-weight: 600; padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--line); box-shadow: var(--sh-sm); }
+.pill-key { background: var(--key-fill); color: var(--on-fill); }
+.hero h1 { font-family: var(--display); font-size: clamp(3rem, 7.4vw, 6.4rem); line-height: .92; letter-spacing: -.02em; }
+.hero h1 .h-priv, .hero h1 .h-pub { display: inline-block; padding: .02em .18em .1em; border: var(--bw) solid var(--line); box-shadow: var(--sh); color: var(--on-fill); }
+.hero h1 .h-priv { background: var(--key-fill); transform: rotate(-1.5deg); }
+.hero h1 .h-pub { background: var(--pub-fill); transform: rotate(1deg); margin-left: .5em; }
+.hero h1 .arrow { display: block; font-family: var(--mono); font-size: max(.72rem, .17em); letter-spacing: .01em; line-height: 1.4; color: var(--muted); margin: .9em 0 .9em .4em; }
+.hero h1 .arrow::before { content: "↳ "; color: var(--ink); }
+.hero-lede { font-size: 1.08rem; max-width: 50ch; margin: 2rem 0 1.6rem; }
+
+.hero-visual { position: relative; padding: 1.2rem 1.6rem 0 0; }
+.window { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg); transform: rotate(1.2deg); }
+.window-bar { display: flex; align-items: center; gap: .8rem; padding: .5rem .8rem; border-bottom: var(--bw) solid var(--line); background: var(--step-fill); color: var(--on-fill); font-family: var(--mono); font-size: .72rem; font-weight: 600; }
+.wb-dots { display: flex; gap: .35rem; }
+.wb-dots i { width: .8rem; height: .8rem; border: 2px solid var(--on-fill); background: var(--sheet); border-radius: 50%; }
+.wb-dots i:nth-child(1) { background: var(--pub-fill); } .wb-dots i:nth-child(2) { background: var(--key-fill); }
+.wb-meta { margin-left: auto; opacity: .75; }
+
+.sticker { position: absolute; z-index: 2; font-family: var(--mono); font-weight: 800; font-size: 1rem; color: var(--on-fill); padding: .55rem .8rem; border: var(--bw) solid var(--line); box-shadow: var(--sh); line-height: 1.2; }
+.sticker small { display: block; font-size: .62rem; font-weight: 500; opacity: .8; }
+
+.sticker-k { background: var(--key-fill); left: -2.6rem; top: -1.5rem; transform: rotate(-5deg); }
+
+/* ---------- summary ---------- */
+#summary { padding-block: 4.2rem 0; }
+.summary-box { position: relative; max-width: 62rem; margin-left: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: 10px 10px 0 var(--pub-fill), 10px 10px 0 2.5px var(--line); padding: 2rem 2.3rem 1.2rem; }
+.summary-box h2 { margin-bottom: 1rem; }
+.summary-text { max-width: 70ch; }
+.sum-sticker { position: absolute; top: -1.2rem; left: -1.2rem; font-family: var(--mono); font-weight: 800; font-size: .9rem; padding: .35rem .7rem; color: var(--on-fill); background: var(--step-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); transform: rotate(-8deg); }
+
+/* ---------- task sections: sticky sidebar + content ---------- */
+section.task { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 3rem; padding-block: 6rem 1rem; align-items: start; }
+.task-head { position: sticky; top: 6.2rem; display: flex; flex-direction: column; gap: 0; }
+.task-num {
+  width: 5.6rem; height: 5.6rem; display: grid; place-items: center; margin-bottom: 1.2rem;
+  font-family: var(--display); font-size: 3.6rem; line-height: 1; color: var(--on-fill);
+  background: var(--key-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-4deg);
+}
+section.task:nth-of-type(2n) .task-num { background: var(--pub-fill); transform: rotate(3deg); }
+
+.task-head .lede { font-size: .95rem; }
+.task-body { min-width: 0; }
+.task-body > :first-child { margin-top: 0; }
+
+/* sub-navigation inside the sidebar */
+.subnav { display: flex; flex-direction: column; gap: .35rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 2px dashed var(--line); }
+.subnav a { font-family: var(--mono); font-size: .72rem; font-weight: 500; text-decoration: none; padding: .3rem .55rem; border: 2px solid transparent; }
+.subnav a::before { content: "→ "; color: var(--key); }
+.subnav a:hover { background: var(--sheet); border-color: var(--line); box-shadow: var(--sh-sm); }
+
+/* ---------- panels ---------- */
+
+/* ---------- controls: chunky, inked ---------- */
+.controls {
+  display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; align-items: flex-end; margin: 1.4rem 0 1.6rem;
+  padding: 1.1rem 1.2rem 1.25rem; background: var(--paper-2); border: var(--bw) dashed var(--line);
+}
+.field { display: flex; flex-direction: column; gap: .35rem; font-family: var(--mono); font-size: .68rem; font-weight: 600; color: var(--muted); }
+.field label { color: var(--ink); }
+.field label .m { font-size: 1.2em; }
+select, input[type=number], input[type=text] {
+  font-family: var(--mono); font-size: .86rem; font-weight: 500; color: var(--ink);
+  background-color: var(--sheet); border: var(--bw) solid var(--line); border-radius: 0; padding: .6rem .75rem;
+  min-width: 7.5rem; box-shadow: var(--sh-sm); transition: transform .1s, box-shadow .1s;
+}
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.4rem; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--key-fill), var(--key-fill));
+  background-position: calc(100% - 1.15rem) 52%, calc(100% - .8rem) 52%, 100% 0;
+  background-size: 6px 6px, 6px 6px, 1.95rem 100%; background-repeat: no-repeat;
+}
+select:focus, input[type=number]:focus, input[type=text]:focus { outline: none; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--hash); }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 10rem; height: 2.6rem; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; background: var(--key-fill); border: 2.5px solid var(--line); box-shadow: 2px 2px 0 var(--shadow-c); }
+input[type=range]::-moz-range-track { height: 6px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 0; background: var(--key-fill); border: 2.5px solid var(--line); }
+button.btn {
+  font-family: var(--mono); font-weight: 700; font-size: .8rem; cursor: pointer; color: var(--on-fill);
+  border: var(--bw) solid var(--line); border-radius: 0; padding: .7rem 1.1rem; background: var(--key-fill); box-shadow: var(--sh);
+  transition: transform .1s, box-shadow .1s;
+}
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-c); }
+button.btn:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: none; }
+button.btn:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { button.btn, select, input { transition: none; } }
+
+/* ---------- the toy public key ---------- */
+.result {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; margin: 1.8rem 0 2rem;
+  padding: 1.4rem 1.6rem 1.2rem; background: var(--pub-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg);
+}
+
+/* ---------- facts: stat tiles ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .9rem; margin: .4rem 0 1.2rem; }
+.fact { position: relative; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .8rem .9rem .7rem; }
+.fact::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--key-fill); border-bottom: 2px solid var(--line); }
+.fact:nth-child(2n)::before { background: var(--hash-fill); }
+.fact b { display: block; font-family: var(--mono); font-weight: 800; font-size: 1.55rem; margin-top: .3rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fact span { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.5; display: block; }
+.fact.warn::before { background: var(--step-fill); }
+.fact.warn b { color: var(--step-ink); }
+
+/* point chips */
+
+/* ---------- tables as infographics ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.two h3 { margin-top: 1rem; font-size: 1.35rem; }
+.scroll { overflow-x: auto; }
+.tbl-box { max-height: 26rem; overflow: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-family: var(--mono); font-size: .74rem; }
+th, td { padding: .55rem .75rem; text-align: left; vertical-align: top; border-bottom: 1.5px solid var(--rule); }
+th { position: sticky; top: 0; z-index: 1; background: var(--ink); color: var(--paper); font-weight: 700; font-size: .7rem; border-bottom: var(--bw) solid var(--line); }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--key-fill) 9%, var(--sheet)); }
+tbody tr { transition: background-color .12s; }
+tbody tr:hover td { background: var(--step-fill); color: var(--on-fill); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--on-fill); font-weight: 800; border-block: 2px solid var(--line); }
+tr.zero td { color: var(--muted); font-style: italic; }
+
+/* ---------- visualiser ---------- */
+
+/* operation list as a terminal */
+
+.legend { display: flex; flex-wrap: wrap; gap: .45rem; font-family: var(--mono); font-size: .66rem; color: var(--ink); }
+.legend > span { display: inline-block; padding: .25rem .55rem; background: var(--sheet); border: 2px solid var(--line); }
+.legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .4rem; border: 1.5px solid var(--line); vertical-align: -.1rem; }
+.legend i.line { height: .3rem; width: 1.3rem; border-radius: 0; }
+.legend i.dash { height: 0; width: 1.3rem; border: 0; border-top: 2px dashed var(--ink); background: none !important; }
+
+/* ---------- statistics ---------- */
+
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-top: 1rem; }
+.chart { display: flex; flex-direction: column; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.chart.wide { grid-column: 1 / -1; }
+.chart h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.22rem; line-height: 1.15; padding: .75rem 1rem .6rem; border-bottom: var(--bw) solid var(--line); background: color-mix(in srgb, var(--key-fill) 22%, var(--sheet)); }
+.chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: color-mix(in srgb, var(--hash-fill) 30%, var(--sheet)); }
+.chart .look { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.6; margin: .7rem 1rem .4rem; }
+.chart canvas { width: calc(100% - 1.4rem); height: 240px; margin: 0 .7rem; }
+.chart.wide canvas { height: 260px; }
+.chart .verdict { font-size: .86rem; margin: .7rem 1rem 1rem; padding: .65rem .8rem; background: var(--paper-2); border: 2px dashed var(--line); }
+.status { font-family: var(--mono); font-size: .72rem; color: var(--muted); min-height: 1.4em; }
+
+/* scoreboard and other tables */
+.score td.hs { white-space: nowrap; }
+
+.score td.hs { color: var(--hash); font-weight: 800; }
+
+.score td.apart { white-space: nowrap; font-weight: 800; }
+.score td.apart.y::before { content: ""; display: inline-block; width: .7rem; height: .7rem; background: var(--step-fill); border: 2px solid var(--line); margin-right: .45rem; vertical-align: -.1rem; }
+.score td.apart.n { color: var(--muted); font-weight: 500; }
+.score tr.group td, .score tr.group:hover td { background: var(--key-fill) !important; color: var(--on-fill); font-weight: 800; font-size: .7rem; border-block: 2px solid var(--line); }
+tbody tr:hover td.hs { color: var(--on-fill); }
+
+  
+
+.rel { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); padding: 1rem 1.1rem; }
+.rel:nth-child(2) { transform: translateY(1rem); }
+
+.rel p { font-size: .84rem; color: var(--muted); margin: 0; }
+
+.callout { position: relative; max-width: 66ch; margin: 1.6rem 0; padding: .9rem 1.1rem; background: var(--step-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-.6deg); }
+.callout strong { font-family: var(--mono); font-size: .82rem; }
+
+/* section 5 output: a block explorer */
+
+footer { margin-top: 6rem; padding-block: 1.6rem 3rem; border-top: var(--bw) solid var(--line); font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+footer strong { color: var(--ink); background: var(--key-fill); color: var(--on-fill); padding: 0 .3rem; }
+
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.4px); }
+.hero h1 .h-priv, .hero h1 .h-pub, .window, .sticker, .task-num, section.task:nth-of-type(2n) .task-num,
+.sum-sticker, .callout, .rel:nth-child(2) { transform: none; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-width: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+a:hover { background: none; color: var(--key); }
+
+/* top bar */
+.brand-mark { background: var(--ink); color: var(--paper); box-shadow: none; }
+.nav a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+.nav a.on .n { color: var(--paper); }
+.theme-btn { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-sm); }
+
+/* hero */
+.pill { box-shadow: none; }
+.pill-key { background: var(--sheet); color: var(--key); }
+.hero h1 .h-priv, .hero h1 .h-pub { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); padding-left: .3em; }
+.hero h1 .h-priv { border-left: .14em solid var(--key); }
+.hero h1 .h-pub { border-left: .14em solid var(--pub); }
+
+.window-bar { background: var(--paper-2); color: var(--ink); }
+.wb-dots i, .wb-dots i:nth-child(1), .wb-dots i:nth-child(2) { background: var(--sheet); border-color: var(--muted); }
+.sticker { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); }
+ 
+.sticker-k { border-left: 6px solid var(--key); } .sticker-k small { color: var(--key); opacity: 1; }
+
+/* summary */
+.summary-box { box-shadow: var(--sh-lg); }
+.sum-sticker { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+/* sticky sidebar number tiles */
+.task-num, section.task:nth-of-type(2n) .task-num {
+  background: var(--sheet); color: var(--ink); box-shadow: var(--sh);
+}
+.subnav { border-top-style: solid; border-top-color: var(--rule); }
+
+/* controls */
+.controls { background: var(--paper-2); border: var(--bw) solid var(--rule); }
+select { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--paper-2), var(--paper-2)); }
+select:focus, input[type=number]:focus, input[type=text]:focus { box-shadow: 4px 4px 0 var(--key); }
+input[type=range]::-webkit-slider-thumb { background: var(--ink); box-shadow: none; }
+input[type=range]::-moz-range-thumb { background: var(--ink); }
+button.btn { background: var(--ink); color: var(--paper); box-shadow: var(--sh-sm); }
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { box-shadow: 5px 5px 0 var(--shadow-c); }
+
+/* results and numbers */
+.result { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-lg); border-left: 10px solid var(--pub); }
+
+.fact::before, .fact:nth-child(2n)::before { background: var(--paper-2); border-bottom-color: var(--rule); }
+.fact.warn::before { background: var(--step-fill); }
+
+/* tables */
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3.5%, var(--sheet)); }
+tbody tr:hover td { background: var(--paper-2); color: var(--ink); }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--pub); }
+
+.score tr.group td, .score tr.group:hover td { background: var(--paper-2) !important; color: var(--ink); }
+.score td.apart.y::before { background: var(--ink); border-color: var(--ink); }
+ tbody tr:hover td.hs { color: var(--hash); }
+
+/* visualiser */
+
+/* charts and cards */
+.chart h4, .chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: var(--paper-2); }
+.chart .verdict { border-style: solid; border-color: var(--rule); }
+
+.callout { background: var(--sheet); color: var(--ink); border-left: 8px solid var(--step); box-shadow: var(--sh); }
+
+footer strong { background: none; color: var(--ink); padding: 0; }
+
+/* =====================================================================
+   EXERCISE 1.2 COMPONENTS, in the same calm design system as exercise 1.1.
+   One colour per kind of operation (the script reads these as #rrggbb).
+   ===================================================================== */
+:root { --c-hash: #5B52C4; --c-sum: #2A6399;
+}
+:root[data-theme="dark"] { --c-hash: #AFA9F7; --c-sum: #79B4E8; }
+
+.brand-mark { font-family: var(--mono); font-size: .95rem; font-weight: 800; }
+
+/* kind-of-operation chips */
+.cat { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .6rem; font-weight: 700; padding: .2rem .5rem; border: 1.5px solid currentColor; background: var(--sheet); white-space: nowrap; }
+.cat::before { content: ""; width: .5rem; height: .5rem; background: currentColor; }
+  
+.cat.hash { color: var(--c-hash); } .cat.sum { color: var(--c-sum); } 
+
+/* hero: the pipeline inside the window */
+
+.hero-visual .window { max-width: 520px; margin-left: auto; }
+
+/* the lab */
+
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+
+/* building blocks */
+
+/* tables with sentences in them */
+.why td { font-family: var(--text); font-size: .86rem; }
+
+/* statistics */
+
+.toggle { display: inline-flex; border: var(--bw) solid var(--line); background: var(--sheet); }
+.toggle button { font-family: var(--mono); font-size: .66rem; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: .35rem .7rem; cursor: pointer; }
+.toggle button + button { border-left: var(--bw) solid var(--line); }
+.toggle button.on { background: var(--ink); color: var(--paper); }
+
+/* history */
+
+ 
+
+.pad { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .35rem; }
+.pad span { font-family: var(--mono); font-size: .62rem; padding: .1rem .3rem; background: var(--paper-2); border: 1.5px solid var(--rule); }
+.pad span.d { background: var(--c-hash); color: var(--sheet); border-color: var(--c-hash); font-weight: 800; }
+.pad span.e { background: var(--key); color: var(--sheet); border-color: var(--key); font-weight: 800; }
+
+/* why several */
+.why td, .why th { text-align: center; }
+.why td:first-child, .why th:first-child { text-align: left; }
+.why td.y::before { content: ""; display: inline-block; width: .8rem; height: .8rem; background: var(--key); border: 1.5px solid var(--line); }
+
+@media (max-width: 900px) {
+  
+  
+  
+  
+  
+  .hero-visual .window { margin-left: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wb-meta { display: none; }
+  .window-bar { min-width: 0; }
+  .wb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* link back to the course home page */
+.home-link { flex: none; font-family: var(--mono); font-size: .7rem; font-weight: 700; color: var(--ink); text-decoration: none; padding: .38rem .65rem; background: var(--sheet); border: 1.5px solid var(--line); box-shadow: var(--sh-sm); white-space: nowrap; }
+.home-link:hover { color: var(--key); background: var(--sheet); }
+
+/* ---------- print ---------- */
+@media print {
+  .bar, .controls, .subnav, .theme-btn, button, .sticker { display: none !important; }
+  body { background: #fff; color: #000; font-size: 10.5pt; }
+  section.task { display: block; padding-block: 1.5rem .5rem; }
+  .task-head { position: static; }
+  .chart, .rel, .result, table, .summary-box { break-inside: avoid; }
+  .tbl-box { max-height: none !important; overflow: visible !important; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  section.task { grid-template-columns: 1fr; gap: 1.6rem; padding-block: 4.5rem 1rem; }
+  .task-head { position: static; }
+  .task-num { width: 4.4rem; height: 4.4rem; font-size: 2.8rem; }
+  .subnav { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .hero-grid, .two { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .rel:nth-child(2) { transform: none; }
+  .hero-visual { max-width: 460px; padding-right: 1rem; }
+  .sticker-k { left: auto; right: -.4rem; top: -.4rem; }
+  .brand-txt small { display: none; }
+  
+}
+@media (max-width: 640px) {
+  .brand-txt { display: none; }
+  .nav { margin-left: 0; }
+  .hero h1 .h-pub { margin-left: 0; margin-top: .1em; }
+  .summary-box { padding: 1.8rem 1.2rem 1rem; box-shadow: 6px 6px 0 var(--pub-fill), 6px 6px 0 2.5px var(--line); }
+  .controls { padding: .9rem; }
+  .field { max-width: 100%; }
+  select, input[type=number], input[type=text] { max-width: 100%; }
+}
+
+/* =====================================================================
+   HOMEWORK 4 COMPONENTS — Welford's formulas, sampling mean and variance.
+   Same calm neobrutalist system as the other pages.
+   Colour meanings on this page: teal = the sample mean, raspberry = the sample
+   variance (divisor n−1), indigo = the alternative being compared (divisor n,
+   the textbook formula, the z-interval), dashed ink = exact theory,
+   amber = the step being looked at.
+   ===================================================================== */
+[hidden] { display: none !important; }
+.brand-mark { font-family: var(--display); font-size: 1.4rem; font-weight: 400; }
+
+/* hero window: the three core lines and the running means */
+.hcode { margin: 0; padding: .9rem 1.1rem .8rem; font-family: var(--mono); font-size: .86rem; line-height: 1.75; background: var(--sheet); border-bottom: var(--bw) solid var(--line); overflow-x: auto; }
+.hcode .c { color: var(--muted); }
+.hero-plot { display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--sheet); }
+.hplot-cap { font-family: var(--mono); font-size: .66rem; color: var(--muted); line-height: 1.55; margin: 0; max-width: none; padding: .5rem .9rem .6rem; background: var(--sheet); border-top: 1.5px solid var(--rule); }
+
+/* code listings */
+.codebox { margin: 1.2rem 0; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.codebox .cb-title { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .66rem; font-weight: 700; padding: .45rem .85rem; border-bottom: var(--bw) solid var(--line); background: var(--paper-2); }
+.codebox .cb-title span:last-child { font-weight: 500; color: var(--muted); }
+.codebox pre { margin: 0; padding: .8rem 0; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.8; tab-size: 2; }
+.codebox pre .ln { display: block; padding: 0 1rem; white-space: pre; }
+.codebox pre .ln.core { background: var(--step-fill); color: var(--on-fill); border-left: 5px solid var(--step); padding-left: calc(1rem - 5px); font-weight: 600; }
+.codebox pre .cm { color: var(--muted); font-weight: 400; }
+.codebox pre .ln.core .cm { color: var(--on-fill); opacity: .8; }
+
+/* derivation steps (a real sequence, so they are numbered) */
+.deriv { display: grid; gap: .8rem; margin: 1.2rem 0; }
+.dstep { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .9rem; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .85rem 1.1rem; }
+.dstep .dn { display: grid; place-items: center; width: 2rem; height: 2rem; font-family: var(--mono); font-weight: 800; font-size: .78rem; border: 2px solid var(--line); background: var(--paper-2); }
+.dstep .dm { font-family: var(--math); font-size: 1.08rem; line-height: 1.95; overflow-x: auto; padding-bottom: .1rem; }
+.up { font-style: normal; font-family: var(--text); font-size: .9em; }
+.dstep .dm i, .formula i { font-style: italic; }
+.dstep .dw { font-size: .88rem; color: var(--muted); margin: .15rem 0 0; }
+.dstep .dchk { font-family: var(--mono); font-size: .64rem; color: var(--key-deep); margin-top: .4rem; }
+.dstep.final { border-left: 8px solid var(--key); }
+.formula.big { font-size: 1.22rem; border-left-color: var(--key); }
+.formula sub, .dstep sub, .m sub { font-size: .72em; line-height: 0; }
+
+/* tables */
+table.num th, table.num td { text-align: right; white-space: nowrap; }
+table.num th:first-child, table.num td:first-child { text-align: left; }
+table.num td.ok { color: var(--key-deep); font-weight: 800; }
+table.num td.bad { color: var(--pub); font-weight: 800; }
+table.num td.alt { color: var(--hash); }
+table.num td.mean { color: var(--key-deep); }
+table.num td.var { color: var(--pub); }
+table.num td.dim { color: var(--muted); }
+
+.tbl-box.auto { max-height: none; }
+table.txt td, table.txt th { white-space: normal; text-align: left; font-family: var(--text); font-size: .86rem; }
+table.txt th { font-family: var(--mono); font-size: .7rem; }
+
+/* charts: three small multiples in a row */
+.charts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.charts.three .chart h4 { font-size: 1.05rem; padding: .6rem .8rem .5rem; }
+.chart.sm canvas { height: 190px; }
+.chart .legend { margin: .6rem 1rem 0; }
+.chart-sel { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1rem; }
+.chart-sel label { font-family: var(--mono); font-size: .7rem; font-weight: 700; }
+
+/* the inputs of the experiment */
+.controls .field input[type=number] { min-width: 5.5rem; }
+.controls .field.grow { flex: 1 1 14rem; }
+.fact b.sci { font-size: 1.12rem; white-space: nowrap; margin-top: .55rem; }
+.status.busy { color: var(--step-ink); font-weight: 700; }
+
+/* mini bar behind a number (n vs target) */
+.try-in { width: 100%; max-width: 46rem; }
+.note-line { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin: .5rem 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .charts.three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .dstep { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .codebox pre { font-size: .74rem; }
+  .formula.big { font-size: 1.05rem; }
+}
+
+
+/* homework 5 additions */
+:root{--blue:#2A6399}:root[data-theme=dark]{--blue:#79B4E8}
+.chart canvas.tall{height:300px}
+.verdict{font-size:.86rem;padding:.65rem .8rem;background:var(--paper-2);border:1.5px solid var(--rule)}
+.legend i.dash{background:none}
+
+/* homework 6 additions
+   Colour meanings on this page: teal = cells above what independence predicts, raspberry = below;
+   indigo = men, amber = women (section 3); dashed ink = what independence predicts. */
+.brand-mark{font-size:1.1rem;letter-spacing:-.04em}
+.toggle{flex-wrap:wrap}
+table.ct td.mg,table.ct th.mg{font-weight:800}
+table.ct tr.mg td{border-top:2px solid var(--line);font-weight:800}
+table.ct td.pred,table.ct tr:hover td.pred{background:var(--key-fill)!important;color:var(--on-fill)}
+table.ct .dim{color:var(--muted);font-weight:400;font-size:.88em;margin-left:.35rem}
+table.ct td.rs{color:var(--on-fill)}
+.ct-note{font-family:var(--mono);font-size:.66rem;color:var(--muted);line-height:1.6;margin:.6rem 0 0}
+textarea.own{width:100%;min-height:10rem;font-family:var(--mono);font-size:.78rem;line-height:1.55;padding:.6rem .75rem;background:var(--sheet);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--sh-sm);border-radius:0;resize:vertical}
+textarea.own:focus{outline:none;box-shadow:4px 4px 0 var(--key)}
+.check{display:flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:.7rem;font-weight:600}
+.verdict.dep{border-left:8px solid var(--pub)}
+.verdict.ind{border-left:8px solid var(--key)}
+.controls .field select{min-width:19rem}
+#facts3{grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr))}
+#tAll th,#tAll td{padding-inline:.5rem}
+@media (max-width:640px){.controls .field select{min-width:0;width:100%}}
+/* the six χ² tiles in section 2: two rows of three instead of five plus one */
+@media (min-width:641px){#facts2{grid-template-columns:repeat(3,1fr)}}
+
+/* homework 7 additions
+   Colour meanings on this page. Exercise 1: teal = the sequence or process that behaves (it converges, the steps are
+   independent), raspberry = the one that fails, indigo and amber = further cases or bounds, dashed ink = exact theory.
+   Exercise 2: amber = prior, indigo = likelihood, teal = posterior; raspberry = attacks in the alarm example.
+   In the updating charts each colour is one prior (legend). */
+.imp-box{background:var(--sheet);border:var(--bw) solid var(--line);box-shadow:var(--sh);padding:.6rem .4rem;margin:1.2rem 0}
+.imp{min-width:640px;width:100%;height:auto}
+.imp .bx{fill:var(--sheet);stroke:var(--line);stroke-width:1.5}
+.imp .bx.k{fill:var(--key-fill)}
+.imp text{fill:var(--ink);font-family:var(--mono);font-size:12px}
+.imp text.t{font-family:var(--display);font-size:20px}
+.imp text.lb{fill:var(--muted);font-size:10.5px}
+.imp .ar{stroke:var(--ink);stroke-width:2;fill:none}
+.imp .ar.d{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 4}
+.imp .ah{fill:var(--ink)} .imp .ahd{fill:var(--muted)}
+table.grid td,table.grid th{text-align:center}
+table.grid td:first-child,table.grid th:first-child{text-align:left;font-family:var(--text);font-size:.84rem}
+table.grid td.y{color:var(--key-deep);font-weight:800}
+table.grid td.n{color:var(--pub);font-weight:800}
+table.grid td.why{text-align:left;font-family:var(--text);font-size:.82rem;color:var(--muted);white-space:normal;min-width:20rem}
+#factsBeta .fact b{font-size:1.35rem}
+@media (min-width:641px){#factsBeta{grid-template-columns:repeat(3,1fr)}}
+.rng{display:flex;align-items:center;gap:.6rem}
+.rng output{font-family:var(--mono);font-size:.8rem;font-weight:700;min-width:4.2rem;color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.presets button.btn{padding:.5rem .7rem;font-size:.7rem}
+.chart canvas.sq{height:300px}
+.chart canvas.icons{height:280px}
+.rel h4{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:0 0 .5rem}
+.rel ul{margin:.2rem 0 0;padding-left:1.1rem;font-size:.9rem}
+.rel li{margin-bottom:.45rem}
+.callout + .callout{margin-top:1rem}
+code{font-family:var(--mono);font-size:.84em}
+.controls .field select#epsSel,.controls .field select#idsPrior{min-width:9.5rem}   /* short options: no need for the 19rem of homework 6 */
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}   /* the code window must not widen the page */
+@media (max-width:640px){.controls .field input[type=number]{min-width:0;width:6.5rem}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">√n</span><span class="brand-txt">Convergence and Bayes<small>limit theorems, prior × likelihood</small></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#conv"><span class="n">1</span>Modes of convergence</a>
+      <a href="#bayes"><span class="n">2</span>Bayes and inference</a>
+    </nav>
+    <a class="home-link" href="index.html">All homework</a>
+    <button class="theme-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme">◐</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="hero-tags"><span class="pill">Homework 7</span><span class="pill">Riccardo Santoni</span><span class="pill">Student ID 2007183</span><span class="pill pill-key">convergence and Bayes</span></div>
+      <h1><span class="h-priv">Converge how?</span><span class="arrow">four modes, two limit theorems, one √n; then the data update the prior</span><span class="h-pub">Update by Bayes</span></h1>
+      <p class="hero-lede">Exercise 1 separates the four ways a sequence of random variables can converge. Exact computations and simulations show where each mode holds and where it fails, and which one the law of large numbers and the central limit theorem actually use. The √n comes from a single fact: the variances of independent variables add. Exercise 2 builds Bayes’ theorem from conditional probability and applies prior, likelihood and posterior to two security problems: an intrusion alarm, and the success rate of an attack.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="window">
+        <div class="window-bar"><span class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wb-title">limits-and-bayes.js</span><span class="wb-meta">true p = 0.3, one data stream</span></div>
+<pre class="hcode"><span class="c">// ex. 1: variances of independent steps add</span>
+Var(Sₙ) = n σ²   →   sd(Sₙ / n) = σ / √n
+<span class="c">// ex. 2: Beta prior, k successes in n tries</span>
+a += k;   b += n − k</pre>
+        <canvas id="heroPlot" class="hero-plot" role="img" aria-label="Posterior densities of an attack success probability after 0, 10, 100 and 1000 attempts, narrowing around 0.3"></canvas>
+        <p class="hplot-cap">Posterior for the success probability p of an attack after n attempts (uniform prior, true p = 0.3). The width shrinks like 1/√n, the same √n as in exercise 1.</p>
+      </div>
+      <div class="sticker sticker-k" aria-hidden="true"><small>one IDS alert, 0.1% base rate</small>P(attack | alert) = <span id="stk">…</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="wrap" id="summary" aria-labelledby="summary-title">
+  <div class="summary-box">
+    <span class="sum-sticker" aria-hidden="true">tl;dr</span>
+    <h2 id="summary-title">Summary</h2>
+    <div class="summary-text">
+      <p><b>Exercise 1.</b> Almost sure convergence asks whether whole paths settle down. Convergence in probability asks whether a large deviation becomes unlikely at each single time. Mean-square convergence asks whether the average squared distance goes to zero. Convergence in distribution compares only the distribution functions. Almost sure and mean-square convergence each imply convergence in probability, which implies convergence in distribution; no arrow reverses in general. The standard counterexample, independent Xₙ ~ Bernoulli(1/n), converges to 0 in probability and in mean square, yet each block 2ʲ ≤ n &lt; 2ʲ⁺¹ still contains a 1 with probability about ½ (simulated: <b id="sBlock">…</b> in the last block), so almost no path converges. The weak law of large numbers is convergence in probability, the strong law almost sure convergence. The CLT holds only in distribution: Zₙ and Z₂ₙ stay at mean-square distance 2 − √2 ≈ 0.586 (simulated: <b id="sZ">…</b>) however large n is.</p>
+      <p><b>Why √n.</b> If the steps are uncorrelated (independence is the usual sufficient condition), Var(Sₙ) = nσ², so the spread of Sₙ grows like √n. Dividing by n removes it (LLN), dividing by √n keeps it finite and non-zero (CLT), and standard errors fall like 1/√n. Dependence changes this. With AR(1) correlation 0.5 the rate is still √n but the variance is three times larger, so the textbook 95% interval covers the mean only <b id="sCov">…</b> of the time. With a shock common to all observations the LLN fails altogether, and for Cauchy data there is no √n at all.</p>
+      <p><b>Exercise 2.</b> An alert from a sensor that catches 99% of attacks with 1% false alarms, when 0.1% of events are attacks, means an attack only with probability <b id="sIds">…</b>. A second, independent alert raises it to <b id="sIds2">…</b>. For the success rate of an attack with 3 successes in 10 attempts, four different priors give posterior means from <b id="sLo">…</b> to <b id="sHi">…</b>, and they disagree on whether p exceeds 0.2. With 300 successes in 1,000 attempts they agree to within <b id="sAgree">…</b>. The prior matters when data are scarce, and its weight falls like 1/n as data accumulate. A prior of exactly zero is never revised.</p>
+      <p>What surprised me most: the central limit theorem, the most used convergence result in statistics, rests on the weakest of the four modes. The normalized sums never settle on a value; only their histogram does.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXERCISE 1 ================= -->
+<section class="task wrap" id="conv">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">1</div>
+    <div>
+      <h2>Exercise 1: Modes of convergence, the LLN, the CLT and √n</h2>
+      <p class="lede">Four meanings of “Xₙ → X”, how they imply each other, counterexamples for the missing arrows, the mode each limit theorem uses, and where the √n comes from.</p>
+      <nav class="subnav" aria-label="Parts of exercise 1">
+        <a href="#c-modes">Four definitions</a><a href="#c-rel">How they are related</a><a href="#c-counter">Counterexamples</a><a href="#c-lln">Law of large numbers</a><a href="#c-clt">Central limit theorem</a><a href="#c-other">Other results</a><a href="#c-sqrt">Why √n</a><a href="#c-dep">Independence and dependence</a><a href="#c-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="c-modes">Four definitions</h3>
+    <div class="prose">
+      <p>Let X₁, X₂, … and X be random variables. For the first three modes they live on the same probability space (Ω, 𝓕, P), so for each outcome ω the values X₁(ω), X₂(ω), … form an ordinary sequence of numbers that can be compared with X(ω). The fourth mode only uses the distribution functions <span class="m">Fₙ(x) = P(Xₙ ≤ x)</span> and <span class="m">F(x) = P(X ≤ x)</span>.</p>
+    </div>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">a.s.</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> almost surely &nbsp;⇔&nbsp; <i>P</i>( { ω : <i>X<sub>n</sub></i>(ω) → <i>X</i>(ω) } ) = 1 &nbsp;⇔&nbsp; for every ε &gt; 0, &nbsp;<i>P</i>( sup<sub><i>k</i> ≥ <i>n</i></sub> |<i>X<sub>k</sub></i> − <i>X</i>| &gt; ε ) → 0</div><p class="dw">Almost every path converges as a sequence of numbers. The second form says the same thing in terms of probabilities: the chance that the path <i>ever again</i> strays farther than ε after time n goes to 0. It is a statement about the whole future of the path, not about one time.</p></div></div>
+      <div class="dstep"><span class="dn">P</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in probability &nbsp;⇔&nbsp; for every ε &gt; 0, &nbsp;<i>P</i>( |<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε ) → 0</div><p class="dw">At each single large time n, a deviation larger than ε is unlikely. The definition never links different times. A path may stray infinitely often, as long as the times at which it strays become rare enough.</p></div></div>
+      <div class="dstep"><span class="dn">L²</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in mean square &nbsp;⇔&nbsp; <i>E</i>[ (<i>X<sub>n</sub></i> − <i>X</i>)² ] → 0 &nbsp;&nbsp;(more generally, in L<sup>p</sup>: <i>E</i>|<i>X<sub>n</sub></i> − <i>X</i>|<sup><i>p</i></sup> → 0)</div><p class="dw">The average squared distance goes to 0. It needs finite second moments and is sensitive to rare, very large values: a deviation of size n that happens with probability 1/n still contributes n·(1/n)·n = n to the mean square. It is the natural mode for estimators, because E(θ̂ − θ)² is the mean squared error.</p></div></div>
+      <div class="dstep"><span class="dn">D</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in distribution &nbsp;⇔&nbsp; <i>F<sub>n</sub></i>(<i>x</i>) → <i>F</i>(<i>x</i>) at every <i>x</i> where <i>F</i> is continuous &nbsp;⇔&nbsp; <i>E g</i>(<i>X<sub>n</sub></i>) → <i>E g</i>(<i>X</i>) for every bounded continuous <i>g</i></div><p class="dw">Only the distributions are compared. Xₙ and X need not be defined on the same space, and Xₙ need not be close to X at all. It is the only mode that is really about the law of Xₙ rather than about its values. Continuity points are excluded on purpose: Xₙ = 1/n should converge to 0, yet Fₙ(0) = 0 for every n while F(0) = 1.</p></div></div>
+    </div>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Mode</th><th>What is compared</th><th>Same probability space?</th><th>Typical result</th></tr></thead><tbody>
+      <tr><td>almost sure</td><td>each path Xₙ(ω) with X(ω), over all future times</td><td>yes</td><td>strong law of large numbers, Glivenko–Cantelli</td></tr>
+      <tr><td>in probability</td><td>Xₙ with X, one time n at a time</td><td>yes</td><td>weak law of large numbers, consistency of estimators</td></tr>
+      <tr><td>mean square (L²)</td><td>the average of (Xₙ − X)²</td><td>yes, and finite variances</td><td>X̄ₙ → μ with E(X̄ₙ − μ)² = σ²/n; mean squared error of estimators</td></tr>
+      <tr><td>in distribution</td><td>only Fₙ with F</td><td>no</td><td>central limit theorem, asymptotic normality of estimators, Poisson limit</td></tr>
+    </tbody></table></div>
+
+    <h3 id="c-rel">How the modes are related</h3>
+    <div class="imp-box scroll">
+      <svg class="imp" viewBox="0 0 900 300" role="img" aria-label="Implication diagram: almost sure and mean-square convergence each imply convergence in probability, which implies convergence in distribution; dashed partial converses">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+          <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahd"/></marker>
+        </defs>
+        <rect class="bx" x="20" y="24" width="200" height="66"/><text class="t" x="34" y="52">almost sure</text><text x="34" y="74">whole paths converge</text>
+        <rect class="bx" x="20" y="210" width="200" height="66"/><text class="t" x="34" y="238">mean square</text><text x="34" y="260">E(Xₙ − X)² → 0</text>
+        <rect class="bx k" x="400" y="117" width="200" height="66"/><text class="t" x="414" y="145">in probability</text><text x="414" y="167">P(|Xₙ − X| &gt; ε) → 0</text>
+        <rect class="bx" x="690" y="117" width="190" height="66"/><text class="t" x="704" y="145">in distribution</text><text x="704" y="167">Fₙ(x) → F(x)</text>
+        <path class="ar" d="M222 66 L398 138" marker-end="url(#ah)"/><text class="lb" text-anchor="middle" transform="translate(310 102) rotate(22.25)" dy="-8">dominated convergence</text>
+        <path class="ar" d="M222 236 L398 164" marker-end="url(#ah)"/><text class="lb" text-anchor="middle" transform="translate(310 200) rotate(-22.25)" dy="-8">Markov / Chebyshev</text>
+        <path class="ar" d="M602 150 L688 150" marker-end="url(#ah)"/><text class="lb" text-anchor="middle" x="645" y="142">always</text>
+        <path class="ar d" d="M500 115 C 500 38, 380 24, 224 44" marker-end="url(#ahd)"/><text class="lb" text-anchor="middle" x="420" y="22">along a subsequence</text>
+        <path class="ar d" d="M500 185 C 500 262, 380 276, 224 256" marker-end="url(#ahd)"/><text class="lb" text-anchor="middle" x="420" y="293">if (Xₙ − X)² is uniformly integrable</text>
+        <path class="ar d" d="M785 185 C 785 252, 630 252, 580 187" marker-end="url(#ahd)"/><text class="lb" text-anchor="middle" x="690" y="270">only if X is a constant c</text>
+      </svg>
+    </div>
+    <p class="small prose">Solid arrows: always true. Dashed arrows: partial converses that need an extra condition. There is no arrow between almost sure and mean-square convergence: neither implies the other (counterexamples 1 and 2 below).</p>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">I1</span><div><div class="dm"><i>P</i>( |<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε ) ≤ <i>E</i>[ (<i>X<sub>n</sub></i> − <i>X</i>)² ] / ε² &nbsp;&nbsp;⇒&nbsp;&nbsp; L² ⇒ in probability</div><p class="dw">Markov’s inequality applied to (Xₙ − X)². This is the whole proof of the weak law of large numbers below: show that the mean square goes to 0, then divide by ε².</p></div></div>
+      <div class="dstep"><span class="dn">I2</span><div><div class="dm">a.s. ⇒ in probability: &nbsp; <i>P</i>( |<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε ) ≤ <i>P</i>( sup<sub><i>k</i> ≥ <i>n</i></sub> |<i>X<sub>k</sub></i> − <i>X</i>| &gt; ε ) → 0</div><p class="dw">A deviation at time n is one of the deviations “at some time k ≥ n”. The right side goes to 0 by the second form of the a.s. definition (or, directly, by dominated convergence applied to the indicators 1{|Xₙ − X| &gt; ε}, which go to 0 on almost every path).</p></div></div>
+      <div class="dstep"><span class="dn">I3</span><div><div class="dm"><i>F</i>(<i>x</i> − ε) − <i>P</i>(|<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε) ≤ <i>F<sub>n</sub></i>(<i>x</i>) ≤ <i>F</i>(<i>x</i> + ε) + <i>P</i>(|<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε) &nbsp;&nbsp;⇒&nbsp;&nbsp; in probability ⇒ in distribution</div><p class="dw">If Xₙ ≤ x then either X ≤ x + ε or the two are more than ε apart, and the left inequality follows the same way. Let n → ∞ and then ε → 0: at a continuity point of F both bounds tend to F(x).</p></div></div>
+      <div class="dstep final"><span class="dn">I4</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>c</i> in distribution ⇒ <i>P</i>(|<i>X<sub>n</sub></i> − <i>c</i>| &gt; ε) ≤ 1 − <i>F<sub>n</sub></i>(<i>c</i> + ε) + <i>F<sub>n</sub></i>(<i>c</i> − ε) → 1 − 1 + 0 = 0</div><p class="dw">The only general way back from distributions to values: when the limit is a constant, its distribution function jumps from 0 to 1 at c, and c ± ε are continuity points. This is why the law of large numbers can be stated in either mode (the limit μ is a constant) while the CLT cannot (the limit N(0, 1) is not).</p></div></div>
+    </div>
+
+    <h3 id="c-counter">Counterexamples: the arrows do not reverse</h3>
+    <div class="tbl-box auto scroll"><table class="num grid"><thead><tr><th>Sequence</th><th>limit</th><th>a.s.</th><th>in P</th><th>L²</th><th>in D</th><th>why</th></tr></thead><tbody>
+      <tr><td>1. Xₙ independent, Bernoulli(1/n)</td><td>0</td><td class="n">no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">P(Xₙ ≠ 0) = E Xₙ² = 1/n → 0, but Σ 1/n = ∞, so by the second Borel–Cantelli lemma Xₙ = 1 infinitely often on almost every path</td></tr>
+      <tr><td>2. Xₙ = n · 1{U ≤ 1/n}, one U ~ Uniform(0, 1)</td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="why">for each U &gt; 0, Xₙ = 0 as soon as n &gt; 1/U; but E Xₙ² = n² · (1/n) = n → ∞ (even E Xₙ = 1 for every n)</td></tr>
+      <tr><td>3. Xₙ = −Z for every n, Z ~ N(0, 1)</td><td>Z</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">−Z has the same distribution as Z, yet |Xₙ − Z| = 2|Z| never shrinks</td></tr>
+      <tr><td>4. Zₙ = √n (X̄ₙ − μ)/σ, i.i.d. steps (the CLT)</td><td>N(0, 1)</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">E(Z₂ₙ − Zₙ)² = 2 − √2 for every n, so (Zₙ) is not Cauchy in probability and has no limit in probability (simulated below)</td></tr>
+      <tr><td>5. Xₙ independent, Bernoulli(1/n²)</td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">Σ 1/n² &lt; ∞, so by the first Borel–Cantelli lemma only finitely many Xₙ are 1</td></tr>
+    </tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p>Sequences 1 and 5 differ only in how fast P(Xₙ = 1) goes to 0, and that is exactly the difference between convergence in probability and almost sure convergence. The Borel–Cantelli lemmas make it precise. If Σ P(Aₙ) &lt; ∞, only finitely many of the events Aₙ occur. If the Aₙ are independent and Σ P(Aₙ) = ∞, infinitely many occur. With P(Xₙ = 1) = 1/n the expected number of 1s up to N is the harmonic number H<sub>N</sub> ≈ ln N + 0.577. It grows without bound, but so slowly that each block from 2ʲ to 2ʲ⁺¹ adds about ln 2 ≈ 0.69 of them.</p>
+      <p>Simulating a million Bernoulli variables per path would be slow, so the code jumps straight from one 1 to the next. The chance of no 1 between k + 1 and j is a telescoping product: for 1/i it equals k/j, so the next 1 is at ⌊k/U⌋ + 1 with U uniform. For 1/i² it tends to k/(k + 1) &gt; 0, the probability that no 1 ever comes again.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the next index with Xₙ = 1, exactly</span><span>printed live from the running code</span></div><pre id="codeBC"></pre></div>
+    <div class="charts">
+      <div class="chart">
+        <h4>Where the 1s fall: Bernoulli(1/n)</h4>
+        <p class="look">40 independent paths, one per row, up to n = 2²⁰ ≈ 10⁶ (log scale). Each tick is an n with Xₙ = 1. On a log axis they keep arriving at a steady rate: no path ever becomes 0 for good.</p>
+        <canvas id="cvRasterA" role="img" aria-label="Raster of the indices with X_n equal to 1 for 40 paths of independent Bernoulli(1/n) variables"></canvas>
+      </div>
+      <div class="chart">
+        <h4>Where the 1s fall: Bernoulli(1/n²)</h4>
+        <p class="look">The same 40-path picture with P(Xₙ = 1) = 1/n². X₁ = 1 always; after the first few indices the paths are 0 forever.</p>
+        <canvas id="cvRasterB" role="img" aria-label="Raster of the indices with X_n equal to 1 for 40 paths of independent Bernoulli(1/n squared) variables"></canvas>
+      </div>
+      <div class="chart wide">
+        <h4>Chance of at least one 1 in each block from 2ʲ to 2ʲ⁺¹</h4>
+        <p class="look">Dots: share of 4,000 simulated paths with a 1 in the block. Lines: the exact value from the telescoping products. For 1/n it levels off at ½: however late the block, a 1 is as likely as a coin toss. For 1/n² it halves with every block.</p>
+        <div class="legend" id="legBlocks"></div>
+        <canvas id="cvBlocks" role="img" aria-label="Probability of a 1 in each dyadic block, simulated and exact"></canvas>
+        <div class="verdict" id="vBlocks"></div>
+      </div>
+    </div>
+    <div class="facts" id="factsBC" style="margin-top:1.2rem"></div>
+
+    <h3 id="c-lln">The law of large numbers: in probability, and almost surely</h3>
+    <div class="prose">
+      <p>Let X₁, X₂, … be i.i.d. with mean μ, and <span class="m">X̄ₙ = Sₙ/n</span>. The <b>weak law</b> says X̄ₙ → μ in probability. With a finite variance σ² the proof takes one line, I1 with <span class="m">E(X̄ₙ − μ)² = σ²/n</span> (derived in “Why √n” below), and on the way it shows X̄ₙ → μ in mean square too. Khinchin’s version needs only a finite mean. The <b>strong law</b> (Kolmogorov) says X̄ₙ → μ almost surely, and E|X₁| &lt; ∞ is enough. If E|X₁| = ∞, X̄ₙ diverges on almost every path. Etemadi (1981) showed that pairwise independence is enough for the strong law.</p>
+      <p>The two laws answer different questions. The weak law is about one fixed, large sample: the estimate X̄ₙ is probably close to μ. The strong law is about a single experiment that keeps running: the running average of this one sequence will eventually stay within ε of μ forever. That is what justifies reading a probability as a long-run frequency, and trusting a single long Monte Carlo run. The chart separates the two probabilities in the a.s. definition for Bernoulli(0.3) steps.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="epsSel">Tolerance ε</label><select id="epsSel"><option value="2">0.02</option><option value="5" selected>0.05</option><option value="10">0.10</option></select></div>
+      <span class="status" id="stLLN"></span>
+    </div>
+    <div class="chart">
+      <h4>One time against the whole future: a deviation at time n, or at any later time</h4>
+      <p class="look">Teal line: the exact probability of a deviation at time n (binomial). Teal dots: the same, simulated. Amber dashed: Chebyshev’s bound σ²/(nε²) used in the proof. Indigo: the simulated probability that the running mean deviates by more than ε at some time between n and 20,000 (later deviations are negligible: at n = 20,000 even ε = 0.02 is more than six standard deviations). The weak law needs the teal curve to fall, the strong law the indigo one.</p>
+      <div class="legend" id="legLLN"></div>
+      <canvas id="cvLLN" class="tall" role="img" aria-label="Probability of a deviation at time n and at any later time for the running mean of Bernoulli(0.3) steps"></canvas>
+      <div class="verdict" id="vLLN"></div>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the last time each path is more than ε away</span><span>printed live from the running code</span></div><pre id="codeLLN"></pre></div>
+
+    <h3 id="c-clt">The central limit theorem: in distribution only</h3>
+    <div class="prose">
+      <p><b>Lindeberg–Lévy.</b> If X₁, X₂, … are i.i.d. with mean μ and finite variance σ² &gt; 0, then</p>
+    </div>
+    <div class="formula big">Zₙ = (Sₙ − nμ) / (σ√n) = √n (X̄ₙ − μ) / σ &nbsp;→&nbsp; N(0, 1) in distribution, &nbsp;&nbsp; i.e. &nbsp; P(Zₙ ≤ z) → Φ(z) for every z.</div>
+    <div class="prose">
+      <p>The Lindeberg–Feller and Lyapunov versions drop “identically distributed”, as long as no single term dominates the sum. The usual proof works with characteristic functions and Lévy’s continuity theorem, which is itself a statement about convergence in distribution. How fast does it happen? The Berry–Esseen theorem bounds the worst gap between the two distribution functions: <span class="m">sup<sub>z</sub> |P(Zₙ ≤ z) − Φ(z)| ≤ C ρ / (σ³ √n)</span> with <span class="m">ρ = E|X − μ|³</span> and C &lt; 0.4748. So the CLT also converges at rate 1/√n. For Bernoulli steps Sₙ is binomial, and the gap can be computed exactly at every jump of the binomial distribution function.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the exact Kolmogorov distance between the standardized binomial and Φ</span><span>printed live from the running code</span></div><pre id="codeKS"></pre></div>
+    <div class="chart">
+      <h4>How far the standardized binomial is from N(0, 1)</h4>
+      <p class="look">Dots: the exact distance sup |P(Zₙ ≤ z) − Φ(z)| for Bernoulli(0.5) steps (the Rademacher walk of homework 3) and for skewed Bernoulli(0.1) steps. Dashed lines: the Berry–Esseen bound for each. Log–log axes, so a rate 1/√n is a line of slope −½.</p>
+      <div class="legend" id="legKS"></div>
+      <canvas id="cvKS" class="tall" role="img" aria-label="Kolmogorov distance to the normal distribution as n grows, with the Berry-Esseen bounds"></canvas>
+      <div class="verdict" id="vKS"></div>
+    </div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p><b>Why the CLT cannot be stronger.</b> Zₙ converges in distribution, but not to any random variable in probability. If it did, Z₂ₙ − Zₙ would go to 0 in probability. The second half of a path is independent of the first, so <span class="m">Z₂ₙ = (Zₙ + Z′ₙ)/√2</span> with Z′ₙ an independent copy. Then <span class="m">E(Z₂ₙ − Zₙ)² = (1 − 1/√2)² + ½ = 2 − √2 ≈ 0.586</span> for every n, and corr(Zₙ, Z₂ₙ) = 1/√2 ≈ 0.707. The normalized sum keeps being reshuffled by the new steps. For the average, by contrast, <span class="m">E(X̄₂ₙ − X̄ₙ)² = σ²/(2n) → 0</span>. The simulation uses Rademacher steps, generated 32 at a time from the bits of one random integer.</p>
+    </div>
+    <div class="charts">
+      <div class="chart">
+        <h4>Distance between time n and time 2n</h4>
+        <p class="look">Simulated mean squares over 10,000 paths. Raspberry: E(Z₂ₙ − Zₙ)², with the exact value 2 − √2 dashed. Teal: E(X̄₂ₙ − X̄ₙ)², with 1/(2n) dashed. Log–log axes.</p>
+        <div class="legend" id="legZ"></div>
+        <canvas id="cvZ" role="img" aria-label="Mean squared distance between time n and time 2n for the normalized sum and for the average"></canvas>
+        <div class="verdict" id="vZ"></div>
+      </div>
+      <div class="chart">
+        <h4>Zₙ against Z₂ₙ after 1,000 and 2,000 steps</h4>
+        <p class="look">Each dot is one path. If Zₙ converged in probability the cloud would collapse onto the dashed diagonal as n grows. It does not: it is the same tilted cloud, with correlation 1/√2, for every n.</p>
+        <canvas id="cvScatter" role="img" aria-label="Scatter plot of Z_n against Z_2n for 1,500 paths"></canvas>
+        <div class="verdict" id="vScatter"></div>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p><b>Why convergence in distribution is enough for inference.</b> A confidence interval or a test needs only probabilities like P(−1.96 ≤ Zₙ ≤ 1.96) ≈ 0.95, and these are exactly what convergence in distribution controls. The unknown σ is replaced by the sample standard deviation sₙ through <b>Slutsky’s theorem</b>: sₙ → σ in probability (a law of large numbers), so <span class="m">√n (X̄ₙ − μ)/sₙ</span> has the same N(0, 1) limit. The modes therefore work together. The LLN, in probability, makes the plug-in estimates consistent; the CLT, in distribution, gives the shape of the error; Slutsky combines the two.</p>
+    </div>
+
+    <h3 id="c-other">Other important results, and the mode each one uses</h3>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Result</th><th>Statement</th><th>Mode</th></tr></thead><tbody>
+      <tr><td>Weak LLN (Chebyshev, Khinchin)</td><td>X̄ₙ → μ</td><td>in probability (and in L² if σ² &lt; ∞)</td></tr>
+      <tr><td>Strong LLN (Kolmogorov, Etemadi)</td><td>X̄ₙ → μ</td><td>almost surely</td></tr>
+      <tr><td>Glivenko–Cantelli</td><td>sup<sub>x</sub> |F̂ₙ(x) − F(x)| → 0, where F̂ₙ is the empirical distribution function</td><td>almost surely, uniformly in x</td></tr>
+      <tr><td>Consistency of an estimator</td><td>θ̂ₙ → θ. Since MSE = variance + bias², an MSE that tends to 0 gives consistency through I1</td><td>in probability (“weak”), almost surely (“strong”), in L² (MSE → 0)</td></tr>
+      <tr><td>CLT (Lindeberg–Lévy, Lindeberg–Feller, Lyapunov)</td><td>√n (X̄ₙ − μ)/σ → N(0, 1)</td><td>in distribution</td></tr>
+      <tr><td>Slutsky’s theorem</td><td>Xₙ → X in D and Yₙ → c in P ⇒ Xₙ + Yₙ → X + c and YₙXₙ → cX in D</td><td>combines D with P</td></tr>
+      <tr><td>Continuous mapping</td><td>g continuous ⇒ g(Xₙ) → g(X)</td><td>preserves a.s., P and D</td></tr>
+      <tr><td>Delta method</td><td>√n (g(X̄ₙ) − g(μ)) → N(0, g′(μ)² σ²)</td><td>in distribution</td></tr>
+      <tr><td>Asymptotic normality of the MLE</td><td>√n (θ̂ₙ − θ) → N(0, 1/I(θ)), I the Fisher information</td><td>in distribution</td></tr>
+      <tr><td>Poisson limit (law of rare events)</td><td>Binomial(n, λ/n) → Poisson(λ)</td><td>in distribution</td></tr>
+      <tr><td>Lévy’s continuity theorem</td><td>characteristic functions φₙ(t) → φ(t) for every t, φ continuous at 0 ⇒ Xₙ → X in D</td><td>in distribution: the tool behind the CLT</td></tr>
+      <tr><td>Monte Carlo integration</td><td>(1/n) Σ g(Uᵢ) → ∫ g, with error about σ/√n</td><td>a.s. for the value (SLLN), in D for the error bars (CLT)</td></tr>
+      <tr><td>Bernstein–von Mises (exercise 2)</td><td>the posterior is close to N(θ̂ₙ, 1/(n I(θ)))</td><td>total-variation distance → 0 in probability</td></tr>
+    </tbody></table></div>
+
+    <h3 id="c-sqrt">Why √n: variances add</h3>
+    <div class="prose">
+      <p>The √n is not a property of the normal distribution. It comes from the way variances of sums behave, and the steps below show it. The numerical checks use the simulation in the next part: 2,000 paths of independent N(0, 1) steps.</p>
+    </div>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">V1</span><div><div class="dm">Var(<i>S<sub>n</sub></i>) = Var(Σ<sub><i>i</i></sub> <i>X<sub>i</sub></i>) = Σ<sub><i>i</i></sub> Var(<i>X<sub>i</sub></i>) + 2 Σ<sub><i>i</i> &lt; <i>j</i></sub> Cov(<i>X<sub>i</sub></i>, <i>X<sub>j</sub></i>)</div><p class="dw">Always true (bilinearity of covariance): n variance terms and n(n − 1)/2 covariance pairs. With many pairs, everything depends on the covariances.</p></div></div>
+      <div class="dstep"><span class="dn">V2</span><div><div class="dm">independent ⇒ uncorrelated ⇒ Var(<i>S<sub>n</sub></i>) = <i>n</i> σ² &nbsp;&nbsp;⇒&nbsp;&nbsp; sd(<i>S<sub>n</sub></i>) = σ √<i>n</i></div><p class="dw">Variances add when the covariances vanish. This is where independence enters, and uncorrelatedness is already enough. Standard deviations do not add: n steps of size σ spread over σ√n, not nσ, because the steps partly cancel.</p><div class="dchk" id="dkV2"></div></div></div>
+      <div class="dstep"><span class="dn">V3</span><div><div class="dm">Var(<i>S<sub>n</sub></i> / <i>n</i><sup>α</sup>) = σ² <i>n</i><sup>1 − 2α</sup> &nbsp;→&nbsp; 0 if α &gt; ½, &nbsp; σ² if α = ½, &nbsp; ∞ if α &lt; ½</div><p class="dw">Only α = ½ gives a limit that is neither a constant nor infinite. Dividing by n (α = 1) squeezes the spread to 0: the LLN. Dividing by √n keeps it at σ: the scale on which the CLT can describe a non-degenerate shape. Homework 3 showed the three cases α = 0, ½, 1 in simulation.</p></div></div>
+      <div class="dstep"><span class="dn">V4</span><div><div class="dm"><i>E</i>(<i>X̄<sub>n</sub></i> − μ)² = Var(<i>X̄<sub>n</sub></i>) = σ²/<i>n</i> → 0 &nbsp;⇒&nbsp; <i>P</i>(|<i>X̄<sub>n</sub></i> − μ| &gt; ε) ≤ σ² / (<i>n</i> ε²) → 0</div><p class="dw">Mean-square convergence of the average, then the weak LLN through I1. The amber line of the LLN chart is this bound.</p><div class="dchk" id="dkV4"></div></div></div>
+      <div class="dstep final"><span class="dn">V5</span><div><div class="dm">SE(<i>X̄<sub>n</sub></i>) = σ / √<i>n</i>, &nbsp;&nbsp; 95% interval &nbsp;<i>X̄<sub>n</sub></i> ± 1.96 <i>s<sub>n</sub></i> / √<i>n</i></div><p class="dw">The standard error of an average, and with it every confidence-interval width and Monte Carlo error, shrinks like 1/√n. Halving the error takes four times the data; one more correct digit takes a hundred times more. In sample-size planning, n = (z σ / margin)².</p></div></div>
+    </div>
+
+    <h3 id="c-dep">The role of independence, and what happens without it</h3>
+    <div class="prose">
+      <p>V2 is the only step that uses independence, so changing the dependence changes the covariance sum in V1. The simulation uses four processes, all with Var(Xᵢ) = 1: independent N(0, 1) steps; an AR(1) process, <span class="m">Xₙ = ρXₙ₋₁ + √(1 − ρ²) εₙ</span> with ρ = 0.5; a common shock shared by all observations, <span class="m">Xₙ = √c W + √(1 − c) εₙ</span> with c = 0.1 (every pair has correlation 0.1); and differences of noise, <span class="m">Xₙ = (εₙ − εₙ₋₁)/√2</span> (neighbours have correlation −½). The exact variances are</p>
+    </div>
+    <div class="formula">independent: n &nbsp;·&nbsp; AR(1): n + 2 Σ<sub>h=1</sub><sup>n−1</sup> (n − h) ρ<sup>h</sup> ≈ n (1 + ρ)/(1 − ρ) = 3n &nbsp;·&nbsp; common shock: n(1 − c) + n²c &nbsp;·&nbsp; differences: 1 (the sum telescopes to (εₙ − ε₀)/√2)</div>
+    <div class="chart">
+      <h4>Var(Sₙ) for four kinds of dependence</h4>
+      <p class="look">Dots: simulated over 2,000 paths. Lines: the exact formulas. Log–log axes, so the slope is the growth rate: 1 means Var(Sₙ) ∝ n and the usual √n, 2 means n² (no LLN), 0 means bounded (faster than √n).</p>
+      <div class="legend" id="legDep"></div>
+      <canvas id="cvDep" class="tall" role="img" aria-label="Variance of the sum against n for independent, AR(1), common-shock and differenced processes"></canvas>
+      <div class="verdict" id="vDep"></div>
+    </div>
+    <p class="small prose" style="margin-top:1.2rem">The table measures the effect on inference at n = 1,024. “Effective n” is n²/Var(Sₙ): the number of independent observations that would give the same Var(X̄ₙ). The coverage of the textbook interval X̄ₙ ± 1.96 sₙ/√n is simulated over the 2,000 paths. Its large-n value is 2Φ(1.96 √(n s²/Var(Sₙ))) − 1, where s² is the limit of the sample variance (1, or 1 − c for the common shock).</p>
+    <div class="tbl-box auto scroll"><table class="num" id="tDep"><thead><tr><th>Process</th><th>lag-1 corr.</th><th>Var(Sₙ)/n</th><th>sim.</th><th>effective n</th><th>coverage, theory</th><th>sim.</th></tr></thead><tbody></tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p><b>Weak, short-range dependence</b> (AR(1)) keeps the √n rate and the CLT, but replaces σ² by the long-run variance <span class="m">σ²(1 + ρ)/(1 − ρ)</span>, the sum of all autocovariances. The textbook formula s/√n then understates the error by a factor √3. The interval looks precise but misses the mean about a quarter of the time. This is why time series, clustered or spatial data need HAC (“Newey–West”) or cluster-robust standard errors, block bootstraps, or an effective sample size. <b>A common component</b> never averages out: X̄ₙ → √c W, a random limit, so there is no LLN and more data do not help. This is the situation of a systematic error shared by all measurements. <b>Negative dependence</b> can beat √n, and antithetic variates in Monte Carlo use exactly this. Long-range dependence gives Var(Sₙ) ∝ n<sup>2H</sup> with a Hurst exponent H ≠ ½, and a rate n<sup>H</sup> instead of √n.</p>
+      <p><b>Finite variance matters too.</b> V2 needs σ² &lt; ∞. For the Cauchy distribution even the mean does not exist, and the average of n independent standard Cauchy variables is again standard Cauchy for every n. No normalization by √n (or by n) makes it converge to a constant. Sums of heavy-tailed variables with tail index α &lt; 2 need the scale n<sup>1/α</sup> and have stable, non-normal limits.</p>
+    </div>
+    <div class="chart">
+      <h4>Running means: normal steps against Cauchy steps</h4>
+      <p class="look">Four paths of each, up to n = 100,000 (log scale). Teal: N(0, 1) steps; the running mean settles on 0 with deviations of order 1/√n. Raspberry: standard Cauchy steps; a single huge value can move the mean at any time, and it never settles.</p>
+      <div class="legend" id="legCau"></div>
+      <canvas id="cvCau" class="tall" role="img" aria-label="Running means of normal and Cauchy samples"></canvas>
+      <div class="verdict" id="vCau"></div>
+    </div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p><b>In short.</b> In probability theory, independence makes the covariance sum vanish, Var(Sₙ) = nσ², and the scale of the fluctuations of a sum is √n. That gives the LLN (divide by n) and the CLT (divide by √n). In statistical inference the same fact becomes the standard error σ/√n behind every interval, test and sample-size calculation. It is valid only when its assumptions hold: uncorrelated observations (or a correctly estimated long-run variance) and a finite variance.</p>
+    </div>
+
+    <div class="callout" id="c-src"><b>Sources.</b> <a href="https://en.wikipedia.org/wiki/Convergence_of_random_variables">Convergence of random variables (Wikipedia)</a> (the four definitions, the implications and their partial converses, the role of continuity points); <a href="https://en.wikipedia.org/wiki/Borel%E2%80%93Cantelli_lemma">Borel–Cantelli lemma (Wikipedia)</a>; <a href="https://en.wikipedia.org/wiki/Law_of_large_numbers">Law of large numbers (Wikipedia)</a> (weak and strong laws, Khinchin, Kolmogorov, pairwise independence being enough, the Cauchy distribution as a case without a law of large numbers); N. Etemadi, “An elementary proof of the strong law of large numbers”, <i>Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete</i> 55 (1981), 119–122; <a href="https://en.wikipedia.org/wiki/Central_limit_theorem">Central limit theorem (Wikipedia)</a> (Lindeberg–Lévy, Lyapunov, Lindeberg); <a href="https://en.wikipedia.org/wiki/Berry%E2%80%93Esseen_theorem">Berry–Esseen theorem (Wikipedia)</a> (the bound C &lt; 0.4748 and Esseen’s lower bound 0.4097); G. Grimmett and D. Stirzaker, <i>Probability and Random Processes</i>, 3rd ed., Oxford University Press, 2001, chapter 7 (modes of convergence and their relations). The variance of the AR(1) sum is computed on the page from the autocovariances ρ<sup>h</sup> and checked against the simulation.</div>
+  </div>
+</section>
+
+<!-- ================= EXERCISE 2 ================= -->
+<section class="task wrap" id="bayes">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">2</div>
+    <div>
+      <h2>Exercise 2: Conditional probability, Bayes’ theorem and inference</h2>
+      <p class="lede">From the definition of conditional probability to the prior, the likelihood and the posterior, applied to an intrusion alarm and to the success rate of an attack.</p>
+      <nav class="subnav" aria-label="Parts of exercise 2">
+        <a href="#b-cond">Conditional probability</a><a href="#b-bayes">Bayes’ theorem</a><a href="#b-ids">Example 1: an alarm</a><a href="#b-beta">Example 2: a success rate</a><a href="#b-seq">Updating as data arrive</a><a href="#b-zero">Zero counts, zero priors</a><a href="#b-disc">Applications and limits</a><a href="#b-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="b-cond">Conditional probability, in probability theory and in statistics</h3>
+    <div class="prose">
+      <p><b>In probability theory.</b> For events A and B with P(B) &gt; 0, <span class="m">P(A | B) = P(A ∩ B) / P(B)</span>. Learning that B happened restricts the outcomes to B and rescales the probabilities so that they again add to 1. P(· | B) is itself a probability measure, so everything proved for probabilities holds for conditional ones. Three consequences carry most of the weight. The <i>chain rule</i> is P(A ∩ B) = P(A | B) P(B), and for many events P(A₁ ∩ … ∩ Aₙ) = P(A₁) P(A₂ | A₁) ⋯ P(Aₙ | A₁, …, Aₙ₋₁). The <i>law of total probability</i> says that for a partition H₁, H₂, … of Ω, P(E) = Σ P(E | Hᵢ) P(Hᵢ). And <i>independence</i> (homework 6) is the special case P(A | B) = P(A). For random variables, the conditional expectation E[X | Y] is the function of Y closest to X in mean square. This is the L² of exercise 1: it is the best predictor of X from Y. Conditioning on an event of probability zero, such as Y = y for a continuous Y, cannot use the ratio and is defined through densities. Done carelessly it is ambiguous (the Borel–Kolmogorov paradox).</p>
+      <p><b>In statistics.</b> Conditioning is how data enter. The statistical model is a family of conditional distributions p(x | θ) of the data given the parameter. A p-value is a conditional probability, P(a statistic at least as extreme as observed | H₀), and it is <i>not</i> P(H₀ | data). Mixing up the two directions is the “prosecutor’s fallacy”. A statistic T is sufficient when the conditional distribution of the data given T does not depend on θ. Fisher’s exact test conditions on the margins of the table (the hypergeometric of homework 6). Regression estimates a conditional mean E[Y | X]. Frequentist inference conditions on θ and treats it as fixed. Bayesian inference goes the other way: it conditions on the observed data and treats what is unknown about θ as random. Bayes’ theorem is the rule that turns one direction into the other.</p>
+    </div>
+
+    <h3 id="b-bayes">Bayes’ theorem and its three components</h3>
+    <p class="small prose">The checks under the steps use the alarm example below, with its current settings.</p>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">B1</span><div><div class="dm"><i>P</i>(<i>H</i> ∩ <i>E</i>) = <i>P</i>(<i>H</i> | <i>E</i>) <i>P</i>(<i>E</i>) = <i>P</i>(<i>E</i> | <i>H</i>) <i>P</i>(<i>H</i>)</div><p class="dw">The definition of conditional probability, read in both directions. H is a hypothesis (“this event is an attack”), E the evidence (“the sensor raised an alert”).</p></div></div>
+      <div class="dstep"><span class="dn">B2</span><div><div class="dm"><i>P</i>(<i>H</i> | <i>E</i>) = <i>P</i>(<i>E</i> | <i>H</i>) <i>P</i>(<i>H</i>) / <i>P</i>(<i>E</i>)</div><p class="dw">Bayes’ theorem: divide B1 by P(E). <b>Posterior</b> = <b>likelihood</b> × <b>prior</b> / evidence.</p><div class="dchk" id="dkB2"></div></div></div>
+      <div class="dstep"><span class="dn">B3</span><div><div class="dm"><i>P</i>(<i>E</i>) = <i>P</i>(<i>E</i> | <i>H</i>) <i>P</i>(<i>H</i>) + <i>P</i>(<i>E</i> | not <i>H</i>) <i>P</i>(not <i>H</i>)</div><p class="dw">The evidence, by total probability over the two hypotheses. Most alerts can come from the second term, harmless events wrongly flagged, when not-H is far more common.</p><div class="dchk" id="dkB3"></div></div></div>
+      <div class="dstep"><span class="dn">B4</span><div><div class="dm"><i>P</i>(<i>H</i> | <i>E</i>) / <i>P</i>(not <i>H</i> | <i>E</i>) &nbsp;=&nbsp; [ <i>P</i>(<i>E</i> | <i>H</i>) / <i>P</i>(<i>E</i> | not <i>H</i>) ] × [ <i>P</i>(<i>H</i>) / <i>P</i>(not <i>H</i>) ]</div><p class="dw">The odds form: posterior odds = likelihood ratio × prior odds, and P(E) cancels. The likelihood ratio (also called the Bayes factor) is what the evidence contributes; the prior odds are what was known before.</p><div class="dchk" id="dkB4"></div></div></div>
+      <div class="dstep final"><span class="dn">B5</span><div><div class="dm">π(θ | <i>x</i>) = <i>p</i>(<i>x</i> | θ) π(θ) / ∫ <i>p</i>(<i>x</i> | θ′) π(θ′) dθ′ &nbsp; ∝ &nbsp; <i>L</i>(θ; <i>x</i>) · π(θ)</div><p class="dw">The same theorem for a parameter with a continuum of values. The sum over hypotheses becomes an integral, and the posterior density is proportional to likelihood times prior. The denominator only makes the result integrate to 1.</p></div></div>
+    </div>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Component</th><th>Notation</th><th>What it is</th><th>A distribution over θ?</th><th>Where it comes from</th></tr></thead><tbody>
+      <tr><td><b>Prior</b></td><td>π(θ)</td><td>what is believed about θ before these data</td><td>yes</td><td>earlier data, expert judgement, physical constraints, or a convention (uniform, Jeffreys)</td></tr>
+      <tr><td><b>Likelihood</b></td><td>L(θ; x) = p(x | θ)</td><td>how probable the observed data are under each value of θ, read as a function of θ with x fixed</td><td>no: it need not integrate to 1 over θ</td><td>the statistical model of how the data are generated</td></tr>
+      <tr><td>Evidence</td><td>p(x) = ∫ p(x | θ) π(θ) dθ</td><td>the probability of the data averaged over the prior</td><td>no, a single number</td><td>normalizes the posterior; ratios of evidences compare models (Bayes factors)</td></tr>
+      <tr><td><b>Posterior</b></td><td>π(θ | x)</td><td>what is believed about θ after the data</td><td>yes</td><td>prior × likelihood, normalized; it becomes the prior for the next data</td></tr>
+    </tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p>The relationship is multiplicative. Where either the prior or the likelihood is near zero, so is the posterior. Where the likelihood is sharp (much data), it dominates and the prior hardly matters. Where it is flat (little data), the posterior stays close to the prior. Updating is the central idea of Bayesian inference because it is <i>coherent</i>. Using the data all at once or one observation at a time gives the same posterior (when the observations are conditionally independent given θ), and today’s posterior is simply tomorrow’s prior. Every Bayesian conclusion then comes from the posterior: point estimates (mean, median, mode), credible intervals with the direct reading “θ lies here with probability 95%”, probabilities of hypotheses, and predictions for new data.</p>
+    </div>
+
+    <h3 id="b-ids">Example 1: an intrusion alarm and the base rate</h3>
+    <div class="prose">
+      <p>An intrusion-detection sensor watches network events. The hypothesis H is “this event is an attack”. The <b>prior</b> is the base rate, the share of events that are attacks. The <b>likelihood</b> is the sensor’s behaviour: the detection rate P(alert | attack) and the false-alarm rate P(alert | no attack). The question an analyst faces is the <b>posterior</b>, P(attack | alert). Change the three numbers and everything on this part of the page is recomputed.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="idsPrior">Base rate P(attack)</label><select id="idsPrior"><option value="0.1">1 in 10</option><option value="0.01">1 in 100</option><option value="0.001" selected>1 in 1,000</option><option value="0.0001">1 in 10,000</option><option value="0.00001">1 in 100,000</option></select></div>
+      <div class="field"><label for="idsSens">Detection rate P(alert | attack)</label><div class="rng"><input type="range" id="idsSens" min="50" max="100" step="0.5" value="99"><output id="oSens">99%</output></div></div>
+      <div class="field"><label for="idsFpr">False-alarm rate P(alert | no attack)</label><div class="rng"><input type="range" id="idsFpr" min="0.1" max="20" step="0.1" value="1"><output id="oFpr">1%</output></div></div>
+    </div>
+    <div class="facts" id="factsIds"></div>
+    <div class="chart wide">
+      <h4>10,000 events, sorted by what the sensor says</h4>
+      <p class="look">One square per event, with the expected counts (rounded). Raspberry: attacks that raise an alert. Pale raspberry: attacks the sensor misses. Amber: harmless events that raise an alert. Grey: harmless and quiet. The posterior is the raspberry share among the coloured alert squares.</p>
+      <div class="legend" id="legIcons"></div>
+      <canvas id="cvIcons" class="icons" role="img" aria-label="Icon array of 10,000 events: true alerts, missed attacks, false alarms and quiet events"></canvas>
+      <div class="verdict" id="vIcons"></div>
+    </div>
+    <div class="chart" style="margin-top:1.6rem">
+      <h4>Posterior against prior, after one, two and three alerts</h4>
+      <p class="look">With the current detection and false-alarm rates. Each alert multiplies the odds by the likelihood ratio, assuming the alerts are independent given the true state (for example, from different sensors). The vertical line is the current base rate.</p>
+      <div class="legend" id="legPP"></div>
+      <canvas id="cvPP" class="tall" role="img" aria-label="Probability of an attack given one, two or three alerts, as a function of the base rate"></canvas>
+      <div class="verdict" id="vPP"></div>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, Bayes’ theorem for r independent alerts</span><span>printed live from the running code</span></div><pre id="codeIds"></pre></div>
+    <div class="prose">
+      <p><b>What the example teaches.</b> A sensor with 99% detection and only 1% false alarms sounds reliable, but when attacks are rare most alerts are false. Ignoring the prior (the “base rate fallacy”) means reading P(alert | attack) = 99% as if it were P(attack | alert). This is the reason for “alert fatigue” in security operations centres. The remedies follow from B4: improve the likelihood ratio (a lower false-alarm rate is worth more than a higher detection rate when attacks are rare), raise the prior by sending the sensor only pre-filtered traffic, or combine independent evidence. The last one only works if the alerts really are independent given the state. Two sensors that react to the same packet feature are not two pieces of evidence.</p>
+    </div>
+
+    <h3 id="b-beta">Example 2: the success rate of an attack (Beta–binomial)</h3>
+    <div class="prose">
+      <p>Homework 3 modelled each attempt to penetrate a system as a Bernoulli trial with success probability p. Here p is unknown. A red team runs n attempts and k of them succeed. What do we now know about p? The <b>likelihood</b> is binomial. As <b>prior</b> I use a Beta distribution, because Beta times binomial is again a Beta (conjugacy), so the posterior is exact and every number below is computed in closed form or from the regularized incomplete beta function.</p>
+    </div>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">P1</span><div><div class="dm"><i>L</i>(<i>p</i>; <i>k</i>) = C(<i>n</i>, <i>k</i>) <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup> &nbsp;∝&nbsp; <i>p</i><sup><i>k</i></sup> (1 − <i>p</i>)<sup><i>n</i> − <i>k</i></sup></div><p class="dw">The binomial model for k successes in n independent attempts. Only k and n enter, so the order of the successes does not matter (k is sufficient).</p></div></div>
+      <div class="dstep"><span class="dn">P2</span><div><div class="dm">π(<i>p</i>) = Beta(<i>a</i>, <i>b</i>) &nbsp;∝&nbsp; <i>p</i><sup><i>a</i> − 1</sup> (1 − <i>p</i>)<sup><i>b</i> − 1</sup>, &nbsp;&nbsp; prior mean <i>a</i>/(<i>a</i> + <i>b</i>)</div><p class="dw">a and b act like a earlier successes and b earlier failures: the prior is worth about a + b attempts, which is exactly the weight it gets in P4.</p></div></div>
+      <div class="dstep"><span class="dn">P3</span><div><div class="dm">π(<i>p</i> | <i>k</i>) ∝ <i>p</i><sup><i>a</i> + <i>k</i> − 1</sup> (1 − <i>p</i>)<sup><i>b</i> + <i>n</i> − <i>k</i> − 1</sup> &nbsp;=&nbsp; Beta(<i>a</i> + <i>k</i>, &nbsp;<i>b</i> + <i>n</i> − <i>k</i>)</div><p class="dw">Multiply P1 by P2 (B5). The whole update is two additions: a += k, b += n − k.</p><div class="dchk" id="dkP3"></div></div></div>
+      <div class="dstep"><span class="dn">P4</span><div><div class="dm"><i>E</i>[<i>p</i> | <i>k</i>] = (<i>a</i> + <i>k</i>)/(<i>a</i> + <i>b</i> + <i>n</i>) = <i>w</i> · <i>k</i>/<i>n</i> + (1 − <i>w</i>) · <i>a</i>/(<i>a</i> + <i>b</i>), &nbsp;&nbsp; <i>w</i> = <i>n</i>/(<i>a</i> + <i>b</i> + <i>n</i>)</div><p class="dw">The posterior mean is a weighted average of the data’s estimate k/n (the MLE) and the prior mean. The data’s weight w goes to 1 as n grows, and the prior’s weight (a + b)/(a + b + n) falls like 1/n.</p><div class="dchk" id="dkP4"></div></div></div>
+      <div class="dstep final"><span class="dn">P5</span><div><div class="dm">Var(<i>p</i> | <i>k</i>) = <i>m</i>(1 − <i>m</i>) / (<i>a</i> + <i>b</i> + <i>n</i> + 1) &nbsp;≈&nbsp; <i>p</i>(1 − <i>p</i>)/<i>n</i>, &nbsp;&nbsp; <i>m</i> = <i>E</i>[<i>p</i> | <i>k</i>]</div><p class="dw">The posterior standard deviation shrinks like 1/√n, with the same σ/√n as the standard error of exercise 1. This is the Bernstein–von Mises theorem in a simple case: for large n the posterior is close to the normal N(k/n, p̂(1 − p̂)/n) whatever the (positive, smooth) prior.</p><div class="dchk" id="dkP5"></div></div></div>
+    </div>
+    <div class="controls">
+      <div class="field grow" style="flex:1 1 100%"><label for="prSel">Prior</label><select id="prSel"></select></div>
+      <div class="field"><label for="pa">a</label><input type="number" id="pa" min="0.05" step="0.5" value="1"></div>
+      <div class="field"><label for="pb">b</label><input type="number" id="pb" min="0.05" step="0.5" value="1"></div>
+      <div class="field"><label for="dn">attempts n</label><input type="number" id="dn" min="0" max="100000" step="1" value="10"></div>
+      <div class="field"><label for="dk">successes k</label><input type="number" id="dk" min="0" max="100000" step="1" value="3"></div>
+      <div class="presets" id="presets"><button class="btn ghost" data-n="10" data-k="3">3 of 10</button><button class="btn ghost" data-n="100" data-k="30">30 of 100</button><button class="btn ghost" data-n="1000" data-k="300">300 of 1,000</button><button class="btn ghost" data-n="20" data-k="0">0 of 20</button></div>
+      <span class="status" id="stBeta"></span>
+    </div>
+    <div class="chart">
+      <h4>Prior × likelihood → posterior</h4>
+      <p class="look">Amber: the prior density. Indigo dashed: the likelihood p<sup>k</sup>(1 − p)<sup>n−k</sup>, rescaled to area 1 so that it can share the axis. Teal: the posterior, with its 95% credible interval shaded. The posterior always lies between the other two, and closer to the sharper one.</p>
+      <div class="legend" id="legBeta"></div>
+      <canvas id="cvBeta" class="tall" role="img" aria-label="Prior, likelihood and posterior densities of the success probability"></canvas>
+      <div class="verdict" id="vBeta"></div>
+    </div>
+    <div class="facts" id="factsBeta" style="margin-top:1.2rem"></div>
+    <p class="small prose">The same data under each of the four priors, and three frequentist intervals for comparison. P(p &gt; 0.2 | data) is a decision quantity: suppose a system is judged unacceptable if more than one attack in five succeeds. The frequentist methods have no such number, because for them p is fixed, not random.</p>
+    <div class="tbl-box auto scroll"><table class="num" id="tPriors"><thead><tr><th>Method</th><th>prior mean</th><th>data weight w</th><th>estimate</th><th>95% interval</th><th>P(p &gt; 0.2 | data)</th></tr></thead><tbody></tbody></table></div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the posterior and its credible interval</span><span>printed live from the running code</span></div><pre id="codeBeta"></pre></div>
+
+    <h3 id="b-seq">Updating as data arrive: the prior’s influence fades</h3>
+    <div class="prose">
+      <p>One stream of 5,000 simulated attempts with true p = 0.3, analysed three times: with the uniform prior, with the prior from previous audits (centred near 0.3) and with the vendor’s optimistic prior (centred on 0.05, far from the truth). After each attempt the posterior becomes the prior for the next one.</p>
+    </div>
+    <div class="charts">
+      <div class="chart">
+        <h4>Posterior mean and 95% interval, attempt by attempt</h4>
+        <p class="look">Lines: posterior means; bands: 95% credible intervals. Dashed: the true p. Log scale in n. The three analyses start far apart and merge as the likelihood takes over.</p>
+        <div class="legend" id="legSeq"></div>
+        <canvas id="cvSeq" class="tall" role="img" aria-label="Posterior mean and credible band for three priors as the number of attempts grows"></canvas>
+      </div>
+      <div class="chart">
+        <h4>Posterior standard deviation</h4>
+        <p class="look">Same three analyses, log–log. Dashed: √(p(1 − p)/n), the standard error of exercise 1. All three end on it: slope −½.</p>
+        <div class="legend" id="legSd"></div>
+        <canvas id="cvSd" class="tall" role="img" aria-label="Posterior standard deviation against n on log-log axes"></canvas>
+      </div>
+    </div>
+    <div class="verdict" id="vSeq" style="margin-top:1.2rem"></div>
+    <p class="small prose" id="gridChk" style="margin-top:1rem"></p>
+
+    <h3 id="b-zero">Zero successes, and a prior of zero</h3>
+    <div class="prose">
+      <p><b>Zero counts.</b> A penetration test with 0 successes in 20 attempts gives the maximum-likelihood estimate p̂ = 0, which says the attack never works. Nobody believes that. With the uniform prior the posterior is Beta(1, 21). Its mean is Laplace’s rule of succession, (k + 1)/(n + 2) = <b id="zMean">…</b>, and its 95% upper bound is 1 − 0.05<sup>1/21</sup> = <b id="zU">…</b> (from the quantile function: <b id="zUq">…</b>). The Jeffreys prior gives <b id="zJ">…</b>. The frequentist answers are close: the exact one-sided Clopper–Pearson bound 1 − 0.05<sup>1/20</sup> = <b id="zCP">…</b> and the “rule of three” approximation 3/n = 0.15. Here the prior does exactly what is wanted: it turns “never seen” into “rare, at most about 13%”.</p>
+      <p><b>Zero priors.</b> If π(θ) = 0 on some region, the posterior is 0 there whatever the data, because it is a product. A prior that rules out p &gt; 0.5 (“this system cannot be broken more often than not”) will never be revised above 0.5, even after 1,000 successes in 1,000 attempts. Lindley called the advice never to give probability 0 or 1 to anything that is not logically impossible or certain “Cromwell’s rule”. In practice it means keeping a little prior mass on every outcome that is physically possible.</p>
+    </div>
+
+    <h3 id="b-disc">Priors and likelihoods: applications, advantages and limits</h3>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Application</th><th>Prior</th><th>Likelihood</th><th>What the posterior gives</th></tr></thead><tbody>
+      <tr><td>Alert triage (IDS, malware scanners)</td><td>base rate of attacks among the events</td><td>detection and false-alarm rates of the sensor</td><td>the probability that an alert is real; which alerts to look at first</td></tr>
+      <tr><td>Spam filtering (naive Bayes)</td><td>share of spam in the mailbox</td><td>word frequencies in spam and in normal mail, treated as independent given the class</td><td>P(spam | words), updated as the user marks messages</td></tr>
+      <tr><td>Medical screening</td><td>prevalence of the disease</td><td>sensitivity and specificity of the test</td><td>positive and negative predictive values</td></tr>
+      <tr><td>Reliability, rare failures, red-team results</td><td>experience with similar systems</td><td>binomial or Poisson count of failures or successes</td><td>a rate with an honest uncertainty, even with zero events</td></tr>
+      <tr><td>A/B testing</td><td>a Beta prior for each conversion rate</td><td>binomial counts of clicks</td><td>P(B is better than A), expected loss of each choice</td></tr>
+      <tr><td>Forensic evidence</td><td>the prior odds (the court’s business)</td><td>the likelihood ratio of the evidence (the expert’s business)</td><td>posterior odds by B4; separating the two avoids the prosecutor’s fallacy</td></tr>
+      <tr><td>Regularized regression, machine learning</td><td>a Gaussian (or Laplace) prior on the coefficients</td><td>the regression model</td><td>the posterior mode is the ridge (or lasso) estimate</td></tr>
+    </tbody></table></div>
+    <div class="two" style="margin-top:1.6rem">
+      <div class="rel">
+        <h4>Advantages</h4>
+        <ul>
+          <li>Direct answers: P(p &gt; 0.2 | data), P(attack | alert), or a 95% credible interval that contains θ with probability 95%, instead of statements about repeated samples.</li>
+          <li>Uses what is already known (base rates, earlier audits), which matters most when data are scarce.</li>
+          <li>Sensible with small or zero counts, where the MLE gives 0 or 1.</li>
+          <li>Sequential by construction: the posterior is the next prior. Results are the same in batch or one at a time, and the posterior does not depend on when the analyst decided to stop collecting data.</li>
+          <li>One framework for estimation, testing, prediction and decisions (multiply by a loss and minimize).</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <h4>Limitations</h4>
+        <ul>
+          <li>The prior is a choice, and with few data it changes the conclusion (the table above at n = 10). Results should be reported with a sensitivity analysis over reasonable priors.</li>
+          <li>“Uninformative” is not well defined. A uniform prior on p is not uniform on the log-odds; Jeffreys’ prior (Beta(½, ½) here) is the usual invariant choice. Improper priors can give improper posteriors.</li>
+          <li>A zero prior can never be corrected (Cromwell’s rule).</li>
+          <li>The likelihood is an assumption too: independent attempts, a constant p. If the model is wrong, the posterior is confidently wrong, and this holds for frequentist methods as well.</li>
+          <li>Outside conjugate models the posterior has no closed form and needs numerical integration or Markov chain Monte Carlo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl-box auto scroll" style="margin-top:2.4rem"><table class="txt"><thead><tr><th></th><th>Frequentist</th><th>Bayesian</th></tr></thead><tbody>
+      <tr><td>What is random</td><td>the data; θ is fixed but unknown</td><td>the data, and θ through the uncertainty about it</td></tr>
+      <tr><td>Probability means</td><td>long-run frequency over repetitions (the LLN of exercise 1)</td><td>degree of belief, updated coherently by Bayes’ theorem</td></tr>
+      <tr><td>Main tool</td><td>sampling distribution of an estimator: p-values, confidence intervals</td><td>posterior distribution</td></tr>
+      <tr><td>A 95% interval means</td><td>the procedure covers the true θ in 95% of repetitions</td><td>P(θ in the interval | these data) = 0.95</td></tr>
+      <tr><td>Prior information</td><td>not used formally</td><td>used through π(θ)</td></tr>
+      <tr><td>Large n</td><td>θ̂ ≈ N(θ, 1/(n I(θ))) by the CLT</td><td>posterior ≈ N(θ̂, 1/(n I(θ̂))) by Bernstein–von Mises: numerically the same intervals</td></tr>
+    </tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p><b>Influence on the conclusions.</b> The two examples show the two ends. In the alarm example the prior is not a matter of opinion. The base rate is a measurable frequency, and ignoring it is simply an error. Different base rates (1 in 10 against 1 in 10,000) turn the same alert from “almost surely an attack” into “almost surely noise”. In the success-rate example, with 10 attempts the optimistic vendor prior leads to “probably below the 20% threshold”, while the other three say “probably above”. With 1,000 attempts all four agree. The likelihood’s information grows like n, while the prior’s stays fixed. This is the Bayesian counterpart of the √n of exercise 1: the posterior concentrates around the truth at rate 1/√n, as long as the prior does not exclude it.</p>
+    </div>
+
+    <div class="callout" id="b-src"><b>Sources.</b> <a href="https://en.wikipedia.org/wiki/Bayes%27_theorem">Bayes’ theorem (Wikipedia)</a> (statement, odds form, the diagnostic-test example); <a href="https://en.wikipedia.org/wiki/Base_rate_fallacy">Base rate fallacy (Wikipedia)</a>; <a href="https://en.wikipedia.org/wiki/Conjugate_prior">Conjugate prior (Wikipedia)</a> (Beta prior with binomial likelihood); <a href="https://en.wikipedia.org/wiki/Jeffreys_prior">Jeffreys prior (Wikipedia)</a> (Beta(½, ½) for a Bernoulli probability); <a href="https://en.wikipedia.org/wiki/Rule_of_succession">Rule of succession (Wikipedia)</a>; <a href="https://en.wikipedia.org/wiki/Rule_of_three_(statistics)">Rule of three (Wikipedia)</a>; <a href="https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval">Binomial proportion confidence interval (Wikipedia)</a> (Wald, Wilson and Clopper–Pearson intervals); <a href="https://en.wikipedia.org/wiki/Cromwell%27s_rule">Cromwell’s rule (Wikipedia)</a>; <a href="https://en.wikipedia.org/wiki/Bernstein%E2%80%93von_Mises_theorem">Bernstein–von Mises theorem (Wikipedia)</a>; A. Gelman et al., <i>Bayesian Data Analysis</i>, 3rd ed., CRC Press, 2013, chapter 2 (the Beta–binomial model, the posterior as a compromise between data and prior). The incomplete beta function is evaluated with the continued fraction of <i>Numerical Recipes</i> (Press et al.), and the credible intervals are its inverse, found by bisection.</div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Riccardo Santoni, student ID 2007183, Statistics course, 2026</p>
+</footer>
+
+<script>
+/* ============================================================
+   SHARED HELPERS (same utilities as the other pages)
+   ============================================================ */
+const INC = 0x6D2B79F5;                                    // mulberry32 increment
+function mix32(a) { let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return (t ^ (t >>> 14)) >>> 0; }
+/* seeded random numbers (mulberry32): uniform on [0, 1), or the raw 32-bit integers */
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + INC) >>> 0; return mix32(a) / 4294967296; }; }
+function mulberry32u(seed) { let a = seed >>> 0; return () => { a = (a + INC) >>> 0; return mix32(a); }; }
+/* standard normal variables by Box–Muller, two per pair of uniforms */
+function normals(rnd) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    const r = Math.sqrt(-2 * Math.log(1 - rnd())), t = 2 * Math.PI * rnd();
+    spare = r * Math.sin(t);
+    return r * Math.cos(t);
+  };
+}
+
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const redrawers = [];                     // functions to call when size or theme changes
+const fmtN = v => Number(v).toLocaleString('en-US');
+const SUPD = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const supStr = s => String(s).replace(/[-0-9]/g, c => SUPD[c]);
+const sci = (v, d = 1) => { if (v === 0) return '0'; if (!Number.isFinite(v)) return '—'; const [m, e] = v.toExponential(d).split('e'); return `${m.replace('-', '−')} × 10${supStr(parseInt(e, 10))}`; };
+const tileHtml = (v, label, warn) => `<div class="fact${warn ? ' warn' : ''}"><b${String(v).includes('×') ? ' class="sci"' : ''}>${v}</b><span>${label}</span></div>`;
+const pc = (v, d = 1) => (100 * v).toFixed(d) + '%';
+const f3 = v => v.toFixed(3);
+const niceStep = (span, k) => { const raw = span / k, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+const logSpaced = (top, perDecade) => [...new Set([...Array.from({ length: Math.floor(Math.log10(top) * perDecade) + 1 }, (_, i) => Math.round(10 ** (i / perDecade))), top])];
+
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function hexA(color, a) {                 // '#rrggbb' -> rgba
+  const c = color.replace('#', '');
+  if (c.length !== 6) return color;
+  return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`;
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* theme toggle, and the section highlighted in the top bar */
+(() => {
+  const root = document.documentElement;
+  // the site opens in light mode; a switch to dark is kept only while moving between pages in this visit
+  try { const t = sessionStorage.getItem('ec-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  $('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { sessionStorage.setItem('ec-theme', root.dataset.theme); } catch (e) {}
+    redrawers.forEach(fn => fn());
+  });
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => redrawers.forEach(fn => fn()), 120); });
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.task').forEach(s => io.observe(s));
+})();
+
+/* the code listings, printed from the running functions */
+function showCode(id, fns) {
+  $(id).innerHTML = fns.map(fn => fn.toString().split('\n').map(l => {
+    const core = /\/\/ core:/.test(l), m = l.match(/^(.*?)(\/\/.*)$/);
+    const body = m ? esc(m[1].replace(/\s+$/, '')) + ' <span class="cm">' + esc(m[2].replace('core: ', '')) + '</span>' : esc(l);
+    return `<span class="ln${core ? ' core' : ''}">${body}</span>`;
+  }).join('')).join('<span class="ln"> </span>');
+}
+
+/* ---------- a small chart routine: linear or log axes, lines, dots and bands ---------- */
+const logLab = v => { const e = Math.round(Math.log10(v)); return e >= 0 && e <= 4 ? fmtN(10 ** e) : e === -1 ? '0.1' : e === -2 ? '0.01' : '10' + supStr(e); };
+function linTicks(lo, hi, n) {
+  const st = niceStep(hi - lo, n), out = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
+  return out;
+}
+function plot(cv, o) {
+  const { ctx, w, h } = setupCanvas(cv);
+  const L = o.L || 46, R = 14, T = 12, B = 32, pw = w - L - R, ph = h - T - B;
+  const fx = o.xlog ? Math.log10 : v => v, fy = o.ylog ? Math.log10 : v => v;
+  const x0 = fx(o.x[0]), x1 = fx(o.x[1]), y0 = fy(o.y[0]), y1 = fy(o.y[1]);
+  const X = v => L + (fx(v) - x0) / (x1 - x0) * pw, Y = v => T + ph - (fy(v) - y0) / (y1 - y0) * ph;
+  const logT = (a, b) => { const t = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) t.push(10 ** e); return t; };
+  const plain = v => String(+v.toFixed(6));
+  ctx.font = '10px ' + css('--sans'); ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 1;
+  const yt = o.ylog ? logT(y0, y1) : linTicks(o.y[0], o.y[1], o.yn || 4), yf = o.yfmt || (o.ylog ? logLab : plain);
+  for (const v of yt) {
+    ctx.strokeStyle = css('--rule'); ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(yf(v), L - 5, Y(v) + 3);
+  }
+  const xt = o.xlog ? logT(x0, x1) : linTicks(o.x[0], o.x[1], o.xn || 6), xf = o.xfmt || (o.xlog ? logLab : plain);
+  ctx.textAlign = 'center';
+  for (const v of xt) {
+    ctx.strokeStyle = hexA(css('--rule'), .6) ; ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T + ph); ctx.stroke();
+    const lab = xf(v), half = ctx.measureText(lab).width / 2;   // keep the last label inside the canvas
+    ctx.fillStyle = css('--muted'); ctx.fillText(lab, Math.min(X(v), w - 2 - half), T + ph + 14);
+  }
+  ctx.strokeStyle = css('--line'); ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; if (o.xlab) ctx.fillText(o.xlab, L + pw, h - 3);
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  for (const b of o.bands || []) {                 // b.pts: [x, low, high]
+    ctx.fillStyle = hexA(b.color, b.alpha ?? .15); ctx.beginPath();
+    b.pts.forEach(([x, lo], i) => i ? ctx.lineTo(X(x), Y(lo)) : ctx.moveTo(X(x), Y(lo)));
+    for (let i = b.pts.length - 1; i >= 0; i--) ctx.lineTo(X(b.pts[i][0]), Y(b.pts[i][2]));
+    ctx.closePath(); ctx.fill();
+  }
+  for (const s of o.series || []) {                // s.pts: [x, y]
+    const pts = s.pts.filter(([x, y]) => Number.isFinite(y) && (!o.ylog || y > 0) && (!o.xlog || x > 0));
+    ctx.globalAlpha = s.alpha ?? 1;
+    if (s.line !== false) {
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath();
+      pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (s.dots) {
+      ctx.fillStyle = s.color; ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+      for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), s.r || 3.2, 0, 2 * Math.PI); ctx.fill(); if (s.ring !== false) ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  return { ctx, X, Y, L, T, pw, ph, w, h };
+}
+const leg = (c, label, kind) => kind === 'dash' ? `<span><i class="dash" style="border-top-color:${c}"></i>${label}</span>`
+  : kind === 'line' ? `<span><i class="line" style="background:${c}"></i>${label}</span>` : `<span><i style="background:${c}"></i>${label}</span>`;
+
+/* ============================================================
+   NUMERICAL TOOLS: Φ (the hybrid method of homework 5), log-factorials, the Beta distribution
+   ============================================================ */
+const SQ2PI = Math.sqrt(2 * Math.PI);
+const phi = x => Math.exp(-x * x / 2) / SQ2PI;
+function phiSeries(x) {                   // Kummer series: Φ(x) = ½ + φ(x)·Σ x^(2j+1) / (1·3·5···(2j+1))
+  let term = x, sum = x;
+  for (let j = 1; j < 400; j++) {
+    term *= x * x / (2 * j + 1);
+    sum += term;
+    if (Math.abs(term) <= 1e-17 * Math.abs(sum)) break;
+  }
+  return .5 + phi(x) * sum;
+}
+function Phi(x) {
+  if (Math.abs(x) < 2) return phiSeries(x);                // centre: series
+  const a = Math.abs(x); let t = a;
+  for (let k = 80; k > 0; k--) t = a + k / t;               // tails: Laplace's continued fraction
+  return x < 0 ? phi(a) / t : 1 - phi(a) / t;
+}
+const LF = new Float64Array(100001);                         // ln k!
+for (let i = 1; i < LF.length; i++) LF[i] = LF[i - 1] + Math.log(i);
+const lbinom = (n, k, lp, lq) => LF[n] - LF[k] - LF[n - k] + k * lp + (n - k) * lq;   // ln P(Bin(n, p) = k)
+
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+function lnGamma(z) {                                       // Lanczos approximation, g = 7
+  if (z < .5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lnGamma(1 - z);
+  z -= 1;
+  let x = LANCZOS[0];
+  for (let i = 1; i < 9; i++) x += LANCZOS[i] / (z + i);
+  const t = z + 7.5;
+  return .5 * Math.log(2 * Math.PI) + (z + .5) * Math.log(t) - t + Math.log(x);
+}
+const lnBeta = (a, b) => lnGamma(a) + lnGamma(b) - lnGamma(a + b);
+const betaPdf = (x, a, b) => x <= 0 || x >= 1 ? 0 : Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - lnBeta(a, b));
+function betaCF(a, b, x) {                                  // continued fraction of the incomplete beta (modified Lentz)
+  const TINY = 1e-300;
+  let c = 1, d = 1 - (a + b) * x / (a + 1);
+  if (Math.abs(d) < TINY) d = TINY;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= 1000; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));  // even step
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));   // odd step
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+function betaCdf(x, a, b) {                                 // the regularized incomplete beta I_x(a, b)
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const lf = a * Math.log(x) + b * Math.log1p(-x) - lnBeta(a, b);
+  if (x < (a + 1) / (a + b + 2)) return Math.exp(lf) * betaCF(a, b, x) / a;
+  return 1 - Math.exp(lf) * betaCF(b, a, 1 - x) / b;        // the symmetry I_x(a, b) = 1 − I_(1−x)(b, a)
+}
+function betaQuantile(u, a, b) {                            // the x with I_x(a, b) = u, by bisection
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 64; i++) { const m = (lo + hi) / 2; if (betaCdf(m, a, b) < u) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+/* ============================================================
+   EXERCISE 1. Counterexamples: Bernoulli(1/n) and Bernoulli(1/n²)
+   ============================================================ */
+function nextOne(k, U) {                  // X_i ~ Bernoulli(1/i), independent; U uniform on (0, 1]
+  // P(no 1 at k+1, ..., j) = (k/(k+1))((k+1)/(k+2))···((j−1)/j) = k/j
+  return Math.floor(k / U) + 1;           // core: the first j with k/j < U
+}
+function nextOneSq(k, U) {                // X_i ~ Bernoulli(1/i²), independent
+  // P(no 1 at k+1, ..., j) = Π (i−1)(i+1)/i² = k(j+1) / ((k+1)j), which tends to k/(k+1) as j grows
+  const r = U * (k + 1) / k - 1;
+  return r <= 0 ? Infinity : Math.floor(1 / r) + 1;   // core: no further 1 at all, with probability k/(k+1)
+}
+function onesOf(next, rnd, N) {           // the indices n ≤ N with X_n = 1 (X_1 = 1 always)
+  const pos = [1];
+  for (let k = next(1, 1 - rnd()); k <= N; k = next(k, 1 - rnd())) pos.push(k);
+  return pos;
+}
+const BC_J = 20, BC_N = 2 ** BC_J - 1, BC_M = 4000, BC_ROWS = 40;   // blocks j = 0..19 cover 1 ≤ n < 2^20
+function blockTheory(j, sq) {             // P(at least one 1 in the block 2^j ≤ n < 2^(j+1)), exactly
+  const a = 2 ** j, b = 2 ** (j + 1) - 1;
+  return sq ? 1 - (a - 1) * (b + 1) / (a * b) : 1 - (a - 1) / b;
+}
+const BC = {};
+function simBC() {
+  for (const [id, next, seed] of [['inv', nextOne, 71], ['sq', nextOneSq, 72]]) {
+    const rnd = mulberry32(seed), hit = new Float64Array(BC_J), rows = [];
+    let ones = 0;
+    for (let i = 0; i < BC_M; i++) {
+      const pos = onesOf(next, rnd, BC_N);
+      ones += pos.length;
+      let last = -1;
+      for (const k of pos) { const j = 31 - Math.clz32(k); if (j !== last) { hit[j]++; last = j; } }
+      if (i < BC_ROWS) rows.push(pos);
+    }
+    BC[id] = { hit: [...hit].map(v => v / BC_M), rows, ones: ones / BC_M };
+  }
+  let H = 0, S2 = 0;
+  for (let k = 1; k <= BC_N; k++) { H += 1 / k; S2 += 1 / (k * k); }
+  BC.H = H; BC.S2 = S2;
+}
+function drawRaster(cv, rows, color) {
+  const { ctx, w, h } = setupCanvas(cv), L = 14, R = 14, T = 6, B = 30, pw = w - L - R, ph = h - T - B;
+  const lN = Math.log10(BC_N + 1), X = k => L + Math.log10(k) / lN * pw, rh = ph / rows.length;
+  ctx.font = '10px ' + css('--sans'); ctx.lineWidth = 1; ctx.textAlign = 'center';
+  for (let e = 0; e <= 6; e++) {
+    ctx.strokeStyle = css('--rule'); ctx.beginPath(); ctx.moveTo(X(10 ** e), T); ctx.lineTo(X(10 ** e), T + ph); ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.fillText(logLab(10 ** e), X(10 ** e), T + ph + 14);
+  }
+  ctx.textAlign = 'right'; ctx.fillText('index n (log scale)', L + pw, h - 3);
+  ctx.fillStyle = color;
+  rows.forEach((pos, r) => { const y = T + rh * r + rh * .15; for (const k of pos) ctx.fillRect(X(k) - 1.2, y, 2.4, rh * .7); });
+}
+function drawBlocks() {
+  const G = Array.from({ length: BC_J }, (_, j) => j);
+  const ci = css('--pub'), cs = css('--key'), ink = css('--ink');
+  plot($('cvBlocks'), { x: [1, 2 ** BC_J], y: [0, 1], xlog: true, xlab: 'start of the block, 2ʲ (log scale)', yfmt: v => Math.round(100 * v) + '%',
+    series: [
+      { pts: G.map(j => [2 ** j, blockTheory(j, false)]), color: ink, dash: [5, 4], width: 1.5 },
+      { pts: G.map(j => [2 ** j, blockTheory(j, true)]), color: ink, dash: [2, 3], width: 1.5 },
+      { pts: G.map(j => [2 ** j, BC.inv.hit[j]]), color: ci, line: false, dots: true },
+      { pts: G.map(j => [2 ** j, BC.sq.hit[j]]), color: cs, line: false, dots: true },
+    ] });
+  $('legBlocks').innerHTML = leg('var(--pub)', 'Bernoulli(1/n), simulated') + leg('var(--key)', 'Bernoulli(1/n²), simulated') + leg('var(--ink)', 'exact', 'dash');
+}
+function bcText() {
+  const j = BC_J - 1;
+  $('vBlocks').innerHTML = `In the last block (2¹⁹ ≤ n &lt; 2²⁰, about half a million indices), <b>${pc(BC.inv.hit[j])}</b> of the Bernoulli(1/n) paths still have a 1 (exact: ${pc(blockTheory(j, false))}), although P(Xₙ = 1) there is below 2 × 10⁻⁶. Since the blocks are independent and each has a 1 with probability about ½, almost every path has infinitely many 1s: P(sup<sub>k≥n</sub> Xₖ = 1) = 1 for every n. So there is <b>no almost sure convergence</b>, even though Xₙ → 0 in probability and in mean square. For Bernoulli(1/n²), ${fmtN(Math.round(BC.sq.hit[j] * BC_M))} of the ${fmtN(BC_M)} paths have a 1 there (exact probability ${sci(blockTheory(j, true), 1)}). The chance of any further 1 after time n is exactly 1/n, so these paths do converge almost surely.`;
+  $('factsBC').innerHTML =
+    tileHtml(BC.inv.ones.toFixed(2), `average number of 1s per path up to n = 2²⁰, Bernoulli(1/n) (exact: H = ${BC.H.toFixed(2)})`) +
+    tileHtml(BC.sq.ones.toFixed(3), `the same for Bernoulli(1/n²) (exact: Σ 1/n² = ${BC.S2.toFixed(3)})`) +
+    tileHtml(pc(BC.inv.hit[j]), 'Bernoulli(1/n) paths with a 1 in the last block') +
+    tileHtml(`${fmtN(Math.round(BC.sq.hit[j] * BC_M))} / ${fmtN(BC_M)}`, 'Bernoulli(1/n²) paths with a 1 in the last block');
+  $('sBlock').textContent = pc(BC.inv.hit[j]);
+}
+
+/* ============================================================
+   EXERCISE 1. Law of large numbers: one time against the whole future
+   Bernoulli(0.3) steps; |k/n − 0.3| > ε is tested in integers as |100k − 30n| > E·n with ε = E/100
+   ============================================================ */
+const LLN_N = 20000, LLN_M = 600, LLN_TOP = 10000, LLN_GRID = logSpaced(LLN_TOP, 12);
+const LP3 = Math.log(.3), LQ3 = Math.log(.7);
+const exceeds = (k, n, E) => Math.abs(100 * k - 30 * n) > E * n;
+function tailExact(n, E) {                // P(|S_n/n − 0.3| > ε) with S_n ~ Binomial(n, 0.3), summed exactly
+  let s = 0;
+  for (let k = 0; k <= n; k++) if (exceeds(k, n, E)) s += Math.exp(lbinom(n, k, LP3, LQ3));
+  return s;
+}
+function simLLN(E) {
+  const rnd = mulberry32(73), last = new Int32Array(LLN_M), single = new Float64Array(LLN_GRID.length);
+  for (let i = 0; i < LLN_M; i++) {
+    let d = 0, lim = 0, L = 0, g = 0, next = LLN_GRID[0];   // d = 100k − 30n and lim = E·n, kept as integers
+    for (let n = 1; n <= LLN_N; n++) {
+      d += rnd() < .3 ? 70 : -30; lim += E;               // one Bernoulli(0.3) step
+      const out = d > lim || d < -lim;                    // |X̄_n − 0.3| > ε
+      if (out) L = n;                                     // core: the last time the running mean is farther than ε
+      if (n === next) { if (out) single[g]++; next = LLN_GRID[++g] ?? Infinity; }
+    }
+    last[i] = L;
+  }
+  // core: some k in [n, N] with |X̄_k − p| > ε  ⇔  the last such time is ≥ n
+  const sup = LLN_GRID.map(n => last.filter(L => L >= n).length / LLN_M);
+  return { E, sup, single: [...single].map(v => v / LLN_M), exact: LLN_GRID.map(n => tailExact(n, E)) };
+}
+let LLN = null;
+function runLLN() {
+  const t0 = performance.now();
+  LLN = simLLN(+$('epsSel').value);
+  $('stLLN').textContent = `${LLN_M} paths of ${fmtN(LLN_N)} steps simulated in ${Math.round(performance.now() - t0)} ms.`;
+  drawLLN();
+}
+function drawLLN() {
+  if (!LLN) return;
+  const G = LLN_GRID, e = LLN.E / 100;
+  plot($('cvLLN'), { x: [1, LLN_TOP], y: [0, 1], xlog: true, xlab: 'n (log scale)', yfmt: v => Math.round(100 * v) + '%',
+    series: [
+      { pts: G.map(n => [n, Math.min(1, .21 / (n * e * e))]), color: css('--step'), dash: [6, 4], width: 1.8 },
+      { pts: G.map((n, g) => [n, LLN.exact[g]]), color: css('--key'), width: 2.2 },
+      { pts: G.map((n, g) => [n, LLN.single[g]]), color: css('--key'), line: false, dots: true, r: 2.6 },
+      { pts: G.map((n, g) => [n, LLN.sup[g]]), color: css('--hash'), width: 2.2, dots: true, r: 2.6 },
+    ] });
+  $('legLLN').innerHTML = leg('var(--key)', 'P(|X̄ₙ − p| > ε), exact', 'line') + leg('var(--key)', 'the same, simulated') +
+    leg('var(--hash)', 'P(some k ≥ n has |X̄ₖ − p| > ε), simulated', 'line') + leg('var(--step)', 'Chebyshev bound σ²/(nε²)', 'dash');
+  const first = arr => { const g = arr.findIndex((v, i) => arr.slice(i).every(u => u < .05)); return g < 0 ? null : G[g]; };
+  const nS = first(LLN.exact), nU = first(LLN.sup), nC = Math.ceil(.21 / (.05 * e * e));
+  const g100 = G.indexOf(100);
+  $('vLLN').innerHTML = `With ε = ${e.toFixed(2)}: at n = 100 a deviation larger than ε has probability ${pc(LLN.exact[g100])} (exact; simulated ${pc(LLN.single[g100])}), while the probability that the running mean leaves the ε-band at <i>some</i> later time is ${pc(LLN.sup[g100])}. The single-time probability stays below 5% from n ≈ ${nS ? fmtN(nS) : '—'}, the whole-future probability only from n ≈ ${nU ? fmtN(nU) : '—'}. Chebyshev guarantees 5% only from n = ${fmtN(nC)}: it is a crude bound, but it is enough for the proof. Both curves go to 0, so here the weak and the strong law both hold. In the Bernoulli(1/n) counterexample the first kind of curve goes to 0 while the second stays at 1.`;
+  $('dkV4').textContent = `check: with p = 0.3, ε = ${e.toFixed(2)}, n = 1,000: exact P(|X̄ₙ − p| > ε) = ${sci(LLN.exact[G.indexOf(1000)], 2)} ≤ σ²/(nε²) = ${(.21 / (1000 * e * e)).toFixed(4)}`;
+}
+
+/* ============================================================
+   EXERCISE 1. The CLT: the exact Kolmogorov distance, and Z_n against Z_2n
+   ============================================================ */
+const KS_N = [10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000];
+function kolmogorov(n, p) {               // sup_z |P(Z_n ≤ z) − Φ(z)|, Z_n = (S_n − np)/√(npq), S_n ~ Binomial(n, p)
+  const q = 1 - p, sd = Math.sqrt(n * p * q), lp = Math.log(p), lq = Math.log(q);
+  let F = 0, D = 0;
+  for (let k = 0; k <= n; k++) {
+    const G = Phi((k - n * p) / sd), before = F;          // before = P(S_n < k)
+    F += Math.exp(lbinom(n, k, lp, lq));                  // core: F = P(S_n ≤ k)
+    D = Math.max(D, Math.abs(before - G), Math.abs(F - G));   // core: the gap just before and at each jump
+  }
+  return D;
+}
+const berryEsseen = (n, p) => .4748 * (p * p + (1 - p) * (1 - p)) / Math.sqrt(p * (1 - p) * n);   // C ρ/(σ³√n)
+let KS = null;
+function computeKS() { KS = { a: KS_N.map(n => kolmogorov(n, .5)), b: KS_N.map(n => kolmogorov(n, .1)) }; }
+function drawKS() {
+  const ca = css('--key'), cb = css('--hash');
+  plot($('cvKS'), { x: [10, 100000], y: [1e-4, 1], xlog: true, ylog: true, xlab: 'n (log scale)',
+    series: [
+      { pts: KS_N.map(n => [n, berryEsseen(n, .5)]), color: ca, dash: [6, 4], width: 1.6 },
+      { pts: KS_N.map(n => [n, berryEsseen(n, .1)]), color: cb, dash: [6, 4], width: 1.6 },
+      { pts: KS_N.map((n, i) => [n, KS.a[i]]), color: ca, dots: true },
+      { pts: KS_N.map((n, i) => [n, KS.b[i]]), color: cb, dots: true },
+    ] });
+  $('legKS').innerHTML = leg('var(--key)', 'Bernoulli(0.5), exact distance') + leg('var(--hash)', 'Bernoulli(0.1), exact distance') + leg('var(--ink)', 'Berry–Esseen bound 0.4748 ρ/(σ³√n)', 'dash');
+  const last = KS_N.length - 1, r = (arr, i) => arr[i] * Math.sqrt(KS_N[i]);
+  const slope = arr => (Math.log(arr[last]) - Math.log(arr[last - 4])) / (Math.log(KS_N[last]) - Math.log(KS_N[last - 4]));
+  $('vKS').innerHTML = `Both distances fall at rate 1/√n: the log–log slopes between n = 1,000 and n = 100,000 are ${slope(KS.a).toFixed(3).replace('-', '−')} and ${slope(KS.b).toFixed(3).replace('-', '−')}. At n = 100,000, √n times the distance is ${r(KS.a, last).toFixed(4)} for p = 0.5, close to 1/√(2π) = ${(1 / SQ2PI).toFixed(4)}: for a symmetric lattice walk the gap is half a jump of the binomial distribution function, and the distance comes close to the bound (0.4748/√n). For the skewed p = 0.1 it is ${r(KS.b, last).toFixed(4)}, well under the bound ${(berryEsseen(1, .1)).toFixed(3)}. At n = 10 the distance for the skewed case is still ${KS.b[0].toFixed(3)}; the CLT is a limit, and how fast it is reached depends on the skewness.`;
+}
+function popcount(x) { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return Math.imul((x + (x >>> 4)) & 0x0F0F0F0F, 0x01010101) >>> 24; }
+function radSum(bits, n) {                // S_n for n Rademacher steps: each random bit is one step, 1 → +1, 0 → −1
+  let ones = 0, m = n;
+  for (; m >= 32; m -= 32) ones += popcount(bits());     // core: 32 steps per random integer
+  if (m > 0) ones += popcount(bits() >>> (32 - m));
+  return 2 * ones - n;
+}
+const Z_N = [10, 30, 100, 300, 1000, 3000, 10000], Z_M = 10000;
+let ZS = null;
+function simZ() {
+  const bits = mulberry32u(74), out = [];
+  for (const n of Z_N) {
+    let dz = 0, dm = 0, zz = 0;
+    const pts = [];
+    for (let i = 0; i < Z_M; i++) {
+      const Sn = radSum(bits, n), S2n = Sn + radSum(bits, n);   // the same path, n more steps
+      const Zn = Sn / Math.sqrt(n), Z2n = S2n / Math.sqrt(2 * n);
+      dz += (Z2n - Zn) ** 2; dm += (S2n / (2 * n) - Sn / n) ** 2; zz += Zn * Z2n;
+      if (n === 1000 && i < 1500) pts.push([Zn, Z2n]);
+    }
+    out.push({ n, dz: dz / Z_M, dm: dm / Z_M, corr: zz / Z_M, pts });
+  }
+  ZS = out;
+}
+function drawZ() {
+  const T2 = 2 - Math.SQRT2, cp = css('--pub'), ck = css('--key'), ink = css('--ink');
+  plot($('cvZ'), { x: [10, 10000], y: [1e-5, 2], xlog: true, ylog: true, xlab: 'n (log scale)',
+    series: [
+      { pts: [[10, T2], [10000, T2]], color: ink, dash: [5, 4], width: 1.5 },
+      { pts: Z_N.map(n => [n, 1 / (2 * n)]), color: ink, dash: [2, 3], width: 1.5 },
+      { pts: ZS.map(z => [z.n, z.dz]), color: cp, dots: true },
+      { pts: ZS.map(z => [z.n, z.dm]), color: ck, dots: true },
+    ] });
+  $('legZ').innerHTML = leg('var(--pub)', 'E(Z₂ₙ − Zₙ)²') + leg('var(--key)', 'E(X̄₂ₙ − X̄ₙ)²') + leg('var(--ink)', 'exact', 'dash');
+  const L = ZS[ZS.length - 1];
+  $('vZ').innerHTML = `At n = ${fmtN(L.n)}: E(Z₂ₙ − Zₙ)² = <b>${L.dz.toFixed(3)}</b> (exact ${T2.toFixed(3)}), the same as at n = 10 (${ZS[0].dz.toFixed(3)}). The average, instead, has E(X̄₂ₙ − X̄ₙ)² = ${sci(L.dm, 2)} (exact ${sci(1 / (2 * L.n), 2)}). The average converges; the normalized sum only converges in distribution.`;
+  $('sZ').textContent = L.dz.toFixed(3);
+  const s = ZS.find(z => z.n === 1000);
+  plot($('cvScatter'), { x: [-4, 4], y: [-4, 4], L: 34, xlab: 'Zₙ', xn: 8,
+    series: [
+      { pts: [[-4, -4], [4, 4]], color: ink, dash: [5, 4], width: 1.4 },
+      { pts: s.pts, color: ck, line: false, dots: true, r: 1.7, ring: false, alpha: .45 },
+    ] });
+  $('vScatter').innerHTML = `Correlation between Zₙ and Z₂ₙ over the paths: ${ZS.map(z => `${z.corr.toFixed(3)} (n = ${fmtN(z.n)})`).slice(0, 3).join(', ')}, …, ${ZS[ZS.length - 1].corr.toFixed(3)} (n = ${fmtN(ZS[ZS.length - 1].n)}); exact 1/√2 = ${Math.SQRT1_2.toFixed(3)} for every n.`;
+}
+
+/* ============================================================
+   EXERCISE 1. Dependence: four processes with Var(X_i) = 1
+   ============================================================ */
+const DEP_N = 2048, DEP_M = 2000, RHO = .5, SHOCK = .1, COV_N = 1024;
+const DEP = [
+  { id: 'iid', name: 'independent', col: '--key', lag1: 0, sInf: 1 },
+  { id: 'ar', name: 'AR(1), ρ = 0.5', col: '--hash', lag1: RHO, sInf: 1 },
+  { id: 'shock', name: 'common shock, c = 0.1', col: '--pub', lag1: SHOCK, sInf: 1 - SHOCK },
+  { id: 'diff', name: 'differences (εₙ − εₙ₋₁)/√2', col: '--step', lag1: -.5, sInf: 1 },
+];
+function varSn(id, n) {                   // exact Var(S_n)
+  if (id === 'iid') return n;
+  if (id === 'shock') return n * (1 - SHOCK) + n * n * SHOCK;
+  if (id === 'diff') return 1;
+  let v = n;
+  for (let h = 1; h < n; h++) v += 2 * (n - h) * RHO ** h;   // AR(1): Cov(X_i, X_{i+h}) = ρ^h
+  return v;
+}
+let DS = null;
+function simDep() {
+  const nrm = normals(mulberry32(75)), G = [];
+  for (let n = 1; n <= DEP_N; n *= 2) G.push(n);
+  const acc = DEP.map(() => new Float64Array(G.length)), cover = [0, 0, 0, 0];
+  const a = Math.sqrt(1 - RHO * RHO), sc = Math.sqrt(SHOCK), se = Math.sqrt(1 - SHOCK);
+  const x = new Float64Array(4), S = new Float64Array(4), Q = new Float64Array(4);   // values, running sums, sums of squares
+  for (let i = 0; i < DEP_M; i++) {
+    const W = nrm();
+    let ePrev = nrm(), ar = nrm(), g = 0;
+    S.fill(0); Q.fill(0);
+    for (let n = 1; n <= DEP_N; n++) {
+      const e = nrm();
+      if (n > 1) ar = RHO * ar + a * e;                   // AR(1), started from its stationary N(0, 1)
+      x[0] = e; x[1] = ar; x[2] = sc * W + se * e; x[3] = (e - ePrev) / Math.SQRT2;   // the four processes
+      ePrev = e;
+      for (let p = 0; p < 4; p++) { S[p] += x[p]; Q[p] += x[p] * x[p]; }
+      if (n === G[g]) { for (let p = 0; p < 4; p++) acc[p][g] += S[p] * S[p]; g++; }
+      if (n === COV_N) for (let p = 0; p < 4; p++) {      // does x̄ ± 1.96 s/√n contain the mean 0?
+        const m = S[p] / n, s2 = (Q[p] - n * m * m) / (n - 1);
+        if (Math.abs(m) <= 1.959964 * Math.sqrt(s2 / n)) cover[p]++;
+      }
+    }
+  }
+  DS = { G, v: acc.map(r => [...r].map(s => s / DEP_M)), cover: cover.map(c => c / DEP_M) };
+}
+const fv = v => v >= .01 ? v.toFixed(3) : sci(v, 2);   // Var(S_n)/n, readable also when tiny
+function drawDep() {
+  const G = DS.G, dense = []; for (let n = 1; n <= DEP_N; n = Math.ceil(n * 1.15)) dense.push(n); dense.push(DEP_N);
+  const series = [];
+  DEP.forEach((d, p) => {
+    series.push({ pts: dense.map(n => [n, varSn(d.id, n)]), color: css(d.col), width: 1.6, dash: [5, 3] });
+    series.push({ pts: G.map((n, g) => [n, DS.v[p][g]]), color: css(d.col), line: false, dots: true });
+  });
+  plot($('cvDep'), { x: [1, DEP_N], y: [.1, 1e6], xlog: true, ylog: true, xlab: 'n (log scale)', series });
+  $('legDep').innerHTML = DEP.map(d => leg(`var(${d.col})`, d.name)).join('') + leg('var(--ink)', 'exact', 'dash');
+  const gi = G.indexOf(COV_N);
+  $('tDep').tBodies[0].innerHTML = DEP.map((d, p) => {
+    const vs = varSn(d.id, COV_N), th = 2 * Phi(1.959964 * Math.sqrt(COV_N * d.sInf / vs)) - 1, sim = DS.cover[p];
+    return `<tr><td>${d.name}</td><td>${d.lag1.toFixed(1).replace('-', '−')}</td><td>${(vs / COV_N).toFixed(4)}</td><td>${(DS.v[p][gi] / COV_N).toFixed(4)}</td><td>${fmtN(Math.round(COV_N * COV_N / vs))}</td><td>${pc(th)}</td><td class="${Math.abs(sim - .95) < .02 ? 'ok' : 'bad'}">${pc(sim)}</td></tr>`;
+  }).join('');
+  const last = G.length - 1;
+  $('vDep').innerHTML = `At n = ${fmtN(DEP_N)}, Var(Sₙ)/n is ${DEP.map((d, p) => `${fv(DS.v[p][last] / DEP_N)} (${d.name}; exact ${fv(varSn(d.id, DEP_N) / DEP_N)})`).join(', ')}. Only the independent process has Var(Sₙ) = n. The AR(1) process keeps slope 1 with three times the variance, the common shock grows like n² (slope 2), and the differences stay bounded (slope 0).`;
+  const ar = DEP.findIndex(d => d.id === 'ar');
+  $('sCov').textContent = pc(DS.cover[ar]);
+  $('dkV2').textContent = `check: independent N(0, 1) steps, 2,000 paths: Var(Sₙ)/n = ${(DS.v[0][gi] / COV_N).toFixed(3)} at n = 1,024 and ${(DS.v[0][last] / DEP_N).toFixed(3)} at n = 2,048 (exact 1); sd(S₂₀₄₈) = ${Math.sqrt(DS.v[0][last]).toFixed(2)} against √2048 = ${Math.sqrt(2048).toFixed(2)}`;
+}
+let CAU = null;
+function simCauchy() {
+  const rnd = mulberry32(76), nrm = normals(rnd), N = 100000, G = logSpaced(N, 60);
+  CAU = [];
+  for (let p = 0; p < 8; p++) {
+    const cauchy = p >= 4, pts = [];
+    let s = 0, g = 0;
+    for (let n = 1; n <= N; n++) {
+      s += cauchy ? Math.tan(Math.PI * (rnd() - .5)) : nrm();   // standard Cauchy by inversion
+      if (n === G[g]) { pts.push([n, s / n]); g++; }
+    }
+    CAU.push({ cauchy, pts, final: s / N });
+  }
+}
+function drawCauchy() {
+  plot($('cvCau'), { x: [1, 100000], y: [-4, 4], xlog: true, xlab: 'n (log scale)', yn: 8,
+    series: CAU.map(c => ({ pts: c.pts, color: css(c.cauchy ? '--pub' : '--key'), width: 1.5 })) });
+  $('legCau').innerHTML = leg('var(--key)', 'N(0, 1) steps', 'line') + leg('var(--pub)', 'Cauchy steps', 'line');
+  const fin = cs => CAU.filter(c => c.cauchy === cs).map(c => c.final.toFixed(3).replace('-', '−')).join(', ');
+  $('vCau').innerHTML = `Running means at n = 100,000. Normal paths: ${fin(false)} (sd of the mean 1/√n = ${(1 / Math.sqrt(1e5)).toFixed(4)}). Cauchy paths: ${fin(true)}. Each Cauchy value is a draw from the standard Cauchy distribution itself, as likely to be beyond ±1 as within it.`;
+}
+
+/* ============================================================
+   EXERCISE 2. Example 1: the alarm
+   ============================================================ */
+function bayesAlert(prior, sens, fpr, r = 1) {   // P(attack | r alerts), the alerts independent given the true state
+  const num = prior * sens ** r;                  // core: likelihood × prior
+  return num / (num + (1 - prior) * fpr ** r);    // core: ÷ P(alerts), by total probability
+}
+const IDS = { prior: .001, sens: .99, fpr: .01 };
+function readIds() {
+  IDS.prior = +$('idsPrior').value; IDS.sens = +$('idsSens').value / 100; IDS.fpr = +$('idsFpr').value / 100;
+  $('oSens').textContent = +(100 * IDS.sens).toFixed(1) + '%'; $('oFpr').textContent = +(100 * IDS.fpr).toFixed(1) + '%';
+}
+function updIds() {
+  readIds();
+  const { prior, sens, fpr } = IDS, post = bayesAlert(prior, sens, fpr), pE = sens * prior + fpr * (1 - prior);
+  const lr = sens / fpr, npv = (1 - sens) * prior / ((1 - sens) * prior + (1 - fpr) * (1 - prior));
+  $('factsIds').innerHTML =
+    tileHtml(pc(post, 2), 'P(attack | alert): the posterior') +
+    tileHtml(pc(bayesAlert(prior, sens, fpr, 2), 2), 'after a second independent alert') +
+    tileHtml(lr.toFixed(lr < 10 ? 2 : 1), 'likelihood ratio P(alert | attack) / P(alert | no attack)') +
+    tileHtml(pc(pE, 2), 'P(alert): share of events that raise an alert') +
+    tileHtml(npv < 1e-3 ? sci(npv, 2) : pc(npv, 3), 'P(attack | no alert): what is missed');
+  $('dkB2').textContent = `check: ${sens} × ${prior} / ${pE.toPrecision(6)} = ${post.toPrecision(6)}`;
+  $('dkB3').textContent = `check: P(alert) = ${sens} × ${prior} + ${fpr} × ${+(1 - prior).toFixed(6)} = ${pE.toPrecision(6)}, of which ${pc(fpr * (1 - prior) / pE)} comes from harmless events`;
+  const po = lr * prior / (1 - prior);
+  $('dkB4').textContent = `check: prior odds ${(prior / (1 - prior)).toPrecision(4)} × likelihood ratio ${lr.toPrecision(4)} = posterior odds ${po.toPrecision(4)}, i.e. probability ${(po / (1 + po)).toPrecision(6)}`;
+  drawIcons(); drawPP();
+}
+function drawIcons() {
+  const cv = $('cvIcons'), wide = cv.getBoundingClientRect().width > 700, cols = wide ? 200 : 100, rows = 10000 / cols;
+  const P = 4, cell = Math.floor((cv.getBoundingClientRect().width - 2 * P) / cols * 100) / 100;
+  cv.style.height = Math.ceil(rows * cell + 2 * P) + 'px';
+  const { ctx } = setupCanvas(cv), { prior, sens, fpr } = IDS;
+  const att = Math.round(1e4 * prior), tp = Math.round(att * sens), fn = att - tp, fp = Math.round((1e4 - att) * fpr);
+  const cls = [[tp, hexA(css('--pub'), .95)], [fn, hexA(css('--pub'), .28)], [fp, hexA(css('--step'), .9)], [1e4 - tp - fn - fp, hexA(css('--muted'), .16)]];
+  let i = 0;
+  for (const [cnt, col] of cls) {
+    ctx.fillStyle = col;
+    for (let c = 0; c < cnt; c++, i++) ctx.fillRect(P + (i % cols) * cell, P + Math.floor(i / cols) * cell, Math.max(1, cell - .8), Math.max(1, cell - .8));
+  }
+  $('legIcons').innerHTML = leg('var(--pub)', `attack, alert (${fmtN(tp)})`) + leg(hexA(css('--pub'), .3), `attack, missed (${fmtN(fn)})`) +
+    leg('var(--step)', `harmless, alert (${fmtN(fp)})`) + leg(hexA(css('--muted'), .25), `harmless, quiet (${fmtN(1e4 - tp - fn - fp)})`);
+  $('vIcons').innerHTML = `Of 10,000 events about ${fmtN(att)} are attacks. The sensor flags ${fmtN(tp)} of them, plus ${fmtN(fp)} harmless events. So only ${fmtN(tp)} of the ${fmtN(tp + fp)} alerts are real: about ${tp + fp ? pc(tp / (tp + fp)) : '—'} with these rounded counts, ${pc(bayesAlert(prior, sens, fpr), 2)} exactly. The detection rate P(alert | attack) is ${pc(sens)}; the posterior P(attack | alert) is a different number, and the difference is the base rate.`;
+}
+function drawPP() {
+  const { prior, sens, fpr } = IDS, xs = Array.from({ length: 201 }, (_, i) => 10 ** (-5 + 5 * i / 200));
+  const cols = ['--key', '--hash', '--pub'];
+  const r = plot($('cvPP'), { x: [1e-5, 1], y: [0, 1], xlog: true, xlab: 'base rate P(attack) (log scale)', yfmt: v => Math.round(100 * v) + '%',
+    series: [1, 2, 3].map(k => ({ pts: xs.map(x => [x, bayesAlert(x, sens, fpr, k)]), color: css(cols[k - 1]), width: 2.2 }))
+      .concat([1, 2, 3].map(k => ({ pts: [[prior, bayesAlert(prior, sens, fpr, k)]], color: css(cols[k - 1]), line: false, dots: true, r: 4.5 }))) });
+  const { ctx, X, T, ph } = r;
+  ctx.strokeStyle = css('--ink'); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(prior), T); ctx.lineTo(X(prior), T + ph); ctx.stroke(); ctx.setLineDash([]);
+  $('legPP').innerHTML = leg('var(--key)', 'one alert', 'line') + leg('var(--hash)', 'two alerts', 'line') + leg('var(--pub)', 'three alerts', 'line') + leg('var(--ink)', 'current base rate', 'dash');
+  const half = prior => bayesAlert(prior, sens, fpr) >= .5;
+  let lo = 1e-5, hi = 1; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (half(m)) hi = m; else lo = m; }
+  $('vPP').innerHTML = `With these rates one alert makes an attack more likely than not only if the base rate is above ${pc(hi, 2)} (where the prior odds reach 1/LR). At the current base rate: ${[1, 2, 3].map(k => `${pc(bayesAlert(prior, sens, fpr, k), 2)} after ${k} alert${k > 1 ? 's' : ''}`).join(', ')}. Each independent alert multiplies the odds by ${(sens / fpr).toFixed(1)}.`;
+}
+
+/* ============================================================
+   EXERCISE 2. Example 2: Beta–binomial
+   ============================================================ */
+const PRIORS = [
+  { id: 'unif', name: 'Uniform, Beta(1, 1)', a: 1, b: 1, col: '--key' },
+  { id: 'jeff', name: 'Jeffreys, Beta(½, ½)', a: .5, b: .5, col: '--step' },
+  { id: 'audit', name: 'Previous audits, Beta(6, 14): about 30%, worth 20 attempts', a: 6, b: 14, col: '--hash' },
+  { id: 'vendor', name: 'Vendor’s claim, Beta(1, 19): about 5%, worth 20 attempts', a: 1, b: 19, col: '--pub' },
+];
+const short = p => p.name.split(':')[0];
+const THR = .2, Z95 = 1.959964;
+function posterior(a, b, n, k) {          // Beta(a, b) prior, k successes in n attempts
+  const A = a + k, B = b + n - k;         // core: the whole update is two additions
+  const m = A / (A + B);
+  return { A, B, mean: m, sd: Math.sqrt(m * (1 - m) / (A + B + 1)),
+    lo: betaQuantile(.025, A, B), hi: betaQuantile(.975, A, B),   // core: equal-tailed 95% credible interval
+    above: 1 - betaCdf(THR, A, B) };      // P(p > 0.2 | data)
+}
+function freqIntervals(n, k) {            // Wald, Wilson and Clopper–Pearson 95% intervals
+  const ph = k / n, z = Z95, se = Math.sqrt(ph * (1 - ph) / n), d = 1 + z * z / n;
+  const c = (ph + z * z / (2 * n)) / d, hw = z * Math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d;
+  return { mle: ph, wald: [Math.max(0, ph - z * se), Math.min(1, ph + z * se)], wilson: [c - hw, c + hw],
+    cp: [k === 0 ? 0 : betaQuantile(.025, k, n - k + 1), k === n ? 1 : betaQuantile(.975, k + 1, n - k)] };
+}
+const BB = { a: 1, b: 1, n: 10, k: 3 };
+function readBeta() {
+  let a = +$('pa').value, b = +$('pb').value, n = Math.round(+$('dn').value), k = Math.round(+$('dk').value), msg = '';
+  if (!(a > 0)) { a = .05; msg = 'a must be positive. '; } if (!(b > 0)) { b = .05; msg += 'b must be positive. '; }
+  if (!(n >= 0)) n = 0; if (n > 100000) { n = 100000; msg += 'n capped at 100,000. '; }
+  if (!(k >= 0)) k = 0; if (k > n) { k = n; msg += 'k cannot exceed n. '; }
+  Object.assign(BB, { a, b, n, k });
+  $('stBeta').textContent = msg;
+}
+function updBeta() {
+  readBeta();
+  const { a, b, n, k } = BB, P = posterior(a, b, n, k), w = n / (a + b + n);
+  $('factsBeta').innerHTML =
+    tileHtml(f3(a / (a + b)), `prior mean a/(a + b)`) +
+    tileHtml(n ? f3(k / n) : '—', 'data estimate k/n (MLE)') +
+    tileHtml(f3(P.mean), `posterior mean, Beta(${+P.A.toFixed(2)}, ${+P.B.toFixed(2)})`) +
+    tileHtml(`${f3(P.lo)}–${f3(P.hi)}`, '95% credible interval') +
+    tileHtml(pc(P.above), `P(p > ${THR} | data)`) +
+    tileHtml(pc(w), 'weight of the data, n/(a + b + n)');
+  $('dkP3').textContent = `check: Beta(${+a.toFixed(3)}, ${+b.toFixed(3)}) with k = ${k}, n − k = ${n - k} gives Beta(${+P.A.toFixed(3)}, ${+P.B.toFixed(3)})`;
+  $('dkP4').textContent = n ? `check: ${w.toFixed(4)} × ${(k / n).toFixed(4)} + ${(1 - w).toFixed(4)} × ${(a / (a + b)).toFixed(4)} = ${(w * k / n + (1 - w) * a / (a + b)).toFixed(6)} = (a + k)/(a + b + n) = ${P.mean.toFixed(6)}` : 'check: with n = 0 the posterior is the prior (w = 0)';
+  $('dkP5').textContent = n ? `check: posterior sd ${P.sd.toFixed(5)} against √(p̂(1 − p̂)/n) = ${Math.sqrt((k / n) * (1 - k / n) / n).toFixed(5)}` : '';
+  drawBeta(P);
+  // the same data under every prior, and the frequentist intervals
+  const rows = PRIORS.map(pr => { const Q = posterior(pr.a, pr.b, n, k); return `<tr><td>${short(pr)}</td><td>${f3(pr.a / (pr.a + pr.b))}</td><td>${pc(n / (pr.a + pr.b + n))}</td><td>${f3(Q.mean)}</td><td>${f3(Q.lo)} – ${f3(Q.hi)}</td><td class="${Q.above > .5 ? 'bad' : 'ok'}">${pc(Q.above)}</td></tr>`; });
+  if (n > 0) {
+    const F = freqIntervals(n, k), iv = v => `${f3(v[0])} – ${f3(v[1])}`;
+    rows.push(`<tr><td>MLE k/n, Wald interval</td><td>—</td><td>100%</td><td>${f3(F.mle)}</td><td>${iv(F.wald)}</td><td class="dim">not defined</td></tr>`);
+    rows.push(`<tr><td>Wilson interval</td><td>—</td><td>100%</td><td>${f3(F.mle)}</td><td>${iv(F.wilson)}</td><td class="dim">not defined</td></tr>`);
+    rows.push(`<tr><td>Clopper–Pearson (exact)</td><td>—</td><td>100%</td><td>${f3(F.mle)}</td><td>${iv(F.cp)}</td><td class="dim">not defined</td></tr>`);
+  }
+  $('tPriors').tBodies[0].innerHTML = rows.join('');
+}
+function drawBeta(P) {
+  const { a, b, n, k } = BB, xs = Array.from({ length: 801 }, (_, i) => (i + .5) / 801);
+  const post = xs.map(x => betaPdf(x, P.A, P.B)), lik = xs.map(x => betaPdf(x, k + 1, n - k + 1)), pri = xs.map(x => betaPdf(x, a, b));
+  const ym = 1.12 * Math.max(...post, ...(n ? lik : [0]), Math.min(Math.max(...pri), 3 * Math.max(...post)));
+  const band = xs.filter(x => x >= P.lo && x <= P.hi).map(x => [x, 0, betaPdf(x, P.A, P.B)]);
+  plot($('cvBeta'), { x: [0, 1], y: [0, ym], xlab: 'success probability p', xn: 10,
+    bands: [{ pts: band, color: css('--key'), alpha: .22 }],
+    series: [
+      { pts: xs.map((x, i) => [x, pri[i]]), color: css('--step'), width: 2.2 },
+      ...(n ? [{ pts: xs.map((x, i) => [x, lik[i]]), color: css('--hash'), width: 2, dash: [6, 4] }] : []),
+      { pts: xs.map((x, i) => [x, post[i]]), color: css('--key'), width: 2.6 },
+    ] });
+  $('legBeta').innerHTML = leg('var(--step)', `prior Beta(${+a.toFixed(2)}, ${+b.toFixed(2)})`, 'line') + (n ? leg('var(--hash)', `likelihood, k = ${k} of n = ${n}`, 'dash') : '') +
+    leg('var(--key)', `posterior Beta(${+P.A.toFixed(2)}, ${+P.B.toFixed(2)})`, 'line') + leg(hexA(css('--key'), .3), '95% credible interval');
+  const w = n / (a + b + n);
+  $('vBeta').innerHTML = n ? `The data carry weight ${pc(w)} against the prior’s ${pc(1 - w)}. The posterior mean ${f3(P.mean)} lies between the prior mean ${f3(a / (a + b))} and the observed rate ${f3(k / n)}. With probability 95%, p is between ${f3(P.lo)} and ${f3(P.hi)}, and P(p > ${THR}) = ${pc(P.above)}.` : 'No data yet: the posterior is the prior.';
+}
+/* sequential updating on one stream of attempts */
+const SEQ_N = 5000, SEQ_P = .3, SEQ_PRI = [0, 2, 3].map(i => PRIORS[i]);
+let SEQ = null;
+function simSeq() {
+  const rnd = mulberry32(88), xs = new Uint8Array(SEQ_N), cum = new Int32Array(SEQ_N + 1);
+  for (let i = 0; i < SEQ_N; i++) { xs[i] = rnd() < SEQ_P ? 1 : 0; cum[i + 1] = cum[i] + xs[i]; }
+  const G = logSpaced(SEQ_N, 24);
+  const out = SEQ_PRI.map(pr => G.map(n => { const Q = posterior(pr.a, pr.b, n, cum[n]); return { n, mean: Q.mean, lo: Q.lo, hi: Q.hi, sd: Q.sd }; }));
+  SEQ = { xs, cum, G, out };
+  // a check of the conjugate formula: the same update done numerically on a grid, one observation at a time
+  const M = 2001, ps = Float64Array.from({ length: M }, (_, i) => i / (M - 1)), f = new Float64Array(M).fill(1);   // uniform prior
+  for (let i = 0; i < SEQ_N; i++) {
+    let mx = 0;
+    for (let j = 0; j < M; j++) { f[j] *= xs[i] ? ps[j] : 1 - ps[j]; if (f[j] > mx) mx = f[j]; }   // posterior ∝ prior × likelihood of one attempt
+    for (let j = 0; j < M; j++) f[j] /= mx;               // rescale to avoid underflow
+  }
+  let area = 0; for (let j = 1; j < M; j++) area += (f[j] + f[j - 1]) / 2 / (M - 1);
+  const k = cum[SEQ_N], A = 1 + k, B = 1 + SEQ_N - k;
+  let dmax = 0, pmax = 0;
+  for (let j = 0; j < M; j++) { const e = betaPdf(ps[j], A, B); dmax = Math.max(dmax, Math.abs(f[j] / area - e)); pmax = Math.max(pmax, e); }
+  SEQ.grid = { k, A, B, rel: dmax / pmax };
+}
+function seqCover() {                   // when does the vendor prior's 95% interval exclude the true p?
+  const o = SEQ.out[2], miss = o.filter(r => r.hi < SEQ_P || r.lo > SEQ_P);
+  if (!miss.length) return 'Its 95% interval contains the true p = 0.3 at every n on the grid.';
+  const lastMiss = miss[miss.length - 1].n;
+  return `Its 95% interval excludes the true p = 0.3 at ${miss.length} of the ${o.length} values of n on the grid, the last at n = ${fmtN(lastMiss)}; from there on the data outweigh the prior and the interval covers 0.3.`;
+}
+function drawSeq() {
+  const { G, out } = SEQ;
+  plot($('cvSeq'), { x: [1, SEQ_N], y: [0, 1], xlog: true, xlab: 'attempts n (log scale)', xn: 4,
+    bands: out.map((o, i) => ({ pts: o.map(r => [r.n, r.lo, r.hi]), color: css(SEQ_PRI[i].col), alpha: .13 })),
+    series: [{ pts: [[1, SEQ_P], [SEQ_N, SEQ_P]], color: css('--ink'), dash: [5, 4], width: 1.4 },
+      ...out.map((o, i) => ({ pts: o.map(r => [r.n, r.mean]), color: css(SEQ_PRI[i].col), width: 2.2 }))] });
+  const lg = SEQ_PRI.map(p => leg(`var(${p.col})`, short(p), 'line')).join('');
+  $('legSeq').innerHTML = lg + leg('var(--ink)', 'true p = 0.3', 'dash');
+  plot($('cvSd'), { x: [1, SEQ_N], y: [.003, .5], xlog: true, ylog: true, xlab: 'attempts n (log scale)',
+    series: [{ pts: G.map(n => [n, Math.sqrt(SEQ_P * (1 - SEQ_P) / n)]), color: css('--ink'), dash: [5, 4], width: 1.4 },
+      ...out.map((o, i) => ({ pts: o.map(r => [r.n, r.sd]), color: css(SEQ_PRI[i].col), width: 2.2 }))] });
+  $('legSd').innerHTML = lg + leg('var(--ink)', '√(p(1 − p)/n)', 'dash');
+  const at = n => out.map(o => o.find(r => r.n === n));
+  const show = n => { const r = at(n); return `n = ${fmtN(n)}: ${r.map(x => f3(x.mean)).join(' / ')} (spread ${f3(Math.max(...r.map(x => x.mean)) - Math.min(...r.map(x => x.mean)))})`; };
+  $('vSeq').innerHTML = `Posterior means (uniform / previous audits / vendor’s claim) at ${[10, 100, 1000, SEQ_N].map(show).join('; ')}. The stream has ${fmtN(SEQ.cum[SEQ_N])} successes in ${fmtN(SEQ_N)} attempts. The wrong prior pulls the estimate down by (a + b)/(a + b + n) times the gap between its mean and the data, a weight of ${pc(20 / 30)} at n = 10 and ${pc(20 / (20 + SEQ_N), 2)} at n = ${fmtN(SEQ_N)}. ${seqCover()}`;
+  $('gridChk').innerHTML = `A check of the closed form: the same updating done numerically, attempt by attempt, on a grid of 2,001 values of p (multiply by p or 1 − p, renormalize) ends after ${fmtN(SEQ_N)} attempts at the exact Beta(${SEQ.grid.A}, ${SEQ.grid.B}) density to within a relative difference of ${sci(SEQ.grid.rel, 1)}. One at a time or all at once, the posterior is the same.`;
+}
+function zeroText() {
+  $('zMean').textContent = f3(1 / 22);
+  $('zU').textContent = (1 - .05 ** (1 / 21)).toFixed(4);
+  $('zUq').textContent = betaQuantile(.95, 1, 21).toFixed(4);
+  $('zJ').textContent = betaQuantile(.95, .5, 20.5).toFixed(4);
+  $('zCP').textContent = (1 - .05 ** (1 / 20)).toFixed(4);
+}
+function bayesSummary() {
+  const at = (n, k) => PRIORS.map(p => posterior(p.a, p.b, n, k).mean);
+  const m10 = at(10, 3), m1000 = at(1000, 300);
+  $('sLo').textContent = f3(Math.min(...m10)); $('sHi').textContent = f3(Math.max(...m10));
+  $('sAgree').textContent = f3(Math.max(...m1000) - Math.min(...m1000));
+  const p1 = bayesAlert(.001, .99, .01);
+  $('sIds').textContent = pc(p1); $('sIds2').textContent = pc(bayesAlert(.001, .99, .01, 2)); $('stk').textContent = pc(p1);
+}
+function drawHero() {                     // posterior after 0, 10, 100, 1000 attempts of the stream, uniform prior
+  const { ctx, w, h } = setupCanvas($('heroPlot')), P = 14, T = 12, B = 22, pw = w - 2 * P, ph = h - T - B;
+  const ns = [0, 10, 100, 1000], dens = ns.map(n => { const k = SEQ.cum[n]; return x => betaPdf(x, 1 + k, 1 + n - k); });
+  const ym = 1.1 * dens[3](SEQ.cum[1000] / 1000), X = x => P + x * pw, Y = y => T + ph - y / ym * ph;
+  ctx.font = '10px ' + css('--sans'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  for (let x = 0; x <= 1.001; x += .1) ctx.fillText(+x.toFixed(1), X(x), h - 6);
+  ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P, T + ph); ctx.lineTo(P + pw, T + ph); ctx.stroke();
+  ctx.strokeStyle = css('--ink'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(.3), T); ctx.lineTo(X(.3), T + ph); ctx.stroke(); ctx.setLineDash([]);
+  const alphas = [.35, .55, .75, 1];
+  dens.forEach((f, i) => {
+    ctx.strokeStyle = hexA(css('--key'), alphas[i]); ctx.fillStyle = hexA(css('--key'), .08 + .05 * i); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+    for (let q = 1; q < 600; q++) { const x = q / 600; ctx.lineTo(X(x), Y(f(x))); }
+    ctx.lineTo(X(1), Y(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.font = '700 10px ' + css('--sans');
+  const xm = n => n ? (1 + SEQ.cum[n]) / (2 + n) : .5;
+  [[1, 'n = 10'], [2, 'n = 100'], [3, 'n = 1,000']].forEach(([i, lab]) => { const x = xm(ns[i]), y = Math.max(T + 10, Y(dens[i](x)) - 4); ctx.fillText(lab, X(x) + 6, y); });
+  ctx.fillText('n = 0 (prior)', X(.62), Y(1) - 4);
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+showCode('codeBC', [nextOne, nextOneSq]);
+showCode('codeLLN', [simLLN]);
+showCode('codeKS', [kolmogorov]);
+showCode('codeIds', [bayesAlert]);
+showCode('codeBeta', [posterior]);
+$('prSel').innerHTML = PRIORS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('') + '<option value="c">Custom: type a and b</option>';
+$('prSel').addEventListener('change', () => { const p = PRIORS[$('prSel').value]; if (p) { $('pa').value = p.a; $('pb').value = p.b; } updBeta(); });
+['pa', 'pb'].forEach(id => $(id).addEventListener('input', () => { $('prSel').value = 'c'; updBeta(); }));
+['dn', 'dk'].forEach(id => $(id).addEventListener('input', updBeta));
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('dn').value = b.dataset.n; $('dk').value = b.dataset.k; updBeta(); });
+['idsPrior', 'idsSens', 'idsFpr'].forEach(id => $(id).addEventListener('input', updIds));
+$('epsSel').addEventListener('change', runLLN);
+zeroText(); bayesSummary();
+// the simulations run after the first paint, one task each, so the page stays responsive while they run
+const START = [simBC, bcText, computeKS, simZ, simDep, simCauchy, simSeq, runLLN, updIds, updBeta, () => {
+  redrawers.push(() => { drawRaster($('cvRasterA'), BC.inv.rows, css('--pub')); drawRaster($('cvRasterB'), BC.sq.rows, css('--key')); },
+    drawBlocks, drawLLN, drawKS, drawZ, drawDep, drawCauchy, drawIcons, drawPP, () => updBeta(), drawSeq, drawHero);
+  redrawers.forEach(fn => fn());
+}];
+(function next(i) { if (i < START.length) setTimeout(() => { START[i](); next(i + 1); }, i ? 0 : 30); })(0);
+</script>
+</body>
+</html>
