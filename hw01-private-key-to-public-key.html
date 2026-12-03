@@ -518,6 +518,11 @@ footer strong { background: none; color: var(--ink); padding: 0; }
   .field { max-width: 100%; }
   select, input[type=number], input[type=text] { max-width: 100%; }
 }
+
+/* fix of December 2026: the row of the page's base point G = (1, 5) in the matrix.
+   Key-coloured text on the header colour was hard to read (about 3:1 in light, 1.6:1 in dark);
+   a key-coloured cell with paper-coloured text reads well in both themes. */
+.matrix th.hom { background: var(--key); color: var(--paper); }
 </style>
 </head>
 <body>
@@ -1680,7 +1685,7 @@ function buildMatrix() {
   let html = `<thead><tr><th>G \\ k</th><th>ord</th>${Array.from({ length: N }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr></thead><tbody>`;
   for (const { P, o } of rows) {
     const hom = P.x === 1n && P.y === 5n;
-    html += `<tr><th style="${hom ? 'color:var(--key)' : ''}">${fmtP(P)}</th><td>${o}</td>`;
+    html += `<tr><th${hom ? ' class="hom"' : ''}>${fmtP(P)}</th><td>${o}</td>`;
     let R = null;
     for (let k = 1; k <= N; k++) {
       R = add(C, R, P);

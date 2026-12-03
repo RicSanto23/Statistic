@@ -584,6 +584,8 @@ textarea.own:focus{outline:none;box-shadow:4px 4px 0 var(--key)}
 @media (max-width:640px){.controls .field select{min-width:0;width:100%}}
 /* the six χ² tiles in section 2: two rows of three instead of five plus one */
 @media (min-width:641px){#facts2{grid-template-columns:repeat(3,1fr)}}
+/* fix of December 2026: on a phone a 1fr column grew to the width of the expected-counts table and left the page; minmax(0,1fr) keeps it inside and the table scrolls in its own box */
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1226,7 +1228,7 @@ function section2() {
   } else $('yat').innerHTML = '';
   // the derivation checks, on the first cell
   const Fq = cur.Fq, alt = n * (O.reduce((s, r, i) => s + r.reduce((t, o, j) => t + o * o / (row[i] * col[j]), 0), 0) - 1);
-  $('dk2').textContent = `check: p̂(${xs[0]}) = ${fmtN(row[0])}/${fmtN(n)} = ${Fq.fx[0].toFixed(4)}, p̂(${fs[0]}) = ${fmtN(col[0])}/${fmtN(n)} = ${Fq.ff[0].toFixed(4)}`;
+  $('dk2').innerHTML = `check: <span class="m">p̂</span>(${esc(xs[0])}) = ${fmtN(row[0])}/${fmtN(n)} = ${Fq.fx[0].toFixed(4)}, <span class="m">p̂</span>(${esc(fs[0])}) = ${fmtN(col[0])}/${fmtN(n)} = ${Fq.ff[0].toFixed(4)}`;
   $('dk3').textContent = `check: E(${xs[0]}, ${fs[0]}) = ${fmtN(row[0])} · ${fmtN(col[0])} / ${fmtN(n)} = ${f2(E[0][0])}, observed ${fmtN(O[0][0])}`;
   $('dk4').textContent = `check: E(${xs[0]}, ${fs[0]}) / n(${xs[0]}) = ${(E[0][0] / row[0]).toFixed(4)} = n(${fs[0]}) / n = ${Fq.ff[0].toFixed(4)}; observed profile ${Fq.fGivenX[0][0].toFixed(4)}`;
   $('dk5').textContent = `check: χ² = ${chi2.toFixed(6)}`;

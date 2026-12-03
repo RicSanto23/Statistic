@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework 8: Correlation and regression</title>
+<meta name="description" content="Homework 8 by Riccardo Santoni: covariance and Pearson's correlation coefficient, the least-squares problem solved for a and b, the two regression lines on Galton's 1886 heights or any dataset, r as the geometric mean of the two regression coefficients, and a proof that independence implies uncorrelation (with counterexamples to the converse).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' fill='%23C3C6C1'/><rect x='4' y='4' width='80' height='80' fill='%231F2120'/><text x='44' y='60' font-size='52' text-anchor='middle' font-family='Georgia,serif' fill='%23F8F8F6'>ρ</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Martian+Mono:wdth,wght@75..112.5,300..800&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  /* neutral greys; colour only where it carries meaning */
+  --paper: #ECEDEA;
+  --paper-2: #E3E4E0;
+  --sheet: #F8F8F6;
+  --ink: #1F2120;
+  --muted: #5E625F;
+  --rule: #CDD0CB;
+  --line: #2B2E2C;
+  --on-fill: #1F2120;
+  --key: #1F7A6C;    --key-fill: #EAF3EF;  --key-soft: rgba(31, 122, 108, .12); --key-deep: #1A6E61;
+  --pub: #B33A5C;    --pub-fill: #F7E7EC;
+  --step: #B87C12;   --step-fill: #F5EDD8; --step-ink: #8F6008;
+  --hash: #5B52C4;   --hash-fill: #E4E2F5;
+  --shadow-c: #C3C6C1;
+  --sh-sm: 2px 2px 0 var(--shadow-c);
+  --sh: 4px 4px 0 var(--shadow-c);
+  --sh-lg: 6px 6px 0 var(--shadow-c);
+  --bw: 1.5px;
+  --display: "Gloock", "Bodoni 72", Didot, "Times New Roman", serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* canvas labels */
+  --text: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="dark"] {
+  --paper: #161A20; --paper-2: #1C2128; --sheet: #20262E; --ink: #E8ECEF; --muted: #A0A9B3; --rule: #333B45; --line: #5E6873; --on-fill: #E8ECEF;
+  --key: #5FD0BC; --key-fill: #1E3B38; --key-deep: #5FD0BC; --pub: #F291AD; --pub-fill: #43273A;
+  --step: #E9C066; --step-ink: #E9C066; --step-fill: #3E3423; --hash: #AFA9F7; --hash-fill: #2C2B4C;
+  --shadow-c: #0B0D11;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html, body { overflow-x: clip; }
+body {
+  margin: 0; background-color: var(--paper); color: var(--ink);
+  font-family: var(--text); font-size: 17px; line-height: 1.62; -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+img, canvas, svg { max-width: 100%; display: block; }
+a { color: var(--ink); text-decoration-color: var(--key); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { background: var(--key-soft); }
+:focus-visible { outline: 3px dashed var(--hash); outline-offset: 3px; }
+::selection { background: var(--step-fill); color: var(--on-fill); }
+p { margin: 0 0 1rem; }
+
+/* custom scrollbars: thick, inked, mint thumb */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::-webkit-scrollbar { width: 13px; height: 13px; }
+::-webkit-scrollbar-track { background: var(--paper-2); border-left: 2px solid var(--line); }
+::-webkit-scrollbar-thumb { background: var(--key-fill); border: 2.5px solid var(--line); }
+::-webkit-scrollbar-thumb:hover { background: var(--step-fill); }
+::-webkit-scrollbar-corner { background: var(--paper-2); }
+
+/* math stays in a textbook serif */
+.m { font-family: var(--math); font-style: italic; font-size: 1.07em; }
+.m b, .m strong { font-weight: 600; }
+.mk { color: var(--key-deep); }
+
+.formula {
+  font-family: var(--math); font-size: 1.12rem; line-height: 1.9; margin: 1.2rem 0; padding: .9rem 1.2rem; overflow-x: auto;
+  background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh);
+  border-left: 12px solid var(--key-fill);
+}
+.formula i { font-style: italic; }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); border-bottom: var(--bw) solid var(--line); }
+.bar-in { max-width: 1320px; margin: 0 auto; padding: .6rem 1.5rem; display: flex; gap: 1.4rem; align-items: center; }
+.brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--ink); flex: none; }
+.brand:hover { background: none; }
+.brand-mark {
+  width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-family: var(--display); font-size: 1.5rem;
+  background: var(--key-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.brand-txt { font-family: var(--display); font-size: 1.25rem; line-height: 1; }
+.brand-txt small { display: block; font-family: var(--mono); font-size: .62rem; color: var(--muted); margin-top: .25rem; letter-spacing: .02em; }
+.nav { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin-left: auto; min-width: 0; padding: 4px 6px 7px 2px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  font-family: var(--mono); font-size: .76rem; font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap;
+  padding: .38rem .7rem; border: 2px solid transparent;
+}
+.nav a .n { color: var(--key-deep); font-weight: 800; margin-right: .35rem; }
+.nav a:hover { background: var(--sheet); border-color: var(--line); }
+.nav a.on { background: var(--step-fill); color: var(--on-fill); border-color: var(--line); box-shadow: var(--sh-sm); }
+.nav a.on .n { color: var(--on-fill); }
+.theme-btn {
+  width: 2.4rem; height: 2.4rem; flex: none; cursor: pointer; font-size: 1.05rem; color: var(--on-fill);
+  background: var(--hash-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm);
+}
+.theme-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 1.5rem; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h2 { font-family: var(--display); font-size: clamp(2.1rem, 3.4vw, 2.9rem); line-height: 1.02; letter-spacing: -.01em; }
+h3 { font-family: var(--display); font-size: 1.65rem; line-height: 1.1; margin: 2.8rem 0 .9rem; }
+.lede { color: var(--muted); font-size: 1rem; margin: .9rem 0 0; }
+.prose { max-width: 68ch; }
+.prose p { margin: 0 0 1rem; }
+.small { font-size: .9rem; color: var(--muted); }
+
+/* ---------- hero: asymmetric, overlapping ---------- */
+.hero { padding-block: 3.2rem 4.2rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 3.5rem; align-items: center; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
+.pill { font-family: var(--mono); font-size: .72rem; font-weight: 600; padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--line); box-shadow: var(--sh-sm); }
+.pill-key { background: var(--key-fill); color: var(--on-fill); }
+.hero h1 { font-family: var(--display); font-size: clamp(3rem, 7.4vw, 6.4rem); line-height: .92; letter-spacing: -.02em; }
+.hero h1 .h-priv, .hero h1 .h-pub { display: inline-block; padding: .02em .18em .1em; border: var(--bw) solid var(--line); box-shadow: var(--sh); color: var(--on-fill); }
+.hero h1 .h-priv { background: var(--key-fill); transform: rotate(-1.5deg); }
+.hero h1 .h-pub { background: var(--pub-fill); transform: rotate(1deg); margin-left: .5em; }
+.hero h1 .arrow { display: block; font-family: var(--mono); font-size: max(.72rem, .17em); letter-spacing: .01em; line-height: 1.4; color: var(--muted); margin: .9em 0 .9em .4em; }
+.hero h1 .arrow::before { content: "↳ "; color: var(--ink); }
+.hero-lede { font-size: 1.08rem; max-width: 50ch; margin: 2rem 0 1.6rem; }
+
+.hero-visual { position: relative; padding: 1.2rem 1.6rem 0 0; }
+.window { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg); transform: rotate(1.2deg); }
+.window-bar { display: flex; align-items: center; gap: .8rem; padding: .5rem .8rem; border-bottom: var(--bw) solid var(--line); background: var(--step-fill); color: var(--on-fill); font-family: var(--mono); font-size: .72rem; font-weight: 600; }
+.wb-dots { display: flex; gap: .35rem; }
+.wb-dots i { width: .8rem; height: .8rem; border: 2px solid var(--on-fill); background: var(--sheet); border-radius: 50%; }
+.wb-dots i:nth-child(1) { background: var(--pub-fill); } .wb-dots i:nth-child(2) { background: var(--key-fill); }
+.wb-meta { margin-left: auto; opacity: .75; }
+
+.sticker { position: absolute; z-index: 2; font-family: var(--mono); font-weight: 800; font-size: 1rem; color: var(--on-fill); padding: .55rem .8rem; border: var(--bw) solid var(--line); box-shadow: var(--sh); line-height: 1.2; }
+.sticker small { display: block; font-size: .62rem; font-weight: 500; opacity: .8; }
+
+.sticker-k { background: var(--key-fill); left: -2.6rem; top: -1.5rem; transform: rotate(-5deg); }
+
+/* ---------- summary ---------- */
+#summary { padding-block: 4.2rem 0; }
+.summary-box { position: relative; max-width: 62rem; margin-left: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: 10px 10px 0 var(--pub-fill), 10px 10px 0 2.5px var(--line); padding: 2rem 2.3rem 1.2rem; }
+.summary-box h2 { margin-bottom: 1rem; }
+.summary-text { max-width: 70ch; }
+.sum-sticker { position: absolute; top: -1.2rem; left: -1.2rem; font-family: var(--mono); font-weight: 800; font-size: .9rem; padding: .35rem .7rem; color: var(--on-fill); background: var(--step-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); transform: rotate(-8deg); }
+
+/* ---------- task sections: sticky sidebar + content ---------- */
+section.task { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 3rem; padding-block: 6rem 1rem; align-items: start; }
+.task-head { position: sticky; top: 6.2rem; display: flex; flex-direction: column; gap: 0; }
+.task-num {
+  width: 5.6rem; height: 5.6rem; display: grid; place-items: center; margin-bottom: 1.2rem;
+  font-family: var(--display); font-size: 3.6rem; line-height: 1; color: var(--on-fill);
+  background: var(--key-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-4deg);
+}
+section.task:nth-of-type(2n) .task-num { background: var(--pub-fill); transform: rotate(3deg); }
+
+.task-head .lede { font-size: .95rem; }
+.task-body { min-width: 0; }
+.task-body > :first-child { margin-top: 0; }
+
+/* sub-navigation inside the sidebar */
+.subnav { display: flex; flex-direction: column; gap: .35rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 2px dashed var(--line); }
+.subnav a { font-family: var(--mono); font-size: .72rem; font-weight: 500; text-decoration: none; padding: .3rem .55rem; border: 2px solid transparent; }
+.subnav a::before { content: "→ "; color: var(--key); }
+.subnav a:hover { background: var(--sheet); border-color: var(--line); box-shadow: var(--sh-sm); }
+
+/* ---------- panels ---------- */
+
+/* ---------- controls: chunky, inked ---------- */
+.controls {
+  display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; align-items: flex-end; margin: 1.4rem 0 1.6rem;
+  padding: 1.1rem 1.2rem 1.25rem; background: var(--paper-2); border: var(--bw) dashed var(--line);
+}
+.field { display: flex; flex-direction: column; gap: .35rem; font-family: var(--mono); font-size: .68rem; font-weight: 600; color: var(--muted); }
+.field label { color: var(--ink); }
+.field label .m { font-size: 1.2em; }
+select, input[type=number], input[type=text] {
+  font-family: var(--mono); font-size: .86rem; font-weight: 500; color: var(--ink);
+  background-color: var(--sheet); border: var(--bw) solid var(--line); border-radius: 0; padding: .6rem .75rem;
+  min-width: 7.5rem; box-shadow: var(--sh-sm); transition: transform .1s, box-shadow .1s;
+}
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 2.4rem; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--key-fill), var(--key-fill));
+  background-position: calc(100% - 1.15rem) 52%, calc(100% - .8rem) 52%, 100% 0;
+  background-size: 6px 6px, 6px 6px, 1.95rem 100%; background-repeat: no-repeat;
+}
+select:focus, input[type=number]:focus, input[type=text]:focus { outline: none; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--hash); }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 10rem; height: 2.6rem; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; background: var(--key-fill); border: 2.5px solid var(--line); box-shadow: 2px 2px 0 var(--shadow-c); }
+input[type=range]::-moz-range-track { height: 6px; background: var(--sheet); border: 2px solid var(--line); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 0; background: var(--key-fill); border: 2.5px solid var(--line); }
+button.btn {
+  font-family: var(--mono); font-weight: 700; font-size: .8rem; cursor: pointer; color: var(--on-fill);
+  border: var(--bw) solid var(--line); border-radius: 0; padding: .7rem 1.1rem; background: var(--key-fill); box-shadow: var(--sh);
+  transition: transform .1s, box-shadow .1s;
+}
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-c); }
+button.btn:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: none; }
+button.btn:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { button.btn, select, input { transition: none; } }
+
+/* ---------- the toy public key ---------- */
+.result {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.6rem; margin: 1.8rem 0 2rem;
+  padding: 1.4rem 1.6rem 1.2rem; background: var(--pub-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh-lg);
+}
+
+/* ---------- facts: stat tiles ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .9rem; margin: .4rem 0 1.2rem; }
+.fact { position: relative; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .8rem .9rem .7rem; }
+.fact::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--key-fill); border-bottom: 2px solid var(--line); }
+.fact:nth-child(2n)::before { background: var(--hash-fill); }
+.fact b { display: block; font-family: var(--mono); font-weight: 800; font-size: 1.55rem; margin-top: .3rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fact span { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.5; display: block; }
+.fact.warn::before { background: var(--step-fill); }
+.fact.warn b { color: var(--step-ink); }
+
+/* point chips */
+
+/* ---------- tables as infographics ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.two h3 { margin-top: 1rem; font-size: 1.35rem; }
+.scroll { overflow-x: auto; }
+.tbl-box { max-height: 26rem; overflow: auto; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-family: var(--mono); font-size: .74rem; }
+th, td { padding: .55rem .75rem; text-align: left; vertical-align: top; border-bottom: 1.5px solid var(--rule); }
+th { position: sticky; top: 0; z-index: 1; background: var(--ink); color: var(--paper); font-weight: 700; font-size: .7rem; border-bottom: var(--bw) solid var(--line); }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--key-fill) 9%, var(--sheet)); }
+tbody tr { transition: background-color .12s; }
+tbody tr:hover td { background: var(--step-fill); color: var(--on-fill); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--on-fill); font-weight: 800; border-block: 2px solid var(--line); }
+tr.zero td { color: var(--muted); font-style: italic; }
+
+/* ---------- visualiser ---------- */
+
+/* operation list as a terminal */
+
+.legend { display: flex; flex-wrap: wrap; gap: .45rem; font-family: var(--mono); font-size: .66rem; color: var(--ink); }
+.legend > span { display: inline-block; padding: .25rem .55rem; background: var(--sheet); border: 2px solid var(--line); }
+.legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; margin-right: .4rem; border: 1.5px solid var(--line); vertical-align: -.1rem; }
+.legend i.line { height: .3rem; width: 1.3rem; border-radius: 0; }
+.legend i.dash { height: 0; width: 1.3rem; border: 0; border-top: 2px dashed var(--ink); background: none !important; }
+
+/* ---------- statistics ---------- */
+
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; margin-top: 1rem; }
+.chart { display: flex; flex-direction: column; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.chart.wide { grid-column: 1 / -1; }
+.chart h4 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 1.22rem; line-height: 1.15; padding: .75rem 1rem .6rem; border-bottom: var(--bw) solid var(--line); background: color-mix(in srgb, var(--key-fill) 22%, var(--sheet)); }
+.chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: color-mix(in srgb, var(--hash-fill) 30%, var(--sheet)); }
+.chart .look { font-family: var(--mono); font-size: .64rem; color: var(--muted); line-height: 1.6; margin: .7rem 1rem .4rem; }
+.chart canvas { width: calc(100% - 1.4rem); height: 240px; margin: 0 .7rem; }
+.chart.wide canvas { height: 260px; }
+.chart .verdict { font-size: .86rem; margin: .7rem 1rem 1rem; padding: .65rem .8rem; background: var(--paper-2); border: 2px dashed var(--line); }
+.status { font-family: var(--mono); font-size: .72rem; color: var(--muted); min-height: 1.4em; }
+
+/* scoreboard and other tables */
+.score td.hs { white-space: nowrap; }
+
+.score td.hs { color: var(--hash); font-weight: 800; }
+
+.score td.apart { white-space: nowrap; font-weight: 800; }
+.score td.apart.y::before { content: ""; display: inline-block; width: .7rem; height: .7rem; background: var(--step-fill); border: 2px solid var(--line); margin-right: .45rem; vertical-align: -.1rem; }
+.score td.apart.n { color: var(--muted); font-weight: 500; }
+.score tr.group td, .score tr.group:hover td { background: var(--key-fill) !important; color: var(--on-fill); font-weight: 800; font-size: .7rem; border-block: 2px solid var(--line); }
+tbody tr:hover td.hs { color: var(--on-fill); }
+
+  
+
+.rel { background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); padding: 1rem 1.1rem; }
+.rel:nth-child(2) { transform: translateY(1rem); }
+
+.rel p { font-size: .84rem; color: var(--muted); margin: 0; }
+
+.callout { position: relative; max-width: 66ch; margin: 1.6rem 0; padding: .9rem 1.1rem; background: var(--step-fill); color: var(--on-fill); border: var(--bw) solid var(--line); box-shadow: var(--sh); transform: rotate(-.6deg); }
+.callout strong { font-family: var(--mono); font-size: .82rem; }
+
+/* section 5 output: a block explorer */
+
+footer { margin-top: 6rem; padding-block: 1.6rem 3rem; border-top: var(--bw) solid var(--line); font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+footer strong { color: var(--ink); background: var(--key-fill); color: var(--on-fill); padding: 0 .3rem; }
+
+body { background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.4px); }
+.hero h1 .h-priv, .hero h1 .h-pub, .window, .sticker, .task-num, section.task:nth-of-type(2n) .task-num,
+.sum-sticker, .callout, .rel:nth-child(2) { transform: none; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-width: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+a:hover { background: none; color: var(--key); }
+
+/* top bar */
+.brand-mark { background: var(--ink); color: var(--paper); box-shadow: none; }
+.nav a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+.nav a.on .n { color: var(--paper); }
+.theme-btn { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-sm); }
+
+/* hero */
+.pill { box-shadow: none; }
+.pill-key { background: var(--sheet); color: var(--key); }
+.hero h1 .h-priv, .hero h1 .h-pub { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); padding-left: .3em; }
+.hero h1 .h-priv { border-left: .14em solid var(--key); }
+.hero h1 .h-pub { border-left: .14em solid var(--pub); }
+
+.window-bar { background: var(--paper-2); color: var(--ink); }
+.wb-dots i, .wb-dots i:nth-child(1), .wb-dots i:nth-child(2) { background: var(--sheet); border-color: var(--muted); }
+.sticker { background: var(--sheet); color: var(--ink); box-shadow: var(--sh); }
+ 
+.sticker-k { border-left: 6px solid var(--key); } .sticker-k small { color: var(--key); opacity: 1; }
+
+/* summary */
+.summary-box { box-shadow: var(--sh-lg); }
+.sum-sticker { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+/* sticky sidebar number tiles */
+.task-num, section.task:nth-of-type(2n) .task-num {
+  background: var(--sheet); color: var(--ink); box-shadow: var(--sh);
+}
+.subnav { border-top-style: solid; border-top-color: var(--rule); }
+
+/* controls */
+.controls { background: var(--paper-2); border: var(--bw) solid var(--rule); }
+select { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(var(--paper-2), var(--paper-2)); }
+select:focus, input[type=number]:focus, input[type=text]:focus { box-shadow: 4px 4px 0 var(--key); }
+input[type=range]::-webkit-slider-thumb { background: var(--ink); box-shadow: none; }
+input[type=range]::-moz-range-thumb { background: var(--ink); }
+button.btn { background: var(--ink); color: var(--paper); box-shadow: var(--sh-sm); }
+button.btn.ghost { background: var(--sheet); color: var(--ink); }
+button.btn:hover:not(:disabled) { box-shadow: 5px 5px 0 var(--shadow-c); }
+
+/* results and numbers */
+.result { background: var(--sheet); color: var(--ink); box-shadow: var(--sh-lg); border-left: 10px solid var(--pub); }
+
+.fact::before, .fact:nth-child(2n)::before { background: var(--paper-2); border-bottom-color: var(--rule); }
+.fact.warn::before { background: var(--step-fill); }
+
+/* tables */
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 3.5%, var(--sheet)); }
+tbody tr:hover td { background: var(--paper-2); color: var(--ink); }
+tr.final td, tr.final:hover td { background: var(--pub-fill) !important; color: var(--pub); }
+
+.score tr.group td, .score tr.group:hover td { background: var(--paper-2) !important; color: var(--ink); }
+.score td.apart.y::before { background: var(--ink); border-color: var(--ink); }
+ tbody tr:hover td.hs { color: var(--hash); }
+
+/* visualiser */
+
+/* charts and cards */
+.chart h4, .chart:nth-child(4n+2) h4, .chart:nth-child(4n+3) h4 { background: var(--paper-2); }
+.chart .verdict { border-style: solid; border-color: var(--rule); }
+
+.callout { background: var(--sheet); color: var(--ink); border-left: 8px solid var(--step); box-shadow: var(--sh); }
+
+footer strong { background: none; color: var(--ink); padding: 0; }
+
+/* =====================================================================
+   EXERCISE 1.2 COMPONENTS, in the same calm design system as exercise 1.1.
+   One colour per kind of operation (the script reads these as #rrggbb).
+   ===================================================================== */
+:root { --c-hash: #5B52C4; --c-sum: #2A6399;
+}
+:root[data-theme="dark"] { --c-hash: #AFA9F7; --c-sum: #79B4E8; }
+
+.brand-mark { font-family: var(--mono); font-size: .95rem; font-weight: 800; }
+
+/* kind-of-operation chips */
+.cat { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .6rem; font-weight: 700; padding: .2rem .5rem; border: 1.5px solid currentColor; background: var(--sheet); white-space: nowrap; }
+.cat::before { content: ""; width: .5rem; height: .5rem; background: currentColor; }
+  
+.cat.hash { color: var(--c-hash); } .cat.sum { color: var(--c-sum); } 
+
+/* hero: the pipeline inside the window */
+
+.hero-visual .window { max-width: 520px; margin-left: auto; }
+
+/* the lab */
+
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+
+/* building blocks */
+
+/* tables with sentences in them */
+.why td { font-family: var(--text); font-size: .86rem; }
+
+/* statistics */
+
+.toggle { display: inline-flex; border: var(--bw) solid var(--line); background: var(--sheet); }
+.toggle button { font-family: var(--mono); font-size: .66rem; font-weight: 600; border: 0; background: transparent; color: var(--muted); padding: .35rem .7rem; cursor: pointer; }
+.toggle button + button { border-left: var(--bw) solid var(--line); }
+.toggle button.on { background: var(--ink); color: var(--paper); }
+
+/* history */
+
+ 
+
+.pad { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .35rem; }
+.pad span { font-family: var(--mono); font-size: .62rem; padding: .1rem .3rem; background: var(--paper-2); border: 1.5px solid var(--rule); }
+.pad span.d { background: var(--c-hash); color: var(--sheet); border-color: var(--c-hash); font-weight: 800; }
+.pad span.e { background: var(--key); color: var(--sheet); border-color: var(--key); font-weight: 800; }
+
+/* why several */
+.why td, .why th { text-align: center; }
+.why td:first-child, .why th:first-child { text-align: left; }
+.why td.y::before { content: ""; display: inline-block; width: .8rem; height: .8rem; background: var(--key); border: 1.5px solid var(--line); }
+
+@media (max-width: 900px) {
+  
+  
+  
+  
+  
+  .hero-visual .window { margin-left: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .wb-meta { display: none; }
+  .window-bar { min-width: 0; }
+  .wb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* link back to the course home page */
+.home-link { flex: none; font-family: var(--mono); font-size: .7rem; font-weight: 700; color: var(--ink); text-decoration: none; padding: .38rem .65rem; background: var(--sheet); border: 1.5px solid var(--line); box-shadow: var(--sh-sm); white-space: nowrap; }
+.home-link:hover { color: var(--key); background: var(--sheet); }
+
+/* ---------- print ---------- */
+@media print {
+  .bar, .controls, .subnav, .theme-btn, button, .sticker { display: none !important; }
+  body { background: #fff; color: #000; font-size: 10.5pt; }
+  section.task { display: block; padding-block: 1.5rem .5rem; }
+  .task-head { position: static; }
+  .chart, .rel, .result, table, .summary-box { break-inside: avoid; }
+  .tbl-box { max-height: none !important; overflow: visible !important; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px) {
+  section.task { grid-template-columns: 1fr; gap: 1.6rem; padding-block: 4.5rem 1rem; }
+  .task-head { position: static; }
+  .task-num { width: 4.4rem; height: 4.4rem; font-size: 2.8rem; }
+  .subnav { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .hero-grid, .two { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .rel:nth-child(2) { transform: none; }
+  .hero-visual { max-width: 460px; padding-right: 1rem; }
+  .sticker-k { left: auto; right: -.4rem; top: -.4rem; }
+  .brand-txt small { display: none; }
+  
+}
+@media (max-width: 640px) {
+  .brand-txt { display: none; }
+  .nav { margin-left: 0; }
+  .hero h1 .h-pub { margin-left: 0; margin-top: .1em; }
+  .summary-box { padding: 1.8rem 1.2rem 1rem; box-shadow: 6px 6px 0 var(--pub-fill), 6px 6px 0 2.5px var(--line); }
+  .controls { padding: .9rem; }
+  .field { max-width: 100%; }
+  select, input[type=number], input[type=text] { max-width: 100%; }
+}
+
+/* =====================================================================
+   HOMEWORK 4 COMPONENTS — Welford's formulas, sampling mean and variance.
+   Same calm neobrutalist system as the other pages.
+   Colour meanings on this page: teal = the sample mean, raspberry = the sample
+   variance (divisor n−1), indigo = the alternative being compared (divisor n,
+   the textbook formula, the z-interval), dashed ink = exact theory,
+   amber = the step being looked at.
+   ===================================================================== */
+[hidden] { display: none !important; }
+.brand-mark { font-family: var(--display); font-size: 1.4rem; font-weight: 400; }
+
+/* hero window: the three core lines and the running means */
+.hcode { margin: 0; padding: .9rem 1.1rem .8rem; font-family: var(--mono); font-size: .86rem; line-height: 1.75; background: var(--sheet); border-bottom: var(--bw) solid var(--line); overflow-x: auto; }
+.hcode .c { color: var(--muted); }
+.hero-plot { display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--sheet); }
+.hplot-cap { font-family: var(--mono); font-size: .66rem; color: var(--muted); line-height: 1.55; margin: 0; max-width: none; padding: .5rem .9rem .6rem; background: var(--sheet); border-top: 1.5px solid var(--rule); }
+
+/* code listings */
+.codebox { margin: 1.2rem 0; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.codebox .cb-title { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-family: var(--mono); font-size: .66rem; font-weight: 700; padding: .45rem .85rem; border-bottom: var(--bw) solid var(--line); background: var(--paper-2); }
+.codebox .cb-title span:last-child { font-weight: 500; color: var(--muted); }
+.codebox pre { margin: 0; padding: .8rem 0; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.8; tab-size: 2; }
+.codebox pre .ln { display: block; padding: 0 1rem; white-space: pre; }
+.codebox pre .ln.core { background: var(--step-fill); color: var(--on-fill); border-left: 5px solid var(--step); padding-left: calc(1rem - 5px); font-weight: 600; }
+.codebox pre .cm { color: var(--muted); font-weight: 400; }
+.codebox pre .ln.core .cm { color: var(--on-fill); opacity: .8; }
+
+/* derivation steps (a real sequence, so they are numbered) */
+.deriv { display: grid; gap: .8rem; margin: 1.2rem 0; }
+.dstep { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .9rem; background: var(--sheet); border: var(--bw) solid var(--line); box-shadow: var(--sh-sm); padding: .85rem 1.1rem; }
+.dstep .dn { display: grid; place-items: center; width: 2rem; height: 2rem; font-family: var(--mono); font-weight: 800; font-size: .78rem; border: 2px solid var(--line); background: var(--paper-2); }
+.dstep .dm { font-family: var(--math); font-size: 1.08rem; line-height: 1.95; overflow-x: auto; padding-bottom: .1rem; }
+.up { font-style: normal; font-family: var(--text); font-size: .9em; }
+.dstep .dm i, .formula i { font-style: italic; }
+.dstep .dw { font-size: .88rem; color: var(--muted); margin: .15rem 0 0; }
+.dstep .dchk { font-family: var(--mono); font-size: .64rem; color: var(--key-deep); margin-top: .4rem; }
+.dstep.final { border-left: 8px solid var(--key); }
+.formula.big { font-size: 1.22rem; border-left-color: var(--key); }
+.formula sub, .dstep sub, .m sub { font-size: .72em; line-height: 0; }
+
+/* tables */
+table.num th, table.num td { text-align: right; white-space: nowrap; }
+table.num th:first-child, table.num td:first-child { text-align: left; }
+table.num td.ok { color: var(--key-deep); font-weight: 800; }
+table.num td.bad { color: var(--pub); font-weight: 800; }
+table.num td.alt { color: var(--hash); }
+table.num td.mean { color: var(--key-deep); }
+table.num td.var { color: var(--pub); }
+table.num td.dim { color: var(--muted); }
+
+.tbl-box.auto { max-height: none; }
+table.txt td, table.txt th { white-space: normal; text-align: left; font-family: var(--text); font-size: .86rem; }
+table.txt th { font-family: var(--mono); font-size: .7rem; }
+
+/* charts: three small multiples in a row */
+.charts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.charts.three .chart h4 { font-size: 1.05rem; padding: .6rem .8rem .5rem; }
+.chart.sm canvas { height: 190px; }
+.chart .legend { margin: .6rem 1rem 0; }
+.chart-sel { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1rem; }
+.chart-sel label { font-family: var(--mono); font-size: .7rem; font-weight: 700; }
+
+/* the inputs of the experiment */
+.controls .field input[type=number] { min-width: 5.5rem; }
+.controls .field.grow { flex: 1 1 14rem; }
+.fact b.sci { font-size: 1.12rem; white-space: nowrap; margin-top: .55rem; }
+.status.busy { color: var(--step-ink); font-weight: 700; }
+
+/* mini bar behind a number (n vs target) */
+.try-in { width: 100%; max-width: 46rem; }
+.note-line { font-family: var(--mono); font-size: .7rem; color: var(--muted); margin: .5rem 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .charts.three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .dstep { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .codebox pre { font-size: .74rem; }
+  .formula.big { font-size: 1.05rem; }
+}
+
+
+/* homework 5 additions */
+:root{--blue:#2A6399}:root[data-theme=dark]{--blue:#79B4E8}
+.chart canvas.tall{height:300px}
+.verdict{font-size:.86rem;padding:.65rem .8rem;background:var(--paper-2);border:1.5px solid var(--rule)}
+.legend i.dash{background:none}
+
+/* homework 6 additions
+   Colour meanings on this page: teal = cells above what independence predicts, raspberry = below;
+   indigo = men, amber = women (section 3); dashed ink = what independence predicts. */
+.brand-mark{font-size:1.1rem;letter-spacing:-.04em}
+.toggle{flex-wrap:wrap}
+table.ct td.mg,table.ct th.mg{font-weight:800}
+table.ct tr.mg td{border-top:2px solid var(--line);font-weight:800}
+table.ct td.pred,table.ct tr:hover td.pred{background:var(--key-fill)!important;color:var(--on-fill)}
+table.ct .dim{color:var(--muted);font-weight:400;font-size:.88em;margin-left:.35rem}
+table.ct td.rs{color:var(--on-fill)}
+.ct-note{font-family:var(--mono);font-size:.66rem;color:var(--muted);line-height:1.6;margin:.6rem 0 0}
+textarea.own{width:100%;min-height:10rem;font-family:var(--mono);font-size:.78rem;line-height:1.55;padding:.6rem .75rem;background:var(--sheet);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--sh-sm);border-radius:0;resize:vertical}
+textarea.own:focus{outline:none;box-shadow:4px 4px 0 var(--key)}
+.check{display:flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:.7rem;font-weight:600}
+.verdict.dep{border-left:8px solid var(--pub)}
+.verdict.ind{border-left:8px solid var(--key)}
+.controls .field select{min-width:19rem}
+#facts3{grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr))}
+#tAll th,#tAll td{padding-inline:.5rem}
+@media (max-width:640px){.controls .field select{min-width:0;width:100%}}
+/* the six χ² tiles in section 2: two rows of three instead of five plus one */
+@media (min-width:641px){#facts2{grid-template-columns:repeat(3,1fr)}}
+
+/* homework 7 additions
+   Colour meanings on this page. Exercise 1: teal = the sequence or process that behaves (it converges, the steps are
+   independent), raspberry = the one that fails, indigo and amber = further cases or bounds, dashed ink = exact theory.
+   Exercise 2: amber = prior, indigo = likelihood, teal = posterior; raspberry = attacks in the alarm example.
+   In the updating charts each colour is one prior (legend). */
+.imp-box{background:var(--sheet);border:var(--bw) solid var(--line);box-shadow:var(--sh);padding:.6rem .4rem;margin:1.2rem 0}
+.imp{min-width:640px;width:100%;height:auto}
+.imp .bx{fill:var(--sheet);stroke:var(--line);stroke-width:1.5}
+.imp .bx.k{fill:var(--key-fill)}
+.imp text{fill:var(--ink);font-family:var(--mono);font-size:12px}
+.imp text.t{font-family:var(--display);font-size:20px}
+.imp text.lb{fill:var(--muted);font-size:10.5px}
+.imp .ar{stroke:var(--ink);stroke-width:2;fill:none}
+.imp .ar.d{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 4}
+.imp .ah{fill:var(--ink)} .imp .ahd{fill:var(--muted)}
+table.grid td,table.grid th{text-align:center}
+table.grid td:first-child,table.grid th:first-child{text-align:left;font-family:var(--text);font-size:.84rem}
+table.grid td.y{color:var(--key-deep);font-weight:800}
+table.grid td.n{color:var(--pub);font-weight:800}
+table.grid td.why{text-align:left;font-family:var(--text);font-size:.82rem;color:var(--muted);white-space:normal;min-width:20rem}
+#factsBeta .fact b{font-size:1.35rem}
+@media (min-width:641px){#factsBeta{grid-template-columns:repeat(3,1fr)}}
+.rng{display:flex;align-items:center;gap:.6rem}
+.rng output{font-family:var(--mono);font-size:.8rem;font-weight:700;min-width:4.2rem;color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.presets button.btn{padding:.5rem .7rem;font-size:.7rem}
+.chart canvas.sq{height:300px}
+.chart canvas.icons{height:280px}
+.rel h4{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:0 0 .5rem}
+.rel ul{margin:.2rem 0 0;padding-left:1.1rem;font-size:.9rem}
+.rel li{margin-bottom:.45rem}
+.callout + .callout{margin-top:1rem}
+code{font-family:var(--mono);font-size:.84em}
+.controls .field select#epsSel,.controls .field select#idsPrior{min-width:9.5rem}   /* short options: no need for the 19rem of homework 6 */
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}   /* the code window must not widen the page */
+@media (max-width:640px){.controls .field input[type=number]{min-width:0;width:6.5rem}}
+
+/* homework 8 additions
+   Colour meanings on this page: teal = the regression of y on x, and positive products in exercise 1;
+   indigo = the regression of x on y; raspberry = negative products, and dependence that r misses;
+   amber = the orthogonal (major-axis) line and the candidate line on the functional map;
+   dashed ink = y = x, or exact theory. */
+.brand-mark{font-family:var(--display);font-size:1.5rem;font-weight:400;letter-spacing:0}
+.chart canvas.map{height:320px;cursor:crosshair}
+.chart canvas.sq{height:320px}
+.charts.pair .chart canvas{height:300px}
+.rng input[type=range]{width:12rem}
+.controls .field select#dsSel{min-width:17rem}
+.controls .field input.ab{min-width:0;width:8.5rem}
+@media (min-width:641px){#factsTwo{grid-template-columns:repeat(3,1fr)}}
+table.num td.ok,table.num th.ok{color:var(--key-deep)}
+.verdict.ok{border-left:8px solid var(--key)}
+.qed{float:right;font-family:var(--math);font-style:normal}
+@media (min-width:641px){#factsExp{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.controls .field select#dsSel{min-width:0;width:100%}.rng input[type=range]{width:9rem}}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){#tSums td:first-child{white-space:normal}}   /* on a phone the labels wrap, so the values stay in view */   /* as for the hero: a 1fr column would grow to the width of the step-by-step table */
+.xbar{text-decoration:overline}   /* x̄ in monospace text: Martian Mono misplaces the combining macron, so the bar is an overline */
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">ρ</span><span class="brand-txt">Correlation and regression<small>two lines, one r</small></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#corr"><span class="n">1</span>Correlation</a>
+      <a href="#reg"><span class="n">2</span>Regression</a>
+      <a href="#ind"><span class="n">3</span>Independence</a>
+    </nav>
+    <a class="home-link" href="index.html">All homework</a>
+    <button class="theme-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme">◐</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="hero-tags"><span class="pill">Homework 8</span><span class="pill">Riccardo Santoni</span><span class="pill">Student ID 2007183</span><span class="pill pill-key">correlation and regression</span></div>
+      <h1><span class="h-priv">Two lines,</span><span class="arrow">y on x, x on y: r is the geometric mean of their slopes</span><span class="h-pub">one r</span></h1>
+      <p class="hero-lede">Exercise 1 builds Pearson’s correlation coefficient from the covariance and shows what it measures: the average product of standardized deviations, the cosine of an angle, and nothing beyond linear association. Exercise 2 solves the least-squares problem for a and b, computes both regression lines for any dataset (Galton’s 1886 heights by default, or your own) and verifies that r is the geometric mean of the two slopes. Exercise 3 answers the numbered question: independence implies uncorrelation, and the converse is false.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="window">
+        <div class="window-bar"><span class="wb-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wb-title">two-lines.js</span><span class="wb-meta">Galton 1886, 928 children</span></div>
+<pre class="hcode"><span class="c">// least squares, once in each direction</span>
+b_yx = s_xy / s_x²      b_xy = s_xy / s_y²
+<span class="c">// the units cancel in the product</span>
+b_yx · b_xy = s_xy² / (s_x² s_y²) = r²</pre>
+        <canvas id="heroPlot" class="hero-plot" role="img" aria-label="Galton's parent and child heights with the two regression lines crossing at the point of means"></canvas>
+        <p class="hplot-cap">Mid-parent height (x) against adult child height (y), in inches; the area of a dot is the number of children. Teal: y on x. Indigo: x on y. Both lines pass through the point of means, and their slopes multiply to r².</p>
+      </div>
+      <div class="sticker sticker-k" aria-hidden="true"><small>Galton, 928 children</small>r = <span id="stk">…</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="wrap" id="summary" aria-labelledby="summary-title">
+  <div class="summary-box">
+    <span class="sum-sticker" aria-hidden="true">tl;dr</span>
+    <h2 id="summary-title">Summary</h2>
+    <div class="summary-text">
+      <p><b>Exercise 1.</b> Pearson’s r is the average product of the standardized deviations of x and y. It is also the cosine of the angle between the two centred data vectors, so −1 ≤ r ≤ 1, with ±1 only when the points lie exactly on a line. It has no units and sees nothing except linear association. Anscombe’s four datasets all have r = <b id="sAns">…</b> and the same regression line to two decimals, yet only one of them looks like a noisy linear trend.</p>
+      <p><b>Exercise 2.</b> Minimizing S(a, b) = Σ(yᵢ − a − bxᵢ)² gives <span class="m">b = s<sub>xy</sub>/s<sub>x</sub>²</span> and <span class="m">a = ȳ − bx̄</span>, and the minimum is the total sum of squares times 1 − r². On Galton’s data, child on parent has slope <b id="sByx">…</b> and parent on child <b id="sBxy">…</b>. Their product is <b id="sProd">…</b> = r², and its square root is r = <b id="sR">…</b>. Over 10,000 random datasets the largest gap between r and the signed geometric mean was <b id="sMaxDiff">…</b>, which is rounding error. The two lines differ because each one regresses toward the mean: tall parents have children who are less tall on average, and tall children have parents who are less tall.</p>
+      <p><b>Exercise 3.</b> If X and Y are independent, their joint distribution factorizes, so E[XY] = E[X]E[Y] and Cov(X, Y) = 0. The converse is false. For X uniform on [−1, 1] and Y = X², the sample r of 1,000 points is <b id="sR2">…</b>, while the χ² test of homework 6 on a 4 × 4 table gives p = <b id="sP2">…</b>. Zero correlation implies independence only in special cases, such as jointly normal or binary variables. For the Berkeley 2 × 2 table, n·r² = <b id="sBerk">…</b>, exactly the χ² of homework 6.</p>
+      <p>What surprised me most: “regression” is named after a property of the data, not after the method. Galton found that children of tall parents are less tall on average. Any correlation below 1 produces that, and in both directions at once.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXERCISE 1 ================= -->
+<section class="task wrap" id="corr">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">1</div>
+    <div>
+      <h2>Exercise 1: The concept of correlation</h2>
+      <p class="lede">From covariance to Pearson’s r: what the number measures, why it lies between −1 and 1, its geometry, and what it cannot see.</p>
+      <nav class="subnav" aria-label="Parts of exercise 1">
+        <a href="#k-cov">Covariance</a><a href="#k-r">Pearson’s r</a><a href="#k-explore">Explore the products</a><a href="#k-bound">Why −1 ≤ r ≤ 1</a><a href="#k-geom">r is a cosine</a><a href="#k-prop">Properties</a><a href="#k-blind">What r does not see</a><a href="#k-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="k-cov">Covariance: do the two deviations have the same sign?</h3>
+    <div class="prose">
+      <p>Take n pairs (x₁, y₁), …, (xₙ, yₙ). Each point lies to the left or right of the mean <span class="m">x̄</span>, and above or below the mean <span class="m">ȳ</span>. The product <span class="m">(xᵢ − x̄)(yᵢ − ȳ)</span> is positive when the two deviations have the same sign (the point is in the upper-right or lower-left quadrant around <span class="m">(x̄, ȳ)</span>) and negative when they have opposite signs. The covariance averages these products:</p>
+    </div>
+    <div class="formula">Cov(<i>X</i>, <i>Y</i>) = <i>E</i>[(<i>X</i> − μ<sub><i>X</i></sub>)(<i>Y</i> − μ<sub><i>Y</i></sub>)] = <i>E</i>[<i>XY</i>] − μ<sub><i>X</i></sub>μ<sub><i>Y</i></sub> &nbsp;&nbsp;(population) &nbsp;&nbsp;&nbsp; <i>s<sub>xy</sub></i> = <span class="up">1</span>/(<i>n</i> − 1) · Σ<sub><i>i</i></sub> (<i>x<sub>i</sub></i> − <i>x̄</i>)(<i>y<sub>i</sub></i> − <i>ȳ</i>) &nbsp;&nbsp;(sample)</div>
+    <div class="prose">
+      <p>A positive covariance says that large x tend to come with large y, a negative one that they come with small y. Its size, however, depends on the units. Measure the children in Galton’s data in centimetres instead of inches and the covariance is multiplied by 2.54 (<span id="kCovCm">…</span>). A number that changes with the units cannot say how strong the relationship is.</p>
+    </div>
+
+    <h3 id="k-r">Pearson’s r: the covariance in standard units</h3>
+    <div class="formula big"><i>r</i> = <i>s<sub>xy</sub></i> / (<i>s<sub>x</sub></i> <i>s<sub>y</sub></i>) = <span class="up">1</span>/(<i>n</i> − 1) · Σ<sub><i>i</i></sub> <i>z<sub>x,i</sub></i> <i>z<sub>y,i</sub></i>, &nbsp;&nbsp;&nbsp; <i>z<sub>x,i</sub></i> = (<i>x<sub>i</sub></i> − <i>x̄</i>)/<i>s<sub>x</sub></i>, &nbsp; <i>z<sub>y,i</sub></i> = (<i>y<sub>i</sub></i> − <i>ȳ</i>)/<i>s<sub>y</sub></i></div>
+    <div class="prose">
+      <p>Dividing by the two standard deviations removes the units. r is the covariance of the standardized variables, that is, the average product of the z-scores. The n − 1 is the same as in the sample variances, so it cancels and r does not depend on it. The population version is <span class="m">ρ = Cov(X, Y)/(σ<sub>X</sub>σ<sub>Y</sub>)</span>. Karl Pearson developed the coefficient from an idea that Francis Galton introduced in the 1880s, and Galton’s data on heights are the running example in exercise 2.</p>
+    </div>
+
+    <h3 id="k-explore">Explore: the quadrants of the products</h3>
+    <div class="prose">
+      <p>The chart draws pairs from a bivariate normal distribution with correlation ρ: <span class="m">X = Z₁</span>, <span class="m">Y = ρZ₁ + √(1 − ρ²) Z₂</span>, with Z₁ and Z₂ independent N(0, 1). The same Z₁, Z₂ are kept while you move the slider, so you can watch the cloud turn.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="rhoIn">Population correlation <span class="m">ρ</span></label><div class="rng"><input type="range" id="rhoIn" min="-1" max="1" step="0.05" value="0.6"><output id="rhoOut">0.60</output></div></div>
+      <div class="field"><label for="expN">Points <span class="m">n</span></label><select id="expN"><option value="50">50</option><option value="200" selected>200</option><option value="1000">1,000</option></select></div>
+      <button class="btn ghost" id="expNew">New sample</button>
+    </div>
+    <div class="chart">
+      <h4>Each point’s product <span class="m">(xᵢ − x̄)(yᵢ − ȳ)</span></h4>
+      <p class="look">Dashed lines: the two sample means. Teal points have a positive product (both deviations with the same sign), raspberry points a negative one. A point’s area grows with |z<sub>x</sub> z<sub>y</sub>|, its weight in r. r is the teal total minus the raspberry total, divided by n − 1. Points near either dashed line hardly count, whichever quadrant they are in.</p>
+      <div class="legend" id="legExp"></div>
+      <canvas id="cvExp" class="sq" role="img" aria-label="Scatter plot of simulated pairs coloured by the sign of the product of their deviations from the means"></canvas>
+      <div class="verdict" id="vExp"></div>
+    </div>
+    <div class="facts" id="factsExp" style="margin-top:1.2rem"></div>
+
+    <h3 id="k-bound">Why −1 ≤ r ≤ 1</h3>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">C1</span><div><div class="dm"><span class="up">1</span>/(<i>n</i> − 1) · Σ<sub><i>i</i></sub> <i>z<sub>x,i</sub></i>² = 1, &nbsp;&nbsp; <span class="up">1</span>/(<i>n</i> − 1) · Σ<sub><i>i</i></sub> <i>z<sub>y,i</sub></i>² = 1</div><p class="dw">Standardized variables have variance 1 by construction.</p></div></div>
+      <div class="dstep"><span class="dn">C2</span><div><div class="dm">0 ≤ <span class="up">1</span>/(<i>n</i> − 1) · Σ<sub><i>i</i></sub> (<i>z<sub>x,i</sub></i> ± <i>z<sub>y,i</sub></i>)² = 1 ± 2<i>r</i> + 1 = 2(1 ± <i>r</i>)</div><p class="dw">A sum of squares cannot be negative. Expand the square, then use C1 for the two squared terms and the definition of r for the cross term.</p><div class="dchk" id="dkC2"></div></div></div>
+      <div class="dstep"><span class="dn">C3</span><div><div class="dm">1 + <i>r</i> ≥ 0 &nbsp;and&nbsp; 1 − <i>r</i> ≥ 0 &nbsp;&nbsp;⇒&nbsp;&nbsp; −1 ≤ <i>r</i> ≤ 1</div><p class="dw">The plus sign gives r ≥ −1, the minus sign r ≤ 1. This is the Cauchy–Schwarz inequality |⟨u, v⟩| ≤ ‖u‖ ‖v‖ in disguise (see the geometry below).</p></div></div>
+      <div class="dstep final"><span class="dn">C4</span><div><div class="dm"><i>r</i> = ±1 &nbsp;⇔&nbsp; <i>z<sub>y,i</sub></i> = ±<i>z<sub>x,i</sub></i> for every <i>i</i> &nbsp;⇔&nbsp; all points lie on one line <i>y</i> = <i>a</i> + <i>bx</i> with <i>b</i> = ±<i>s<sub>y</sub></i>/<i>s<sub>x</sub></i></div><p class="dw">Equality in C2 requires every square to be 0. So |r| = 1 means an exact linear relationship, not merely a strong one. The size of the slope plays no part: a nearly flat exact line still has r = ±1.</p></div></div>
+    </div>
+
+    <h3 id="k-geom">Geometry: r is the cosine of an angle</h3>
+    <div class="prose">
+      <p>Put the centred data into two vectors of ℝⁿ, <span class="m">u = (x₁ − x̄, …, xₙ − x̄)</span> and <span class="m">v = (y₁ − ȳ, …, yₙ − ȳ)</span>. The sum of products is the inner product ⟨u, v⟩ and the two sums of squares are ‖u‖² and ‖v‖², so</p>
+    </div>
+    <div class="formula"><i>r</i> = ⟨<i>u</i>, <i>v</i>⟩ / (‖<i>u</i>‖ ‖<i>v</i>‖) = cos θ</div>
+    <div class="prose">
+      <p>r = 1 when the vectors point the same way, r = −1 when they point in opposite directions, and r = 0 when they are orthogonal. That is why, for centred variables, “uncorrelated” and “orthogonal” mean the same thing. For Galton’s data θ = <b id="kTheta">…</b>. The same picture explains regression in exercise 2. The fitted values are the orthogonal projection of v onto u, and r² = cos² θ is the share of ‖v‖² that the projection keeps.</p>
+    </div>
+
+    <h3 id="k-prop">Properties</h3>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Property</th><th>Why</th><th>Check on Galton’s data</th></tr></thead><tbody id="tProp"></tbody></table></div>
+
+    <h3 id="k-blind">What r does not see: Anscombe’s quartet</h3>
+    <div class="prose">
+      <p>In 1973 Francis Anscombe published four small datasets of 11 points each. They have the same means, variances, correlation and regression line, and he used them to argue that an analysis should start with a plot. The table recomputes the statistics from the data and the charts show the points.</p>
+    </div>
+    <div class="tbl-box auto scroll"><table class="num" id="tAns"><thead><tr><th>Dataset</th><th><span class="xbar">x</span></th><th>ȳ</th><th>s<sub>x</sub>²</th><th>s<sub>y</sub>²</th><th>r</th><th>line of y on x</th><th>r², % explained</th><th>Spearman r<sub>s</sub></th></tr></thead><tbody></tbody></table></div>
+    <div class="charts" id="ansCharts"></div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p>Only dataset I is the noisy linear trend that r and the line describe. In II the relationship is exact but curved. In III one outlier pulls a perfect line down to r = 0.816. In IV a single point creates the whole correlation. Spearman’s rank correlation (Pearson’s r computed on the ranks) measures monotone rather than linear association and is less sensitive to single points, so it already tells I, II and III apart. It does not replace the plot either: in IV it is still 0.5, all because of one point.</p>
+      <p><b>Correlation is not causation.</b> A correlation between X and Y can come from X causing Y, from Y causing X, from a common cause of both, or from the way the data were selected. Homework 6 showed a dependence between gender and admission at Berkeley that disappears inside the departments. Galton’s heights are a favourable case, because parents come before children and the direction is clear. Even there, the correlation cannot separate inheritance from a shared environment.</p>
+    </div>
+
+    <div class="callout" id="k-src"><b>Sources.</b> <a href="https://en.wikipedia.org/wiki/Covariance">Covariance (Wikipedia)</a> (Cov(X, Y) = E[XY] − E[X]E[Y]); <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient">Pearson correlation coefficient (Wikipedia)</a> (the definition, r as the mean of products of standard scores, invariance under separate changes of location and scale, r as the cosine of the angle between the centred vectors, Pearson and Galton); F. J. Anscombe, “Graphs in statistical analysis”, <i>The American Statistician</i> 27 (1973), 17–21; <a href="https://en.wikipedia.org/wiki/Anscombe%27s_quartet">Anscombe’s quartet (Wikipedia)</a> (the shared statistics); the data are R’s <a href="https://vincentarelbundock.github.io/Rdatasets/doc/datasets/anscombe.html"><code>datasets::anscombe</code></a>, downloaded from Rdatasets. The bound −1 ≤ r ≤ 1 is derived on the page (C1–C4) and every number is recomputed from the data.</div>
+  </div>
+</section>
+
+<!-- ================= EXERCISE 2 ================= -->
+<section class="task wrap" id="reg">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">2</div>
+    <div>
+      <h2>Exercise 2: The regression problem and the two regression lines</h2>
+      <p class="lede">Solve the least-squares problem for a and b, compute both regression lines for any dataset, and verify that r is the geometric mean of the two regression coefficients.</p>
+      <nav class="subnav" aria-label="Parts of exercise 2">
+        <a href="#r-prob">The problem</a><a href="#r-solve">Solving for a and b</a><a href="#r-data">Both lines on a dataset</a><a href="#r-map">The functional S(a, b)</a><a href="#r-gm">r as a geometric mean</a><a href="#r-mean">Regression to the mean</a><a href="#r-inf">Inference</a><a href="#r-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="r-prob">The regression problem</h3>
+    <div class="prose">
+      <p>Regression looks for the best prediction of y from x. With a straight line <span class="m">ŷ = a + bx</span>, each point leaves a residual <span class="m">eᵢ = yᵢ − a − bxᵢ</span>, its vertical distance from the line. Least squares chooses the a and b that make the residuals as small as possible in total:</p>
+    </div>
+    <div class="formula big"><i>S</i>(<i>a</i>, <i>b</i>) = Σ<sub><i>i</i></sub> (<i>y<sub>i</sub></i> − <i>a</i> − <i>b x<sub>i</sub></i>)² &nbsp;&nbsp;→&nbsp;&nbsp; minimum over (<i>a</i>, <i>b</i>)</div>
+    <div class="prose">
+      <p>S is a function of the line: the data are fixed and the line moves. Squares are used because they turn S into a smooth quadratic with a closed-form minimum, and because they connect with variances (the minimum turns out to be a variance). With normal errors, least squares is also maximum likelihood. Absolute values (least absolute deviations) would give a line that is more robust to outliers, but without a formula.</p>
+    </div>
+
+    <h3 id="r-solve">Solving for a and b</h3>
+    <div class="prose"><p>Notation: <span class="m">S<sub>xx</sub> = Σ(xᵢ − x̄)²</span>, <span class="m">S<sub>yy</sub> = Σ(yᵢ − ȳ)²</span>, <span class="m">S<sub>xy</sub> = Σ(xᵢ − x̄)(yᵢ − ȳ)</span>, so that s<sub>x</sub>² = S<sub>xx</sub>/(n − 1), and so on. The checks under each step use Galton’s data.</p></div>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">R1</span><div><div class="dm">∂<i>S</i>/∂<i>a</i> = −2 Σ<sub><i>i</i></sub> (<i>y<sub>i</sub></i> − <i>a</i> − <i>b x<sub>i</sub></i>) = 0 &nbsp;⇒&nbsp; <i>ȳ</i> = <i>a</i> + <i>b x̄</i> &nbsp;⇒&nbsp; <i>a</i> = <i>ȳ</i> − <i>b x̄</i></div><p class="dw">The residuals sum to zero, so the line passes through the point of means <span class="m">(x̄, ȳ)</span>.</p></div></div>
+      <div class="dstep"><span class="dn">R2</span><div><div class="dm">∂<i>S</i>/∂<i>b</i> = −2 Σ<sub><i>i</i></sub> <i>x<sub>i</sub></i> (<i>y<sub>i</sub></i> − <i>a</i> − <i>b x<sub>i</sub></i>) = 0 &nbsp;⇒&nbsp; Σ<sub><i>i</i></sub> <i>x<sub>i</sub> e<sub>i</sub></i> = 0</div><p class="dw">The residuals are orthogonal to x. R1 says they are orthogonal to the constant 1. Together these are the two normal equations.</p></div></div>
+      <div class="dstep"><span class="dn">R3</span><div><div class="dm">Σ<sub><i>i</i></sub> <i>x<sub>i</sub></i> [ (<i>y<sub>i</sub></i> − <i>ȳ</i>) − <i>b</i>(<i>x<sub>i</sub></i> − <i>x̄</i>) ] = 0 &nbsp;⇒&nbsp; <i>S<sub>xy</sub></i> = <i>b S<sub>xx</sub></i></div><p class="dw">Substitute a from R1 into R2. Since <span class="m">Σ(yᵢ − ȳ) = Σ(xᵢ − x̄) = 0</span>, the factor xᵢ in front of the bracket can be replaced by <span class="m">xᵢ − x̄</span>.</p></div></div>
+      <div class="dstep final"><span class="dn">R4</span><div><div class="dm"><i>b̂</i> = <i>S<sub>xy</sub></i> / <i>S<sub>xx</sub></i> = <i>s<sub>xy</sub></i> / <i>s<sub>x</sub></i>² = <i>r</i> · <i>s<sub>y</sub></i> / <i>s<sub>x</sub></i>, &nbsp;&nbsp;&nbsp; <i>â</i> = <i>ȳ</i> − <i>b̂ x̄</i></div><p class="dw">The slope is the covariance divided by the variance of x, or equivalently r times the ratio of the standard deviations. In standard units (s<sub>x</sub> = s<sub>y</sub> = 1) the slope is r itself. This is the first link between correlation and regression.</p><div class="dchk" id="dkR4"></div></div></div>
+      <div class="dstep"><span class="dn">R5</span><div><div class="dm">∇²<i>S</i> = 2 [ <i>n</i> &nbsp; Σ<i>x<sub>i</sub></i> &nbsp;;&nbsp; Σ<i>x<sub>i</sub></i> &nbsp; Σ<i>x<sub>i</sub></i>² ], &nbsp;&nbsp; det = 4 ( <i>n</i> Σ<i>x<sub>i</sub></i>² − (Σ<i>x<sub>i</sub></i>)² ) = 4 <i>n S<sub>xx</sub></i> &gt; 0</div><p class="dw">The second derivatives are constants, because S is a quadratic. The Hessian has a positive diagonal and a positive determinant unless all xᵢ are equal, so it is positive definite. S is then strictly convex, and the stationary point is its unique global minimum.</p><div class="dchk" id="dkR5"></div></div></div>
+      <div class="dstep final"><span class="dn">R6</span><div><div class="dm"><i>S</i>(<i>â</i>, <i>b̂</i>) = Σ<sub><i>i</i></sub> [ (<i>y<sub>i</sub></i> − <i>ȳ</i>) − <i>b̂</i>(<i>x<sub>i</sub></i> − <i>x̄</i>) ]² = <i>S<sub>yy</sub></i> − 2<i>b̂ S<sub>xy</sub></i> + <i>b̂</i>² <i>S<sub>xx</sub></i> = <i>S<sub>yy</sub></i> − <i>S<sub>xy</sub></i>²/<i>S<sub>xx</sub></i> = <i>S<sub>yy</sub></i> (1 − <i>r</i>²)</div><p class="dw">The smallest achievable sum of squared residuals is the total sum of squares S<sub>yy</sub> times 1 − r². So r² = 1 − S<sub>min</sub>/S<sub>yy</sub> is the share of the variation of y that the line explains (the coefficient of determination R²). |r| = 1 is the only case with zero residuals. This is the second link.</p><div class="dchk" id="dkR6"></div></div></div>
+    </div>
+    <div class="prose"><p><b>The same minimum without derivatives.</b> Write <span class="m">yᵢ − a − bxᵢ = [(yᵢ − ȳ) − b(xᵢ − x̄)] + (ȳ − a − bx̄)</span> and square. The cross term vanishes, because deviations from a mean sum to zero. Completing the square in b then gives</p></div>
+    <div class="formula big"><i>S</i>(<i>a</i>, <i>b</i>) = <i>S<sub>xx</sub></i> (<i>b</i> − <i>b̂</i>)² + <i>n</i> (<i>ȳ</i> − <i>a</i> − <i>b x̄</i>)² + <i>S<sub>yy</sub></i> (1 − <i>r</i>²)</div>
+    <div class="prose"><p>The last term does not depend on the line, and the first two are squares that vanish exactly at <span class="m">b = b̂</span> and <span class="m">a = ȳ − b̂x̄</span>. This proves the minimum and its value in one line. It also shows the shape of S: its level sets are ellipses, the rings in the map further down. <span class="small" id="dkComp"></span></p></div>
+
+    <h3 id="r-data">Both regression lines on a dataset</h3>
+    <div class="prose">
+      <p>Predicting y from x and predicting x from y are different questions, so there are two least-squares lines. The regression of y on x minimizes vertical distances. The regression of x on y swaps the roles of the variables and minimizes horizontal distances:</p>
+    </div>
+    <div class="formula"><b>y on x:</b> &nbsp;<i>y</i> = <i>a</i> + <i>b<sub>yx</sub> x</i>, &nbsp; <i>b<sub>yx</sub></i> = <i>s<sub>xy</sub></i>/<i>s<sub>x</sub></i>², &nbsp; <i>a</i> = <i>ȳ</i> − <i>b<sub>yx</sub> x̄</i> &nbsp;&nbsp;&nbsp;&nbsp; <b>x on y:</b> &nbsp;<i>x</i> = <i>c</i> + <i>b<sub>xy</sub> y</i>, &nbsp; <i>b<sub>xy</sub></i> = <i>s<sub>xy</sub></i>/<i>s<sub>y</sub></i>², &nbsp; <i>c</i> = <i>x̄</i> − <i>b<sub>xy</sub> ȳ</i></div>
+    <div class="prose">
+      <p>Both lines pass through <span class="m">(x̄, ȳ)</span>. Drawn in the same (x, y) plane, the second has slope 1/b<sub>xy</sub>, which is steeper than b<sub>yx</sub> whenever |r| &lt; 1. Choose a dataset, or paste your own:</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="dsSel">Dataset</label><select id="dsSel">
+        <option value="galton" selected>Galton 1886: mid-parent and child (inches)</option>
+        <option value="galtonCm">Galton, with the children in centimetres</option>
+        <option value="a1">Anscombe I</option><option value="a2">Anscombe II</option><option value="a3">Anscombe III</option><option value="a4">Anscombe IV</option>
+        <option value="sim">Simulated bivariate normal</option>
+        <option value="own">Your own data</option>
+      </select></div>
+      <div class="field" id="fSimRho" hidden><label for="simRho">ρ</label><input type="number" id="simRho" min="-1" max="1" step="0.05" value="-0.4"></div>
+      <div class="field" id="fSimN" hidden><label for="simN">n</label><input type="number" id="simN" min="3" max="5000" step="1" value="300"></div>
+      <div class="field grow" id="fOwn" hidden><label for="ownData">x and y, one pair per line (spaces, commas, semicolons or tabs; text lines are skipped)</label>
+        <textarea class="own" id="ownData" spellcheck="false">x y
+1 2.1
+2 2.9
+3 3.2
+4 4.8
+5 5.1
+6 6.3
+7 6.8
+8 8.4</textarea></div>
+      <span class="status" id="stData"></span>
+    </div>
+    <div class="chart">
+      <h4 id="hTwo">The two regression lines</h4>
+      <p class="look">Teal: y on x (vertical distances). Indigo: x on y (horizontal distances). Amber dashed: the orthogonal line, which minimizes perpendicular distances (the leading eigenvector of the covariance matrix) and always lies between the other two. Thin dashed cross: the point of means. Repeated points are drawn once, with area proportional to their count.</p>
+      <div class="legend" id="legTwo"></div>
+      <canvas id="cvTwo" class="sq" role="img" aria-label="Scatter plot of the chosen dataset with the two regression lines and the orthogonal line"></canvas>
+      <div class="verdict ok" id="vTwo"></div>
+    </div>
+    <div class="facts" id="factsTwo" style="margin-top:1.2rem"></div>
+    <div class="two" style="margin-top:1rem">
+      <div>
+        <h3 style="margin-top:.4rem">Step by step</h3>
+        <div class="tbl-box auto scroll"><table class="num" id="tSums"><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <h3 style="margin-top:.4rem">The code</h3>
+        <p class="small">One pass over the data. The means are updated as in Knuth’s formula, and the sums of squares and the co-moment as in Welford’s recurrences (homework 4). The co-moment uses the old deviation of x times the new deviation of y.</p>
+      </div>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, both regression lines and r in one pass</span><span>printed live from the running code</span></div><pre id="codeReg"></pre></div>
+
+    <h3 id="r-map">The functional S(a, b): try other lines</h3>
+    <div class="prose">
+      <p>Every point of the map is a line, and S assigns it a sum of squared residuals. Click on the map, or type a and b, to try a line; the left chart shows it with its residuals. The starting line is the horizontal ŷ = ȳ, which ignores x. Its S is the total sum of squares S<sub>yy</sub>, and the best line removes the fraction r² of it.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="candA">Intercept <span class="m">a</span></label><input type="number" class="ab" id="candA" step="any"></div>
+      <div class="field"><label for="candB">Slope <span class="m">b</span></label><input type="number" class="ab" id="candB" step="any"></div>
+      <button class="btn" id="btnBest">Best line</button>
+      <button class="btn ghost" id="btnFlat">Horizontal ŷ = ȳ</button>
+    </div>
+    <div class="charts pair">
+      <div class="chart">
+        <h4>The candidate line and its residuals</h4>
+        <p class="look">Amber: the candidate line, with its residuals as vertical segments. Teal, faint: the least-squares line. The sum of the squared segments is S(a, b).</p>
+        <canvas id="cvCand" role="img" aria-label="Scatter plot with a candidate line and its vertical residuals"></canvas>
+        <div class="verdict" id="vCand"></div>
+      </div>
+      <div class="chart">
+        <h4>S(a, b) over the plane of lines</h4>
+        <p class="look">Horizontal axis: the slope b. Vertical axis: the height of the line at the mean of x, a + b<span class="xbar">x</span>, instead of the intercept a. In the (b, a) plane the valley is a thin tilted needle, because <span class="xbar">x</span> is far from 0 (see below); in these coordinates the completed square reads S − S<sub>min</sub> = S<sub>xx</sub>(b − <span class="m">b̂</span>)² + n(a + b<span class="xbar">x</span> − ȳ)², and the rings are ellipses with horizontal and vertical axes. Shading: S, darker where it is smaller. Rings: S − S<sub>min</sub> = k·S<sub>yy</sub>/4 for k = 1, …, 5. Teal dot: the minimum (<span class="m">b̂</span>, ȳ). Ink square: ŷ = ȳ. Amber ring: the candidate.</p>
+        <canvas id="cvMap" class="map" role="img" aria-label="Heat map of the least-squares functional over slope and intercept, with the minimum marked"></canvas>
+        <div class="verdict" id="vMap"></div>
+      </div>
+    </div>
+
+    <h3 id="r-gm">r is the geometric mean of the two regression coefficients</h3>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">G1</span><div><div class="dm"><i>b<sub>yx</sub></i> · <i>b<sub>xy</sub></i> = (<i>s<sub>xy</sub></i>/<i>s<sub>x</sub></i>²)(<i>s<sub>xy</sub></i>/<i>s<sub>y</sub></i>²) = <i>s<sub>xy</sub></i>² / (<i>s<sub>x</sub></i>² <i>s<sub>y</sub></i>²) = <i>r</i>²</div><p class="dw">Multiply the two slopes and the units cancel: b<sub>yx</sub> is in units of y per unit of x, b<sub>xy</sub> in units of x per unit of y.</p><div class="dchk" id="dkG1"></div></div></div>
+      <div class="dstep"><span class="dn">G2</span><div><div class="dm">sign(<i>b<sub>yx</sub></i>) = sign(<i>b<sub>xy</sub></i>) = sign(<i>s<sub>xy</sub></i>) = sign(<i>r</i>)</div><p class="dw">Both slopes have s<sub>xy</sub> in the numerator and a positive denominator, so they share the sign of r and their product is never negative.</p></div></div>
+      <div class="dstep final"><span class="dn">G3</span><div><div class="dm"><i>r</i> = sign(<i>s<sub>xy</sub></i>) · √( <i>b<sub>yx</sub></i> · <i>b<sub>xy</sub></i> )</div><p class="dw">r is the geometric mean of the two regression coefficients, with their common sign. Since |r| ≤ 1, the two slopes cannot both exceed 1 in absolute value, and by the AM–GM inequality their arithmetic mean is at least |r|.</p><div class="dchk" id="dkG3"></div></div></div>
+      <div class="dstep"><span class="dn">G4</span><div><div class="dm">tan θ = (1 − <i>r</i>²)/|<i>r</i>| · <i>s<sub>x</sub> s<sub>y</sub></i> / (<i>s<sub>x</sub></i>² + <i>s<sub>y</sub></i>²)</div><p class="dw">The angle between the two lines in the (x, y) plane, from tan θ = (m₂ − m₁)/(1 + m₁m₂) with slopes m₁ = r s<sub>y</sub>/s<sub>x</sub> and m₂ = s<sub>y</sub>/(r s<sub>x</sub>). It is 0 when |r| = 1 (the lines coincide) and 90° when r = 0: then <span class="m">ŷ = ȳ</span> is horizontal and <span class="m">x̂ = x̄</span> is vertical. The lines open up as the correlation weakens.</p><div class="dchk" id="dkG4"></div></div></div>
+    </div>
+    <p class="small prose">The verification on every built-in dataset, and on 10,000 random ones: sizes from 3 to 500; x drawn from a normal, uniform, exponential or small-integer distribution; y equal to a random multiple of x plus noise of the same four kinds. The last column is |r − sign · √(b<sub>yx</sub> b<sub>xy</sub>)|. The two sides are computed separately: r with the two-pass textbook formula, the slopes with the one-pass code above. Their differences, of order 10⁻¹⁶ to 10⁻¹⁴, are rounding error. Every addition rounds at about 10⁻¹⁶ relative, and Galton’s 928 records add up hundreds of such errors.</p>
+    <div class="tbl-box auto scroll"><table class="num" id="tGm"><thead><tr><th>Dataset</th><th>n</th><th>r (direct)</th><th>b<sub>yx</sub></th><th>b<sub>xy</sub></th><th>b<sub>yx</sub> · b<sub>xy</sub></th><th>sign · √(b<sub>yx</sub> b<sub>xy</sub>)</th><th>|difference|</th></tr></thead><tbody></tbody></table></div>
+    <p class="note-line" id="gmNote"></p>
+
+    <h3 id="r-mean">Why two lines: regression to the mean</h3>
+    <div class="prose">
+      <p>In standard units the two lines are <span class="m">ẑ<sub>y</sub> = r z<sub>x</sub></span> and <span class="m">ẑ<sub>x</sub> = r z<sub>y</sub></span>. With |r| &lt; 1, each prediction is closer to the mean, in standard deviations, than the value it starts from. <span id="rmText">…</span></p>
+      <p>Each line fits a different set of conditional means. The y-on-x line follows the mean child height in each mid-parent class, and the x-on-y line the mean mid-parent height in each child class. Galton’s table makes this visible, because his heights are grouped into classes:</p>
+    </div>
+    <div class="chart">
+      <h4>Conditional means: what each line follows</h4>
+      <p class="look">Teal dots: the mean child height in each mid-parent class. Indigo dots: the mean mid-parent height in each child class. Dot area: the number of children. Dashed: y = x, where a child would be as tall as the mid-parent. The y-on-x line is flatter than the diagonal and the x-on-y line is steeper: in both directions the prediction is closer to the mean than the value it starts from.</p>
+      <div class="legend" id="legMean"></div>
+      <canvas id="cvMean" class="sq" role="img" aria-label="Conditional means of child height by mid-parent class and of mid-parent height by child class, with both regression lines"></canvas>
+      <div class="verdict" id="vMean"></div>
+    </div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p><b>The regression fallacy.</b> The same effect misleads in security monitoring. Take the hosts with the most alerts this week. Next week, with nothing changed, most of them will have fewer, because part of this week’s extreme count was chance. Any fix applied to them in between will look effective. The remedy is a comparison group of equally extreme hosts that were not fixed.</p>
+    </div>
+
+    <h3 id="r-inf">Correlation and regression in inference</h3>
+    <div class="prose">
+      <p>To test whether there is any linear relationship, the two regressions and the correlation give the same answer. With normal errors, the t statistic of the slope of y on x is</p>
+    </div>
+    <div class="formula"><i>t</i> = <i>b<sub>yx</sub></i> / SE(<i>b<sub>yx</sub></i>) = <i>r</i> √(<i>n</i> − 2) / √(1 − <i>r</i>²), &nbsp;&nbsp; SE(<i>b<sub>yx</sub></i>) = (<i>s<sub>y</sub></i>/<i>s<sub>x</sub></i>) √((1 − <i>r</i>²)/(<i>n</i> − 2)), &nbsp;&nbsp; <i>n</i> − 2 degrees of freedom</div>
+    <div class="prose">
+      <p>It depends only on r, so swapping x and y gives the same t. The table computes it from both slopes as a check. The two-sided p-value uses the t distribution through the regularized incomplete beta function, <span class="m">p = I<sub>ν/(ν + t²)</sub>(ν/2, ½)</span> with ν = n − 2, evaluated with the continued fraction already used in homework 7.</p>
+    </div>
+    <div class="tbl-box auto scroll"><table class="num" id="tInf"><thead><tr><th>Dataset</th><th>n</th><th>r</th><th>r²</th><th>t from b<sub>yx</sub></th><th>t from b<sub>xy</sub></th><th>p (two-sided)</th></tr></thead><tbody></tbody></table></div>
+    <p class="small prose" style="margin-top:1rem" id="infNote"></p>
+
+    <div class="callout" id="r-src"><b>Sources.</b> <a href="https://en.wikipedia.org/wiki/Simple_linear_regression">Simple linear regression (Wikipedia)</a> (the least-squares estimates, the slope r·s<sub>y</sub>/s<sub>x</sub>, the line through the point of means, R² = r²); <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient">Pearson correlation coefficient (Wikipedia)</a> (the t statistic with n − 2 degrees of freedom; the “geometric mean of the two regression slopes” in the list of interpretations by J. L. Rodgers and W. A. Nicewander, “Thirteen ways to look at the correlation coefficient”, <i>The American Statistician</i> 42 (1988), 59–66); <a href="https://en.wikipedia.org/wiki/Regression_toward_the_mean">Regression toward the mean (Wikipedia)</a> (Galton’s heights, his coefficient of about 2/3, the origin of the name); F. Galton, “Regression towards mediocrity in hereditary stature”, <i>The Journal of the Anthropological Institute of Great Britain and Ireland</i> 15 (1886), 246–263; the data are <a href="https://vincentarelbundock.github.io/Rdatasets/doc/HistData/Galton.html"><code>HistData::Galton</code></a> from Rdatasets: 928 children of 205 couples in 1-inch classes, daughters’ heights multiplied by 1.08 (see J. A. Hanley, “‘Transmuting’ women into men: Galton’s family data on human stature”, <i>The American Statistician</i> 58 (2004), 237–243); <a href="https://en.wikipedia.org/wiki/Deming_regression">Deming regression (Wikipedia)</a> (orthogonal regression minimizes the sum of squared perpendicular distances). The derivations R1–R6, G1–G4 and the completed square are worked out on the page, and the incomplete beta function is the Numerical Recipes continued fraction of homework 7.</div>
+  </div>
+</section>
+
+<!-- ================= EXERCISE 3 ================= -->
+<section class="task wrap" id="ind">
+  <div class="task-head">
+    <div class="task-num" aria-hidden="true">3</div>
+    <div>
+      <h2>Exercise 3: Independence implies uncorrelation</h2>
+      <p class="lede">The numbered question of the assignment: prove that independent random variables are uncorrelated. Then the converse, which is false, and the special cases where it holds.</p>
+      <nav class="subnav" aria-label="Parts of exercise 3">
+        <a href="#u-def">Definitions</a><a href="#u-proof">The proof</a><a href="#u-more">More than covariance</a><a href="#u-conv">The converse fails</a><a href="#u-holds">When it does hold</a><a href="#u-data">In data</a><a href="#u-src">Sources</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="task-body">
+    <h3 id="u-def">Definitions</h3>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">⊥</span><div><div class="dm"><i>X</i>, <i>Y</i> independent &nbsp;⇔&nbsp; <i>P</i>(<i>X</i> ∈ <i>A</i>, <i>Y</i> ∈ <i>B</i>) = <i>P</i>(<i>X</i> ∈ <i>A</i>) <i>P</i>(<i>Y</i> ∈ <i>B</i>) for all Borel sets <i>A</i>, <i>B</i> &nbsp;⇔&nbsp; <i>F<sub>X,Y</sub></i>(<i>x</i>, <i>y</i>) = <i>F<sub>X</sub></i>(<i>x</i>) <i>F<sub>Y</sub></i>(<i>y</i>) for all <i>x</i>, <i>y</i></div><p class="dw">In the discrete case p(x, y) = p<sub>X</sub>(x) p<sub>Y</sub>(y); with densities f(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y). Knowing the value of X does not change the distribution of Y.</p></div></div>
+      <div class="dstep"><span class="dn">0</span><div><div class="dm"><i>X</i>, <i>Y</i> uncorrelated &nbsp;⇔&nbsp; Cov(<i>X</i>, <i>Y</i>) = <i>E</i>[(<i>X</i> − μ<sub><i>X</i></sub>)(<i>Y</i> − μ<sub><i>Y</i></sub>)] = 0 &nbsp;⇔&nbsp; <i>E</i>[<i>XY</i>] = <i>E</i>[<i>X</i>] <i>E</i>[<i>Y</i>]</div><p class="dw">The expectations must exist: E|X|, E|Y| and E|XY| finite. For ρ = Cov/(σ<sub>X</sub>σ<sub>Y</sub>) the variances must also be finite and positive. Independence is a statement about whole distributions; uncorrelatedness is a statement about one number.</p></div></div>
+    </div>
+
+    <h3 id="u-proof">The proof</h3>
+    <div class="prose"><p><b>Claim.</b> If X and Y are independent and E|X| &lt; ∞, E|Y| &lt; ∞, then E[XY] exists, E[XY] = E[X]E[Y], and Cov(X, Y) = 0. First the two common cases, then the general one.</p></div>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">U1</span><div><div class="dm">Cov(<i>X</i>, <i>Y</i>) = <i>E</i>[<i>XY</i> − μ<sub><i>Y</i></sub><i>X</i> − μ<sub><i>X</i></sub><i>Y</i> + μ<sub><i>X</i></sub>μ<sub><i>Y</i></sub>] = <i>E</i>[<i>XY</i>] − μ<sub><i>X</i></sub>μ<sub><i>Y</i></sub></div><p class="dw">Expand the product and use linearity of expectation. It is therefore enough to show E[XY] = E[X]E[Y].</p></div></div>
+      <div class="dstep"><span class="dn">U2</span><div><div class="dm"><b class="up">discrete:</b> &nbsp;<i>E</i>[<i>XY</i>] = Σ<sub><i>x</i></sub> Σ<sub><i>y</i></sub> <i>xy</i> <i>p</i>(<i>x</i>, <i>y</i>) = Σ<sub><i>x</i></sub> Σ<sub><i>y</i></sub> <i>x p<sub>X</sub></i>(<i>x</i>) · <i>y p<sub>Y</sub></i>(<i>y</i>) = ( Σ<sub><i>x</i></sub> <i>x p<sub>X</sub></i>(<i>x</i>) ) ( Σ<sub><i>y</i></sub> <i>y p<sub>Y</sub></i>(<i>y</i>) ) = <i>E</i>[<i>X</i>] <i>E</i>[<i>Y</i>]</div><p class="dw">Independence factorizes every term, and the double sum splits into a product of two sums. Rearranging is allowed because the series converges absolutely: Σ Σ |x||y| p<sub>X</sub>(x) p<sub>Y</sub>(y) = E|X| E|Y| &lt; ∞.</p><div class="dchk" id="dkU2"></div></div></div>
+      <div class="dstep"><span class="dn">U3</span><div><div class="dm"><b class="up">densities:</b> &nbsp;<i>E</i>[<i>XY</i>] = ∫∫ <i>xy f<sub>X</sub></i>(<i>x</i>) <i>f<sub>Y</sub></i>(<i>y</i>) d<i>x</i> d<i>y</i> = ∫ <i>x f<sub>X</sub></i>(<i>x</i>) d<i>x</i> · ∫ <i>y f<sub>Y</sub></i>(<i>y</i>) d<i>y</i> = <i>E</i>[<i>X</i>] <i>E</i>[<i>Y</i>]</div><p class="dw">The same argument with integrals. Splitting the double integral is Fubini’s theorem. It applies because, by Tonelli’s theorem, ∫∫ |xy| f<sub>X</sub> f<sub>Y</sub> = E|X| E|Y| &lt; ∞.</p></div></div>
+      <div class="dstep"><span class="dn">U4</span><div><div class="dm"><b class="up">in general:</b> &nbsp;<i>E</i>[<i>g</i>(<i>X</i>) <i>h</i>(<i>Y</i>)] = <i>E</i>[<i>g</i>(<i>X</i>)] <i>E</i>[<i>h</i>(<i>Y</i>)] &nbsp;for all measurable <i>g</i>, <i>h</i> with <i>E</i>|<i>g</i>(<i>X</i>)|, <i>E</i>|<i>h</i>(<i>Y</i>)| &lt; ∞</div><p class="dw">For indicators g = 1<sub>A</sub>, h = 1<sub>B</sub> this is the definition: E[1<sub>A</sub>(X) 1<sub>B</sub>(Y)] = P(X ∈ A, Y ∈ B) = P(X ∈ A) P(Y ∈ B). By linearity it extends to simple functions, which are finite combinations of indicators. For non-negative g and h, take increasing sequences of simple functions and use monotone convergence on both sides. For general g and h, split each into positive and negative parts (g = g⁺ − g⁻); the expectations are finite, so no ∞ − ∞ appears. This covers discrete, continuous and mixed distributions at once.</p></div></div>
+      <div class="dstep final"><span class="dn">U5</span><div><div class="dm"><i>g</i>(<i>x</i>) = <i>x</i>, <i>h</i>(<i>y</i>) = <i>y</i> &nbsp;⇒&nbsp; <i>E</i>[<i>XY</i>] = <i>E</i>[<i>X</i>] <i>E</i>[<i>Y</i>] &nbsp;⇒&nbsp; Cov(<i>X</i>, <i>Y</i>) = 0, &nbsp; and ρ(<i>X</i>, <i>Y</i>) = 0 when 0 &lt; σ<sub><i>X</i></sub>², σ<sub><i>Y</i></sub>² &lt; ∞ <span class="qed">∎</span></div><p class="dw">Independent variables are uncorrelated. The proof also shows that E[XY] is finite, which is not automatic for dependent variables.</p><div class="dchk" id="dkU5"></div></div></div>
+    </div>
+
+    <h3 id="u-more">Independence is much more than zero covariance</h3>
+    <div class="prose">
+      <p>U4 proves more than the exercise asks. Under independence, Cov(g(X), h(Y)) = 0 for every pair of functions, not only for the identities g(x) = x and h(y) = y. Conversely, Cov(1<sub>A</sub>(X), 1<sub>B</sub>(Y)) = P(X ∈ A, Y ∈ B) − P(X ∈ A)P(Y ∈ B), so if these covariances vanish for all sets A and B, that is exactly the definition of independence. Independence therefore means “uncorrelated after any transformation of each variable”. “Uncorrelated” checks a single pair of functions, the identities, and these only detect a linear trend. This is why one implication holds and the other fails.</p>
+    </div>
+
+    <h3 id="u-conv">The converse fails</h3>
+    <div class="prose"><p>A dependence that is not linear can leave the covariance at exactly zero. The cleanest examples make Y a function of X, the strongest dependence there is.</p></div>
+    <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Example</th><th>Why Cov(X, Y) = 0</th><th>Why X and Y are dependent</th></tr></thead><tbody>
+      <tr><td>1. X uniform on {−1, 0, 1}, Y = X²</td><td>E[XY] = E[X³] = (−1 + 0 + 1)/3 = 0 and E[X] = 0</td><td>P(X = 0, Y = 0) = 1/3, but P(X = 0) P(Y = 0) = 1/3 · 1/3 = 1/9</td></tr>
+      <tr><td>2. X uniform on [−1, 1], Y = X²</td><td>E[XY] = E[X³] = 0 by symmetry, and E[X] = 0</td><td>P(|X| &gt; ½, Y &lt; ¼) = 0, but P(|X| &gt; ½) P(Y &lt; ¼) = ½ · ½ = ¼</td></tr>
+      <tr><td>3. Θ uniform on [0, 2π), X = cos Θ, Y = sin Θ (points on a circle)</td><td>E[XY] = E[sin 2Θ]/2 = 0, and E[X] = E[Y] = 0</td><td>X² + Y² = 1: once X is known, Y can take only two values</td></tr>
+      <tr><td>4. X ~ N(0, 1), W = ±1 with probability ½ each, independent of X; Y = WX</td><td>E[XY] = E[W] E[X²] = 0 · 1 = 0</td><td>|Y| = |X|. Yet X and Y are both N(0, 1): two normal variables that are uncorrelated and dependent</td></tr>
+    </tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem"><p>The charts simulate 1,000 points of examples 2, 3 and 4, next to a truly independent pair. Each verdict gives three measures: Pearson’s r; the χ² test of homework 6 on a 4 × 4 contingency table, with each variable cut at its sample quartiles (9 degrees of freedom); and the distance correlation, which in the population is zero only under independence.</p></div>
+    <div class="charts" id="convCharts"></div>
+    <div class="tbl-box auto scroll" style="margin-top:1.4rem"><table class="num" id="tConv"><thead><tr><th>Sample of 1,000 points</th><th>r</th><th>p, t test</th><th>χ², 4 × 4</th><th>p, χ² (9 df)</th><th>dCor</th></tr></thead><tbody></tbody></table></div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p>r is close to 0 in all three dependent samples. The p-values of the t test are shown for completeness, but here they are not reliable. The test assumes independent normal pairs, and for data that are uncorrelated but dependent the sample r varies by a different amount. For large n, Var(r) ≈ E[(X − μ<sub>X</sub>)²(Y − μ<sub>Y</sub>)²] / (n σ<sub>X</sub>² σ<sub>Y</sub>²), which is 1/n under independence. For example 2 it is (44/945)/(n · 1/3 · 4/45) = 11/(7n), for example 3 it is 1/(2n), and for example 4 it is 3/n.<span id="zEx2"></span> The χ² test and the distance correlation see the dependence at once. The χ² test compares every cell of the table with what independence predicts, so it reacts to any kind of dependence, at the cost of discarding the order within each class. The distance correlation uses all the distances |xᵢ − xⱼ| and |yᵢ − yⱼ|: it centres the two distance matrices twice (by rows and by columns) and correlates them. For the independent pair it is not exactly 0 in a finite sample, but it is far smaller.</p>
+    </div>
+    <div class="codebox"><div class="cb-title"><span>JavaScript, the sample distance correlation in O(n²) time and O(n) memory</span><span>printed live from the running code</span></div><pre id="codeDcor"></pre></div>
+
+    <h3 id="u-holds">When uncorrelated does imply independent</h3>
+    <div class="deriv">
+      <div class="dstep"><span class="dn">N</span><div><div class="dm"><i>f</i>(<i>x</i>, <i>y</i>) = <span class="up">1</span>/(2πσ<sub><i>X</i></sub>σ<sub><i>Y</i></sub>√(1 − ρ²)) · exp( −(<i>z<sub>x</sub></i>² − 2ρ <i>z<sub>x</sub> z<sub>y</sub></i> + <i>z<sub>y</sub></i>²) / (2(1 − ρ²)) ) &nbsp;&nbsp;<span class="up">with ρ = 0:</span>&nbsp;&nbsp; = [ <i>e</i><sup>−<i>z<sub>x</sub></i>²/2</sup> / (σ<sub><i>X</i></sub>√(2π)) ] · [ <i>e</i><sup>−<i>z<sub>y</sub></i>²/2</sup> / (σ<sub><i>Y</i></sub>√(2π)) ] = <i>f<sub>X</sub></i>(<i>x</i>) <i>f<sub>Y</sub></i>(<i>y</i>)</div><p class="dw"><b>Jointly normal variables.</b> The only term that links x and y is the cross term −2ρ z<sub>x</sub>z<sub>y</sub>. With ρ = 0 the density factorizes, which is independence. Joint normality is essential: in example 4 both marginals are normal, but the pair is not jointly normal (its points lie on the two diagonals).</p></div></div>
+      <div class="dstep"><span class="dn">B</span><div><div class="dm">Cov(<i>X</i>, <i>Y</i>) = <i>P</i>(1, 1) − <i>pq</i> = 0 &nbsp;⇒&nbsp; <i>P</i>(1, 1) = <i>pq</i>, &nbsp; <i>P</i>(1, 0) = <i>p</i> − <i>pq</i> = <i>p</i>(1 − <i>q</i>), &nbsp; <i>P</i>(0, 1) = (1 − <i>p</i>)<i>q</i>, &nbsp; <i>P</i>(0, 0) = 1 − <i>p</i> − <i>q</i> + <i>pq</i> = (1 − <i>p</i>)(1 − <i>q</i>)</div><p class="dw"><b>Two binary variables</b>, X, Y ∈ {0, 1} with p = P(X = 1), q = P(Y = 1), so E[XY] = P(1, 1). If the covariance is zero, all four cells factorize, so for 0/1 variables “uncorrelated” and “independent” are the same thing: a binary variable has only one direction in which to vary. This is the 2 × 2 table of homework 6. There, Pearson’s r of the two 0/1 codes is the phi coefficient, and χ² = n r².</p><div class="dchk" id="dkB"></div></div></div>
+    </div>
+
+    <h3 id="u-data">In data: a sample r is never exactly zero</h3>
+    <div class="prose">
+      <p>Even for independent variables the sample r fluctuates around 0. For independent normal pairs its exact distribution is known: <span class="m">f(r) = (1 − r²)<sup>(n−4)/2</sup> / B(½, (n − 2)/2)</span>. Then r² has a Beta(½, (n − 2)/2) distribution, so E[r] = 0 and Var(r) = 1/(n − 1), and the typical size of r is about 1/√n, the √n of homework 7. The test of ρ = 0 compares r with this distribution (equivalently, t with n − 2 degrees of freedom). It is a test of uncorrelation, and a non-significant r does not show independence, as the examples above make clear.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="nullN">Sample size <span class="m">n</span></label><select id="nullN"><option value="5">5</option><option value="10" selected>10</option><option value="30">30</option><option value="100">100</option></select></div>
+      <span class="status" id="stNull"></span>
+    </div>
+    <div class="chart">
+      <h4>Sample r of independent normal pairs: 20,000 samples against the exact density</h4>
+      <p class="look">Bars: histogram of r over 20,000 simulated samples of size n, with X and Y independent N(0, 1). Line: the exact density above. Dashed: the critical values ±r<sub>c</sub> of the two-sided 5% test, from the t quantile with n − 2 degrees of freedom, r<sub>c</sub> = t<sub>c</sub>/√(n − 2 + t<sub>c</sub>²).</p>
+      <div class="legend" id="legNull"></div>
+      <canvas id="cvNull" class="tall" role="img" aria-label="Histogram of the sample correlation of independent normal pairs with the exact null density"></canvas>
+      <div class="verdict" id="vNull"></div>
+    </div>
+    <div class="prose" style="margin-top:1.6rem">
+      <p><b>In short.</b> Independence ⇒ uncorrelated, because a product of independent variables has the product of the expectations as its expectation (U2–U5). Uncorrelated ⇏ independent, because zero covariance rules out only a linear trend. The two notions coincide for jointly normal and for binary variables. In data, a small r means “no linear trend”, not “no relationship”: to check independence, use a test that looks at the whole joint distribution, such as χ² on a contingency table or distance correlation, and plot the data.</p>
+    </div>
+
+    <div class="callout" id="u-src"><b>Sources.</b> <a href="https://en.wikipedia.org/wiki/Independence_(probability_theory)">Independence (probability theory) (Wikipedia)</a> (the definition, the factorization of the joint distribution function, Cov(X, Y) = 0 under independence and the failure of the converse); <a href="https://en.wikipedia.org/wiki/Covariance">Covariance (Wikipedia)</a> (the example of X uniform on [−1, 1] with Y = X²); <a href="https://en.wikipedia.org/wiki/Misconceptions_about_the_normal_distribution">Misconceptions about the normal distribution (Wikipedia)</a> (the Y = WX example; uncorrelated bivariate normal variables are independent); <a href="https://en.wikipedia.org/wiki/Phi_coefficient">Phi coefficient (Wikipedia)</a> (Pearson’s r of two binary variables is the phi coefficient, also called the Matthews correlation coefficient, and |φ| = √(χ²/n) for a 2 × 2 table, in the section on machine learning); <a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient">Pearson correlation coefficient (Wikipedia)</a> (the exact density of r when ρ = 0); <a href="https://en.wikipedia.org/wiki/Distance_correlation">Distance correlation (Wikipedia)</a> (the double-centred distance matrices; the population coefficient is zero if and only if the variables are independent, for variables with finite expectations) and G. J. Székely, M. L. Rizzo and N. K. Bakirov, “Measuring and testing dependence by correlation of distances”, <i>Annals of Statistics</i> 35 (2007), 2769–2794. The proof U1–U5 is the standard argument, written out on the page; the χ² p-values use the regularized incomplete gamma function, and the t quantile is found by bisection.</div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Riccardo Santoni, student ID 2007183, Statistics course, 2026</p>
+</footer>
+
+<script>
+/* ============================================================
+   SHARED HELPERS (same utilities as the other pages)
+   ============================================================ */
+const INC = 0x6D2B79F5;                                    // mulberry32 increment
+function mix32(a) { let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return (t ^ (t >>> 14)) >>> 0; }
+/* seeded random numbers (mulberry32): uniform on [0, 1) */
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + INC) >>> 0; return mix32(a) / 4294967296; }; }
+/* standard normal variables by Box–Muller, two per pair of uniforms */
+function normals(rnd) {
+  let spare = null;
+  return () => {
+    if (spare !== null) { const s = spare; spare = null; return s; }
+    const r = Math.sqrt(-2 * Math.log(1 - rnd())), t = 2 * Math.PI * rnd();
+    spare = r * Math.sin(t);
+    return r * Math.cos(t);
+  };
+}
+
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const redrawers = [];                     // functions to call when size or theme changes
+const fmtN = v => Number(v).toLocaleString('en-US');
+const SUPD = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const supStr = s => String(s).replace(/[-0-9]/g, c => SUPD[c]);
+const sci = (v, d = 1) => { if (v === 0) return '0'; if (!Number.isFinite(v)) return '—'; const [m, e] = v.toExponential(d).split('e'); return `${m.replace('-', '−')} × 10${supStr(parseInt(e, 10))}`; };
+const tileHtml = (v, label, warn) => `<div class="fact${warn ? ' warn' : ''}"><b${String(v).includes('×') ? ' class="sci"' : ''}>${v}</b><span>${label}</span></div>`;
+const pc = (v, d = 1) => (100 * v).toFixed(d) + '%';
+const num = (v, d = 4) => v.toFixed(d).replace('-', '−');                    // fixed decimals, typographic minus
+const lin = (a, b, v, d = 4) => `${num(a, d)} ${b < 0 ? '−' : '+'} ${num(Math.abs(b), d)} ${v}`;   // a + b·v with a proper minus
+const big = v => v.toLocaleString('en-US', { maximumFractionDigits: 1 }).replace('-', '−');
+const pval = p => p === 0 ? '&lt; 10⁻³⁰⁰' : p < 1e-4 ? sci(p, 1) : p.toFixed(4);
+const niceStep = (span, k) => { const raw = span / k, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
+
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function hexA(color, a) {                 // '#rrggbb' -> rgba
+  const c = color.replace('#', '');
+  if (c.length !== 6) return color;
+  return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${a})`;
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* theme toggle, and the section highlighted in the top bar */
+(() => {
+  const root = document.documentElement;
+  // the site opens in light mode; a switch to dark is kept only while moving between pages in this visit
+  try { const t = sessionStorage.getItem('ec-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  $('themeBtn').addEventListener('click', () => {
+    const dark = root.dataset.theme === 'dark';
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { sessionStorage.setItem('ec-theme', root.dataset.theme); } catch (e) {}
+    redrawers.forEach(fn => fn());
+  });
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => redrawers.forEach(fn => fn()), 120); });
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.task').forEach(s => io.observe(s));
+})();
+
+/* the code listings, printed from the running functions */
+function showCode(id, fns) {
+  $(id).innerHTML = fns.map(fn => fn.toString().split('\n').map(l => {
+    const core = /\/\/ core:/.test(l), m = l.match(/^(.*?)(\/\/.*)$/);
+    const body = m ? esc(m[1].replace(/\s+$/, '')) + ' <span class="cm">' + esc(m[2].replace('core: ', '')) + '</span>' : esc(l);
+    return `<span class="ln${core ? ' core' : ''}">${body}</span>`;
+  }).join('')).join('<span class="ln"> </span>');
+}
+
+/* ---------- a small chart routine: linear axes, lines, dots and bands ---------- */
+function linTicks(lo, hi, n) {
+  const st = niceStep(hi - lo, n), out = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
+  return out;
+}
+function plot(cv, o) {
+  const { ctx, w, h } = setupCanvas(cv);
+  const L = o.L || 46, R = 14, T = 12, B = 32, pw = w - L - R, ph = h - T - B;
+  if (o.equal) {                          // same scale on both axes (a circle stays round): widen the range that would be stretched
+    const ux = (o.x[1] - o.x[0]) / pw, uy = (o.y[1] - o.y[0]) / ph, u = Math.max(ux, uy);
+    const grow = (r, k) => { const c = (r[0] + r[1]) / 2, half = (r[1] - r[0]) / 2 * k; return [c - half, c + half]; };
+    o = { ...o, x: grow(o.x, u / ux), y: grow(o.y, u / uy) };
+  }
+  const X = v => L + (v - o.x[0]) / (o.x[1] - o.x[0]) * pw, Y = v => T + ph - (v - o.y[0]) / (o.y[1] - o.y[0]) * ph;
+  const plain = v => String(+v.toFixed(6)).replace('-', '−');
+  ctx.font = '10px ' + css('--sans'); ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 1;
+  const yf = o.yfmt || plain, xf = o.xfmt || plain;
+  for (const v of linTicks(o.y[0], o.y[1], o.yn || 5)) {
+    ctx.strokeStyle = css('--rule'); ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+    ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(yf(v), L - 5, Y(v) + 3);
+  }
+  ctx.textAlign = 'center';
+  for (const v of linTicks(o.x[0], o.x[1], o.xn || 6)) {
+    ctx.strokeStyle = hexA(css('--rule'), .6); ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T + ph); ctx.stroke();
+    const lab = xf(v), half = ctx.measureText(lab).width / 2;   // keep the last label inside the canvas
+    ctx.fillStyle = css('--muted'); ctx.fillText(lab, Math.min(X(v), w - 2 - half), T + ph + 14);
+  }
+  ctx.strokeStyle = css('--line'); ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; if (o.xlab) ctx.fillText(o.xlab, L + pw, h - 3);
+  if (o.ylab) { ctx.textAlign = 'left'; ctx.fillText(o.ylab, L + 6, T + 11); }
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  for (const b of o.bars || []) {                  // b: [x0, x1, height]
+    ctx.fillStyle = hexA(o.barColor, .28); ctx.strokeStyle = hexA(o.barColor, .8);
+    ctx.fillRect(X(b[0]), Y(b[2]), X(b[1]) - X(b[0]), Y(o.y[0]) - Y(b[2])); ctx.strokeRect(X(b[0]), Y(b[2]), X(b[1]) - X(b[0]), Y(o.y[0]) - Y(b[2]));
+  }
+  for (const s of o.series || []) {                // s.pts: [x, y]
+    const pts = s.pts.filter(([, y]) => Number.isFinite(y));
+    ctx.globalAlpha = s.alpha ?? 1;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath();
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  return { ctx, X, Y, L, T, pw, ph, w, h, x: o.x, y: o.y };
+}
+const leg = (c, label, kind) => kind === 'dash' ? `<span><i class="dash" style="border-top-color:${c}"></i>${label}</span>`
+  : kind === 'line' ? `<span><i class="line" style="background:${c}"></i>${label}</span>` : `<span><i style="background:${c}"></i>${label}</span>`;
+
+/* drawing inside a frame returned by plot(): clipped segments, lines in either direction, bubbles */
+function inFrame(fr, draw) { const { ctx } = fr; ctx.save(); ctx.beginPath(); ctx.rect(fr.L, fr.T, fr.pw, fr.ph); ctx.clip(); draw(ctx); ctx.restore(); }
+function seg(fr, x1, y1, x2, y2, color, width = 2, dash = []) {
+  inFrame(fr, ctx => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(fr.X(x1), fr.Y(y1)); ctx.lineTo(fr.X(x2), fr.Y(y2)); ctx.stroke(); });
+}
+const lineYX = (fr, a, b, color, width, dash) => seg(fr, fr.x[0], a + b * fr.x[0], fr.x[1], a + b * fr.x[1], color, width, dash);   // y = a + b x
+const lineXY = (fr, c, d, color, width, dash) => seg(fr, c + d * fr.y[0], fr.y[0], c + d * fr.y[1], fr.y[1], color, width, dash);   // x = c + d y
+function aggregate(xs, ys) {              // identical points drawn once, with their count
+  const m = new Map();
+  xs.forEach((x, i) => { const k = x + ',' + ys[i], e = m.get(k); if (e) e.k++; else m.set(k, { x, y: ys[i], k: 1 }); });
+  return [...m.values()];
+}
+function bubbles(fr, pts, color, r0 = 2.6, alpha = .55) {
+  inFrame(fr, ctx => {
+    ctx.lineWidth = 1;
+    for (const p of pts) {
+      ctx.beginPath(); ctx.arc(fr.X(p.x), fr.Y(p.y), Math.min(r0 * Math.sqrt(p.k), 13), 0, 2 * Math.PI);
+      ctx.fillStyle = hexA(color, alpha); ctx.fill(); ctx.strokeStyle = hexA(css('--line'), .5); ctx.stroke();
+    }
+  });
+}
+function rangeOf(v, pad = .07) {
+  let lo = Infinity, hi = -Infinity;
+  for (const x of v) { if (x < lo) lo = x; if (x > hi) hi = x; }
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const p = (hi - lo) * pad;
+  return [lo - p, hi + p];
+}
+
+/* ============================================================
+   NUMERICAL TOOLS: Φ (homework 5), log-gamma, incomplete beta (homework 7), incomplete gamma
+   ============================================================ */
+const SQ2PI = Math.sqrt(2 * Math.PI);
+const phi = x => Math.exp(-x * x / 2) / SQ2PI;
+function Phi(x) {                                           // the hybrid method of homework 5
+  if (Math.abs(x) < 2) {                                    // centre: Kummer series
+    let term = x, sum = x;
+    for (let j = 1; j < 400; j++) { term *= x * x / (2 * j + 1); sum += term; if (Math.abs(term) <= 1e-17 * Math.abs(sum)) break; }
+    return .5 + phi(x) * sum;
+  }
+  const a = Math.abs(x); let t = a;
+  for (let k = 80; k > 0; k--) t = a + k / t;               // tails: Laplace's continued fraction
+  return x < 0 ? phi(a) / t : 1 - phi(a) / t;
+}
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+function lnGamma(z) {                                       // Lanczos approximation, g = 7
+  if (z < .5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lnGamma(1 - z);
+  z -= 1;
+  let x = LANCZOS[0];
+  for (let i = 1; i < 9; i++) x += LANCZOS[i] / (z + i);
+  const t = z + 7.5;
+  return .5 * Math.log(2 * Math.PI) + (z + .5) * Math.log(t) - t + Math.log(x);
+}
+const lnBeta = (a, b) => lnGamma(a) + lnGamma(b) - lnGamma(a + b);
+function betaCF(a, b, x) {                                  // continued fraction of the incomplete beta (modified Lentz)
+  const TINY = 1e-300;
+  let c = 1, d = 1 - (a + b) * x / (a + 1);
+  if (Math.abs(d) < TINY) d = TINY;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= 1000; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));  // even step
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));   // odd step
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY;
+    c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+function betaCdf(x, a, b) {                                 // the regularized incomplete beta I_x(a, b)
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const lf = a * Math.log(x) + b * Math.log1p(-x) - lnBeta(a, b);
+  if (x < (a + 1) / (a + b + 2)) return Math.exp(lf) * betaCF(a, b, x) / a;
+  return 1 - Math.exp(lf) * betaCF(b, a, 1 - x) / b;        // the symmetry I_x(a, b) = 1 − I_(1−x)(b, a)
+}
+function gammaQ(a, x) {                                     // the regularized upper incomplete gamma Q(a, x)
+  if (x <= 0) return 1;
+  const lpre = -x + a * Math.log(x) - lnGamma(a);
+  if (x < a + 1) {                                          // series for P(a, x), then Q = 1 − P
+    let ap = a, del = 1 / a, sum = del;
+    for (let n = 1; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; }
+    return 1 - sum * Math.exp(lpre);
+  }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;           // continued fraction for Q(a, x) (modified Lentz)
+  for (let i = 1; i < 1000; i++) {
+    const an = -i * (i - a); b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return Math.exp(lpre) * h;
+}
+
+/* ============================================================
+   DATA
+   ============================================================ */
+// Galton (1886), R package HistData, data set Galton, from Rdatasets: [mid-parent height, child height, number of children], inches
+const GALTON_CELLS = [[64,61.7,1],[64,63.2,2],[64,64.2,4],[64,65.2,1],[64,66.2,2],[64,67.2,2],[64,68.2,1],[64,69.2,1],[64.5,61.7,1],[64.5,62.2,1],[64.5,63.2,4],[64.5,64.2,4],[64.5,65.2,1],[64.5,66.2,5],[64.5,67.2,5],[64.5,69.2,2],[65.5,61.7,1],[65.5,63.2,9],[65.5,64.2,5],[65.5,65.2,7],[65.5,66.2,11],[65.5,67.2,11],[65.5,68.2,7],[65.5,69.2,7],[65.5,70.2,5],[65.5,71.2,2],[65.5,72.2,1],[66.5,62.2,3],[66.5,63.2,3],[66.5,64.2,5],[66.5,65.2,2],[66.5,66.2,17],[66.5,67.2,17],[66.5,68.2,14],[66.5,69.2,13],[66.5,70.2,4],[67.5,62.2,3],[67.5,63.2,5],[67.5,64.2,14],[67.5,65.2,15],[67.5,66.2,36],[67.5,67.2,38],[67.5,68.2,28],[67.5,69.2,38],[67.5,70.2,19],[67.5,71.2,11],[67.5,72.2,4],[68.5,61.7,1],[68.5,63.2,7],[68.5,64.2,11],[68.5,65.2,16],[68.5,66.2,25],[68.5,67.2,31],[68.5,68.2,34],[68.5,69.2,48],[68.5,70.2,21],[68.5,71.2,18],[68.5,72.2,4],[68.5,73.2,3],[69.5,63.2,1],[69.5,64.2,16],[69.5,65.2,4],[69.5,66.2,17],[69.5,67.2,27],[69.5,68.2,20],[69.5,69.2,33],[69.5,70.2,25],[69.5,71.2,20],[69.5,72.2,11],[69.5,73.2,4],[69.5,73.7,5],[70.5,61.7,1],[70.5,63.2,1],[70.5,65.2,1],[70.5,66.2,1],[70.5,67.2,3],[70.5,68.2,12],[70.5,69.2,18],[70.5,70.2,14],[70.5,71.2,7],[70.5,72.2,4],[70.5,73.2,3],[70.5,73.7,3],[71.5,65.2,1],[71.5,66.2,3],[71.5,67.2,4],[71.5,68.2,3],[71.5,69.2,5],[71.5,70.2,10],[71.5,71.2,4],[71.5,72.2,9],[71.5,73.2,2],[71.5,73.7,2],[72.5,68.2,1],[72.5,69.2,2],[72.5,70.2,1],[72.5,71.2,2],[72.5,72.2,7],[72.5,73.2,2],[72.5,73.7,4],[73,72.2,1],[73,73.2,3]];
+const GX = [], GY = [];                                     // the 928 children, one record each
+for (const [p, c, k] of GALTON_CELLS) for (let i = 0; i < k; i++) { GX.push(p); GY.push(c); }
+// Anscombe (1973), R datasets::anscombe
+const ANS_X = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5], ANS_X4 = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8];
+const ANS_Y = [[8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68],
+  [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74],
+  [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73],
+  [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89]];
+const ansX = i => i === 3 ? ANS_X4 : ANS_X;
+// Berkeley 1973 admissions, all departments (homework 6): men admitted / rejected, women admitted / rejected
+const BERK = { mA: 1198, mR: 1493, fA: 557, fR: 1278 };
+
+/* ============================================================
+   STATISTICS
+   ============================================================ */
+function regressionLines(xs, ys) {
+  let n = 0, mx = 0, my = 0, sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const x = xs[i], y = ys[i];
+    n++;
+    const dx = x - mx, dy = y - my;               // deviations from the old means
+    mx += dx / n; my += dy / n;                   // core: Knuth's update of the two means
+    sxx += dx * (x - mx); syy += dy * (y - my);   // core: Welford's sums of squares (homework 4)
+    sxy += dx * (y - my);                         // core: the same update for the co-moment S_xy
+  }
+  const byx = sxy / sxx, bxy = sxy / syy;         // core: the two regression coefficients
+  return {
+    n, mx, my, sxx, syy, sxy,
+    r: sxy / Math.sqrt(sxx * syy),                // Pearson's r
+    yOnX: { a: my - byx * mx, b: byx },           // core: y = a + b·x, vertical distances
+    xOnY: { c: mx - bxy * my, d: bxy },           // core: x = c + d·y, horizontal distances
+    gm: Math.sign(sxy) * Math.sqrt(byx * bxy),    // core: signed geometric mean of the slopes
+  };
+}
+function pearson2(xs, ys) {               // the textbook two-pass formula, as an independent check
+  const n = xs.length; let mx = 0, my = 0;
+  for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+  mx /= n; my /= n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  return { r: sxy / Math.sqrt(sxx * syy), sxx, syy, sxy, mx, my };
+}
+function ranks(v) {                       // ranks 1..n, ties get the average rank
+  const idx = v.map((x, i) => i).sort((i, j) => v[i] - v[j]), out = new Array(v.length);
+  for (let s = 0; s < idx.length;) {
+    let e = s; while (e + 1 < idx.length && v[idx[e + 1]] === v[idx[s]]) e++;
+    for (let k = s; k <= e; k++) out[idx[k]] = (s + e) / 2 + 1;
+    s = e + 1;
+  }
+  return out;
+}
+const spearman = (x, y) => pearson2(ranks(x), ranks(y)).r;
+function majorAxis(st) {                  // slope of the leading eigenvector of [[Sxx, Sxy], [Sxy, Syy]]
+  const { sxx, syy, sxy } = st;
+  if (sxy === 0) return sxx >= syy ? 0 : Infinity;
+  return (syy - sxx + Math.sqrt((syy - sxx) ** 2 + 4 * sxy * sxy)) / (2 * sxy);
+}
+function tTest(r, n) {                    // t = r√(n − 2)/√(1 − r²), two-sided p from Student's t with n − 2 df
+  const nu = n - 2, t = r * Math.sqrt(nu / (1 - r * r));
+  return { t, nu, p: Number.isFinite(t) ? betaCdf(nu / (nu + t * t), nu / 2, .5) : 0 };
+}
+function tSlopes(st) {                    // the t statistic computed from each slope and its own standard error
+  const nu = st.n - 2;
+  const tyx = st.yOnX.b / Math.sqrt((st.syy - st.yOnX.b * st.sxy) / nu / st.sxx);
+  const txy = st.xOnY.d / Math.sqrt((st.sxx - st.xOnY.d * st.sxy) / nu / st.syy);
+  return { tyx, txy };
+}
+function tCrit(nu, alpha = .05) {         // the t with two-sided p = alpha, by bisection
+  let lo = 0, hi = 1000;
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (betaCdf(nu / (nu + m * m), nu / 2, .5) > alpha) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function classesOf(v, k) {                // the quantile class (0..k−1) of each value
+  const idx = v.map((x, i) => i).sort((i, j) => v[i] - v[j]), out = new Int32Array(v.length);
+  idx.forEach((i, rank) => { out[i] = Math.floor(k * rank / v.length); });
+  return out;
+}
+function quartileChi2(xs, ys, k = 4) {    // Pearson's χ² on the k × k table of quantile classes (homework 6)
+  const n = xs.length, cx = classesOf(xs, k), cy = classesOf(ys, k);
+  const O = Array.from({ length: k }, () => new Float64Array(k)), R = new Float64Array(k), C = new Float64Array(k);
+  for (let i = 0; i < n; i++) { O[cx[i]][cy[i]]++; R[cx[i]]++; C[cy[i]]++; }
+  let chi2 = 0;
+  for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) { const E = R[a] * C[b] / n; chi2 += (O[a][b] - E) ** 2 / E; }
+  const df = (k - 1) ** 2;
+  return { chi2, df, p: gammaQ(df / 2, chi2 / 2) };
+}
+function dCor(xs, ys) {
+  const n = xs.length, ra = new Float64Array(n), rb = new Float64Array(n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    ra[i] += Math.abs(xs[i] - xs[j]);           // row sums of the two distance matrices
+    rb[i] += Math.abs(ys[i] - ys[j]);
+  }
+  let ga = 0, gb = 0;
+  for (let i = 0; i < n; i++) { ra[i] /= n; rb[i] /= n; ga += ra[i] / n; gb += rb[i] / n; }
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const A = Math.abs(xs[i] - xs[j]) - ra[i] - ra[j] + ga;   // core: double centring
+    const B = Math.abs(ys[i] - ys[j]) - rb[i] - rb[j] + gb;
+    sab += A * B; saa += A * A; sbb += B * B;   // core: n²·dCov², n²·dVar²(X), n²·dVar²(Y)
+  }
+  return Math.sqrt(sab / Math.sqrt(saa * sbb)); // core: dCov / √(dVar(X)·dVar(Y))
+}
+
+/* Galton's statistics, used all over the page */
+const G = regressionLines(GX, GY);
+const sdx = st => Math.sqrt(st.sxx / (st.n - 1)), sdy = st => Math.sqrt(st.syy / (st.n - 1));
+const angleDeg = st => {                  // angle between the two lines in the (x, y) plane, from the two slopes
+  const m1 = st.yOnX.b, m2 = 1 / st.xOnY.d;
+  return Math.abs(Math.atan(m2) - Math.atan(m1)) * 180 / Math.PI;
+};
+
+/* ============================================================
+   EXERCISE 1. Correlation
+   ============================================================ */
+const EXP = { seed: 89, z1: [], z2: [] };   // a typical first sample: r within one standard error of ρ for n = 50, 200 and 1,000
+function newExpSample() {
+  const nr = normals(mulberry32(EXP.seed));
+  EXP.z1 = Array.from({ length: 1000 }, nr); EXP.z2 = Array.from({ length: 1000 }, nr);
+}
+function drawExplorer() {
+  const rho = +$('rhoIn').value, n = +$('expN').value, q = Math.sqrt(Math.max(0, 1 - rho * rho));
+  $('rhoOut').textContent = num(rho, 2);
+  const x = EXP.z1.slice(0, n), y = x.map((v, i) => rho * v + q * EXP.z2[i]);
+  const st = regressionLines(x, y), sx = sdx(st), sy = sdy(st);
+  const lim = Math.max(3, ...x.map(Math.abs), ...y.map(Math.abs)) * 1.05;
+  const fr = plot($('cvExp'), { x: [-lim, lim], y: [-lim, lim], xlab: 'x', ylab: 'y' });
+  seg(fr, st.mx, -lim, st.mx, lim, css('--ink'), 1.2, [5, 4]); seg(fr, -lim, st.my, lim, st.my, css('--ink'), 1.2, [5, 4]);
+  let pos = 0, neg = 0;
+  const ck = css('--key'), cp = css('--pub');
+  inFrame(fr, ctx => {
+    ctx.lineWidth = 1; ctx.strokeStyle = hexA(css('--line'), .5);
+    for (let i = 0; i < n; i++) {
+      const z = (x[i] - st.mx) / sx * ((y[i] - st.my) / sy);
+      if (z > 0) pos += z; else neg -= z;
+      ctx.beginPath(); ctx.arc(fr.X(x[i]), fr.Y(y[i]), Math.min(1.8 + 2.4 * Math.sqrt(Math.abs(z)), 8), 0, 2 * Math.PI);
+      ctx.fillStyle = hexA(z > 0 ? ck : cp, .6); ctx.fill(); ctx.stroke();
+    }
+  });
+  pos /= n - 1; neg /= n - 1;
+  $('legExp').innerHTML = leg('var(--key)', 'positive product: same-sign deviations') + leg('var(--pub)', 'negative product') + leg('var(--ink)', 'the means <span class="xbar">x</span> and ȳ', 'dash');
+  $('factsExp').innerHTML = tileHtml(num(rho, 2), 'population ρ of the simulation') + tileHtml(num(st.r, 3), `sample r of these ${fmtN(n)} points`) +
+    tileHtml(num(pos, 3), 'teal total: Σ of positive z<sub>x</sub>z<sub>y</sub>, divided by n − 1') + tileHtml(num(neg, 3), 'raspberry total: Σ of |negative z<sub>x</sub>z<sub>y</sub>|, divided by n − 1');
+  const share = pos + neg > 0 ? pos / (pos + neg) : .5;
+  $('vExp').innerHTML = `r = ${num(pos, 3)} − ${num(neg, 3)} = <b>${num(st.r, 3)}</b>. The positive products carry ${pc(share)} of the total weight. ` +
+    (Math.abs(rho) === 1 ? 'With |ρ| = 1 every point is on one line, and all products have the same sign.' :
+      Math.abs(rho) < .1 ? 'Near ρ = 0 the two colours balance, and r is close to 0 but never exactly 0: a sample keeps some chance correlation (exercise 3).' :
+        `The sample r differs from ρ = ${num(rho, 2)} by ${num(Math.abs(st.r - rho), 3)}: chance, which shrinks like 1/√n as n grows.`);
+}
+
+function ex1Text() {
+  const sc = regressionLines(GX, GY.map(v => v * 2.54));
+  $('kCovCm').textContent = `s_xy = ${num(G.sxy / (G.n - 1), 3)} square inches becomes ${num(sc.sxy / (sc.n - 1), 3)} inch·centimetres, while r stays ${num(sc.r, 4)}`;
+  const zx = GX.map(v => (v - G.mx) / sdx(G)), zy = GY.map(v => (v - G.my) / sdy(G));
+  const plus = zx.reduce((s, z, i) => s + (z + zy[i]) ** 2, 0) / (G.n - 1), minus = zx.reduce((s, z, i) => s + (z - zy[i]) ** 2, 0) / (G.n - 1);
+  $('dkC2').textContent = `Check on Galton’s data: the plus sign gives ${num(plus, 6)} = 2(1 + r) = ${num(2 * (1 + G.r), 6)}; the minus sign gives ${num(minus, 6)} = 2(1 − r) = ${num(2 * (1 - G.r), 6)}.`;
+  $('kTheta').textContent = `arccos(${num(G.r, 4)}) = ${num(Math.acos(G.r) * 180 / Math.PI, 1)}°`;
+  const swap = regressionLines(GY, GX).r, neg = regressionLines(GX.map(v => 75 - v), GY).r;
+  const typo = GY.slice(); typo[typo.indexOf(68.2)] = 682;  // one child’s height typed without its decimal point
+  const rt = regressionLines(GX, typo).r;
+  const rows = [
+    ['Symmetric: r(x, y) = r(y, x)', 'the formula treats x and y alike', `r(child, parent) = ${num(swap, 4)} = r(parent, child)`],
+    ['No units', 'the units cancel in s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>)', `children in centimetres: r = ${num(sc.r, 4)}, while the covariance is multiplied by 2.54`],
+    ['Unchanged by x → a + bx and y → c + dy with b, d &gt; 0; the sign flips if exactly one of b, d is negative', 'the z-scores are unchanged, or change sign', `mid-parent measured as “inches below 75”, 75 − x: r = ${num(neg, 4)}`],
+    ['Measures only linear association', 'it is built from the best straight line (exercise 2)', 'X uniform on [−1, 1], Y = X²: Y is a function of X, and r = 0 (exercise 3)'],
+    ['Sensitive to single points', 'means, variances and products are not robust', `one child’s 68.2 inches (mid-parent ${GX[GY.indexOf(68.2)]} in) typed as 682: r drops from ${num(G.r, 4)} to ${num(rt, 4)}`],
+    ['Not a slope', 'r is the slope only in standard units; in data units it is r·s<sub>y</sub>/s<sub>x</sub>', `r = ${num(G.r, 3)}, but the slope of child on parent is ${num(G.yOnX.b, 3)} inches per inch`],
+    ['Not causation', 'a common cause, or the way the data were selected, can create a correlation', 'homework 6: Berkeley admissions and Simpson’s paradox'],
+  ];
+  $('tProp').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+
+const ANS_LOOK = [
+  'A noisy linear trend: the case that r and the line are made for.',
+  'A smooth curve. The relationship is exact but not linear, and r only says how close it is to a line.',
+  'A perfect line, except for one outlier.',
+  'x is 8 for ten of the points. One extreme point creates the whole correlation.',
+];
+function ansTable() {
+  const names = ['I', 'II', 'III', 'IV'];
+  $('tAns').querySelector('tbody').innerHTML = ANS_Y.map((y, i) => {
+    const x = ansX(i), st = regressionLines(x, y);
+    return `<tr><td>Anscombe ${names[i]}</td><td>${num(st.mx, 2)}</td><td>${num(st.my, 3)}</td><td>${num(st.sxx / 10, 3)}</td><td>${num(st.syy / 10, 3)}</td><td>${num(st.r, 4)}</td>` +
+      `<td>y = ${num(st.yOnX.a, 3)} + ${num(st.yOnX.b, 4)} x</td><td>${pc(st.r * st.r)}</td><td>${num(spearman(x, y), 3)}</td></tr>`;
+  }).join('');
+  $('ansCharts').innerHTML = names.map((nm, i) => `<div class="chart"><h4>Anscombe ${nm}</h4><p class="look">${ANS_LOOK[i]}</p>` +
+    `<canvas id="cvA${i}" style="height:220px" role="img" aria-label="Scatter plot of Anscombe dataset ${nm} with its regression line"></canvas><div class="verdict" id="vA${i}"></div></div>`).join('');
+  const st = ANS_Y.map((y, i) => regressionLines(ansX(i), y));
+  const iOut = ANS_Y[2].indexOf(12.74), x3 = ANS_X.filter((_, j) => j !== iOut), y3 = ANS_Y[2].filter((_, j) => j !== iOut), s3 = regressionLines(x3, y3);
+  // a parabola through dataset II by least squares (normal equations of the 3 × 3 system), to show the curve is exact
+  const quad = (() => {
+    const x = ANS_X, y = ANS_Y[1], S = k => x.reduce((s, v) => s + v ** k, 0), T = k => x.reduce((s, v, j) => s + v ** k * y[j], 0);
+    const M = [[S(0), S(1), S(2), T(0)], [S(1), S(2), S(3), T(1)], [S(2), S(3), S(4), T(2)]];
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; }
+    const co = M.map((row, k) => row[3] / row[k]);
+    const sse = x.reduce((s, v, j) => s + (y[j] - co[0] - co[1] * v - co[2] * v * v) ** 2, 0);
+    return { co, r2: 1 - sse / st[1].syy };
+  })();
+  const vs = [
+    `r = ${num(st[0].r, 4)}, Spearman ${num(spearman(ANS_X, ANS_Y[0]), 3)}. The residuals scatter evenly around the line.`,
+    `r = ${num(st[1].r, 4)}. A parabola y = ${num(quad.co[0], 2)} + ${num(quad.co[1], 3)}x ${quad.co[2] < 0 ? '−' : '+'} ${num(Math.abs(quad.co[2]), 4)}x² fits with R² = ${quad.r2.toFixed(6)}.`,
+    `r = ${num(st[2].r, 4)}. Without the point (13, 12.74): r = ${s3.r.toFixed(6)} and y = ${num(s3.yOnX.a, 2)} + ${num(s3.yOnX.b, 3)}x.`,
+    `r = ${num(st[3].r, 4)}. Without the point (19, 12.5), x is constant and r is not even defined.`,
+  ];
+  vs.forEach((v, i) => { $('vA' + i).innerHTML = v; });
+}
+function drawAns() {
+  ANS_Y.forEach((y, i) => {
+    const x = ansX(i), st = regressionLines(x, y);
+    const fr = plot($('cvA' + i), { x: [2, 20], y: [2, 14], L: 34, xn: 5, yn: 4 });
+    lineYX(fr, st.yOnX.a, st.yOnX.b, css('--key'), 2);
+    bubbles(fr, aggregate(x, y), css('--ink'), 3.6, .7);
+  });
+}
+
+/* ============================================================
+   EXERCISE 2. The two regression lines on a chosen dataset
+   ============================================================ */
+function simData(rho, n, seed = 82) {     // bivariate normal, x around 50 (sd 10), y around 20 (sd 5)
+  const nr = normals(mulberry32(seed)), q = Math.sqrt(Math.max(0, 1 - rho * rho)), x = [], y = [];
+  for (let i = 0; i < n; i++) { const z1 = nr(), z2 = nr(); x.push(50 + 10 * z1); y.push(20 + 5 * (rho * z1 + q * z2)); }
+  return { x, y };
+}
+function parseOwn(text) {
+  const x = [], y = []; let skipped = 0;
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim(); if (!t) continue;
+    const f = t.split(/[\s,;]+/).map(Number);
+    if (f.length >= 2 && Number.isFinite(f[0]) && Number.isFinite(f[1])) { x.push(f[0]); y.push(f[1]); } else skipped++;
+  }
+  return { x, y, skipped };
+}
+function dataset(v) {
+  if (v === 'galton') return { x: GX, y: GY, name: 'Galton 1886', xlab: 'mid-parent height (in)', ylab: 'child (in)', diag: true };
+  if (v === 'galtonCm') return { x: GX, y: GY.map(c => c * 2.54), name: 'Galton, children in cm', xlab: 'mid-parent height (in)', ylab: 'child (cm)' };
+  if (v[0] === 'a') { const i = +v[1] - 1; return { x: ansX(i), y: ANS_Y[i], name: 'Anscombe ' + ['I', 'II', 'III', 'IV'][i], xlab: 'x', ylab: 'y' }; }
+  if (v === 'sim') {
+    const rho = Math.max(-1, Math.min(1, +$('simRho').value || 0)), n = Math.max(3, Math.min(5000, Math.round(+$('simN').value) || 300));
+    return { ...simData(rho, n), name: `simulated, ρ = ${num(rho, 2)}, n = ${fmtN(n)}`, xlab: 'x', ylab: 'y' };
+  }
+  const o = parseOwn($('ownData').value);
+  return { x: o.x, y: o.y, name: 'your data', xlab: 'x', ylab: 'y', skipped: o.skipped };
+}
+const CUR = { d: null, st: null, a: 0, b: 0 };
+function updData() {
+  const v = $('dsSel').value;
+  $('fSimRho').hidden = $('fSimN').hidden = v !== 'sim'; $('fOwn').hidden = v !== 'own';
+  const d = dataset(v);
+  const bad = d.x.length < 3 ? 'At least 3 pairs are needed.' : null;
+  const st = bad ? null : regressionLines(d.x, d.y);
+  const err = bad || (!(st.sxx > 0) ? 'All x are equal: s_x = 0, so neither r nor the line of y on x exists.' : !(st.syy > 0) ? 'All y are equal: s_y = 0, so r is not defined.' : null);
+  if (err) { $('stData').textContent = err + (CUR.d ? ` The charts below still show the last valid data (${CUR.d.name}).` : ''); return; }
+  $('stData').textContent = `${fmtN(st.n)} pairs read` + (d.skipped ? `, ${d.skipped} line${d.skipped > 1 ? 's' : ''} skipped.` : '.');
+  CUR.d = d; CUR.st = st; CUR.a = st.my; CUR.b = 0;          // start the functional map from the horizontal line ŷ = ȳ
+  setCand(st.my, 0);
+  regText(); drawTwo(); drawCand(); drawMap();
+}
+function regText() {
+  const { d, st } = CUR, b = st.yOnX, c = st.xOnY, m = majorAxis(st);
+  const r2 = pearson2(d.x, d.y).r, diff = Math.abs(r2 - st.gm);   // r from the two-pass formula, as in the table of the geometric mean
+  $('hTwo').textContent = `The two regression lines: ${d.name}`;
+  $('factsTwo').innerHTML = tileHtml(fmtN(st.n), 'pairs (x, y)') + tileHtml(num(st.r, 4), 'Pearson’s r') +
+    tileHtml(num(b.b, 4), 'b<sub>yx</sub>, slope of y on x') + tileHtml(num(c.d, 4), 'b<sub>xy</sub>, slope of x on y') +
+    tileHtml(num(b.b * c.d, 4), 'b<sub>yx</sub> · b<sub>xy</sub> = r²') + tileHtml(num(st.gm, 4), 'sign · √(b<sub>yx</sub> b<sub>xy</sub>) = r');
+  const steep = 1 / c.d;
+  $('vTwo').innerHTML = `y on x: <b>y = ${lin(b.a, b.b, 'x')}</b>. x on y: <b>x = ${lin(c.c, c.d, 'y')}</b>, a line of slope 1/b<sub>xy</sub> = ${Number.isFinite(steep) ? num(steep, 4) : '∞'} in this plane. ` +
+    `Both pass through <span class="m">(x̄, ȳ)</span> = (${num(st.mx, 3)}, ${num(st.my, 3)}). b<sub>yx</sub> · b<sub>xy</sub> = ${num(b.b * c.d, 6)} and r² = ${num(st.r * st.r, 6)}; sign · √(b<sub>yx</sub> b<sub>xy</sub>) = ${num(st.gm, 12)} from the one-pass slopes, against r = ${num(r2, 12)} from the two-pass formula: ${diff === 0 ? 'identical to the last digit' : `a difference of ${sci(diff, 1)}, which is rounding error`}. ` +
+    `The lines meet at an angle of ${num(angleDeg(st), 2)}°, and the orthogonal line has slope ${Number.isFinite(m) ? num(m, 4) : '∞'}.`;
+  const sx = sdx(st), sy = sdy(st), smin = st.syy * (1 - st.r * st.r);
+  const xb = '<span class="xbar">x</span>';   // x̄ drawn with an overline: the monospace font misplaces the combining macron
+  const rows = [['n', fmtN(st.n)], [xb, num(st.mx, 6)], ['ȳ', num(st.my, 6)], [`S<sub>xx</sub> = Σ(x − ${xb})²`, big(st.sxx)], ['S<sub>yy</sub> = Σ(y − ȳ)²', big(st.syy)],
+    [`S<sub>xy</sub> = Σ(x − ${xb})(y − ȳ)`, big(st.sxy)], ['s<sub>x</sub>, s<sub>y</sub>', `${num(sx, 5)}, ${num(sy, 5)}`], ['s<sub>xy</sub> = S<sub>xy</sub>/(n − 1)', num(st.sxy / (st.n - 1), 5)],
+    ['r = S<sub>xy</sub>/√(S<sub>xx</sub>S<sub>yy</sub>)', num(st.r, 6)], [`b<sub>yx</sub> = S<sub>xy</sub>/S<sub>xx</sub>,  a = ȳ − b<sub>yx</sub>${xb}`, `${num(b.b, 6)},  ${num(b.a, 5)}`],
+    [`b<sub>xy</sub> = S<sub>xy</sub>/S<sub>yy</sub>,  c = ${xb} − b<sub>xy</sub>ȳ`, `${num(c.d, 6)},  ${num(c.c, 5)}`], ['S<sub>min</sub> = S<sub>yy</sub>(1 − r²)', big(smin)], ['r² = 1 − S<sub>min</sub>/S<sub>yy</sub>', pc(st.r * st.r, 2)]];
+  $('tSums').querySelector('tbody').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+function drawTwo() {
+  const { d, st } = CUR; if (!st) return;
+  const fr = plot($('cvTwo'), { x: rangeOf(d.x), y: rangeOf(d.y), xlab: d.xlab, ylab: d.ylab }), m = majorAxis(st);
+  bubbles(fr, aggregate(d.x, d.y), css('--ink'), d.x.length > 300 ? 2.2 : 3.4, .45);
+  if (d.diag) lineYX(fr, 0, 1, css('--muted'), 1.2, [3, 4]);
+  seg(fr, st.mx, fr.y[0], st.mx, fr.y[1], css('--muted'), 1, [2, 4]); seg(fr, fr.x[0], st.my, fr.x[1], st.my, css('--muted'), 1, [2, 4]);
+  if (Number.isFinite(m)) lineYX(fr, st.my - m * st.mx, m, css('--step'), 2, [7, 5]); else lineXY(fr, st.mx, 0, css('--step'), 2, [7, 5]);
+  lineYX(fr, st.yOnX.a, st.yOnX.b, css('--key'), 2.6);
+  lineXY(fr, st.xOnY.c, st.xOnY.d, css('--hash'), 2.6);
+  $('legTwo').innerHTML = leg('var(--key)', 'y on x', 'line') + leg('var(--hash)', 'x on y', 'line') + leg('var(--step)', 'orthogonal line', 'dash') + (d.diag ? leg('var(--muted)', 'y = x', 'dash') : '');
+}
+
+/* the functional S(a, b): candidate line, and the map of S over the plane of lines */
+const S_direct = (d, a, b) => d.x.reduce((s, x, i) => s + (d.y[i] - a - b * x) ** 2, 0);
+function S_square(st, a, b) {             // the completed square: Sxx(b − b̂)² + n(ȳ − a − b x̄)² + Syy(1 − r²)
+  return st.sxx * (b - st.yOnX.b) ** 2 + st.n * (st.my - a - b * st.mx) ** 2 + st.syy * (1 - st.r * st.r);
+}
+function setCand(a, b) { CUR.a = a; CUR.b = b; $('candA').value = +a.toPrecision(6); $('candB').value = +b.toPrecision(6); }
+function drawCand() {
+  const { d, st, a, b } = CUR; if (!st) return;
+  const fr = plot($('cvCand'), { x: rangeOf(d.x), y: rangeOf(d.y), xlab: d.xlab, ylab: d.ylab });
+  const pts = aggregate(d.x, d.y), cs = css('--step');
+  inFrame(fr, ctx => {
+    ctx.strokeStyle = hexA(cs, .55); ctx.lineWidth = 1.2;
+    for (const p of pts) { ctx.beginPath(); ctx.moveTo(fr.X(p.x), fr.Y(p.y)); ctx.lineTo(fr.X(p.x), fr.Y(a + b * p.x)); ctx.stroke(); }
+  });
+  bubbles(fr, pts, css('--ink'), d.x.length > 300 ? 2.2 : 3.4, .45);
+  lineYX(fr, st.yOnX.a, st.yOnX.b, hexA(css('--key'), .45), 2);
+  lineYX(fr, a, b, cs, 2.6);
+  const S = S_direct(d, a, b), Sq = S_square(st, a, b), smin = st.syy * (1 - st.r * st.r);
+  $('vCand').innerHTML = `Candidate <b>ŷ = ${lin(a, b, 'x')}</b>: S = ${big(S)} summed directly (${big(Sq)} by the completed square), ` +
+    (smin > 0 ? `${num(S / smin, 3)} times the minimum ${big(smin)}.` : `against a minimum of 0: the points are exactly on a line.`) +
+    ` For the horizontal line ŷ = ȳ the ratio is 1/(1 − r²) = ${smin > 0 ? num(1 / (1 - st.r * st.r), 3) : '∞'}.`;
+}
+let MAPF = null;
+function drawMap() {                      // the map in the coordinates (b, m) with m = a + b·x̄, the height of the line at x̄
+  const { st, a, b } = CUR; if (!st) return;
+  const c = 1.3 * st.syy, db = Math.sqrt(c / st.sxx), dm = Math.sqrt(c / st.n);   // bounding box of S − S_min ≤ c
+  const bh = st.yOnX.b, my = st.my;
+  const fr = plot($('cvMap'), { x: [bh - db, bh + db], y: [my - dm, my + dm], xlab: 'slope b', ylab: 'line height at mean x', L: 54 });
+  MAPF = fr;
+  const { ctx } = fr, ck = css('--key'), cell = 3;
+  ctx.save(); ctx.beginPath(); ctx.rect(fr.L, fr.T, fr.pw, fr.ph); ctx.clip(); ctx.globalCompositeOperation = 'destination-over';
+  for (let px = fr.L; px < fr.L + fr.pw; px += cell) for (let py = fr.T; py < fr.T + fr.ph; py += cell) {
+    const bb = fr.x[0] + (px + cell / 2 - fr.L) / fr.pw * (fr.x[1] - fr.x[0]), mm = fr.y[1] - (py + cell / 2 - fr.T) / fr.ph * (fr.y[1] - fr.y[0]);
+    const u = (st.sxx * (bb - bh) ** 2 + st.n * (mm - my) ** 2) / st.syy;          // (S − S_min)/S_yy
+    ctx.fillStyle = hexA(ck, .06 + .5 * Math.exp(-2.2 * u) + (Math.floor(u * 4) % 2 ? .04 : 0));
+    ctx.fillRect(px, py, cell, cell);
+  }
+  ctx.restore();
+  inFrame(fr, ctx => {                     // the rings S − S_min = k·S_yy/4 are ellipses: draw them as curves
+    ctx.strokeStyle = hexA(css('--ink'), .45); ctx.lineWidth = 1;
+    for (let k = 1; k <= 5; k++) {
+      const ck2 = k * st.syy / 4; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const t = i / 240 * 2 * Math.PI, X = fr.X(bh + Math.sqrt(ck2 / st.sxx) * Math.cos(t)), Y = fr.Y(my + Math.sqrt(ck2 / st.n) * Math.sin(t));
+        i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = css('--ink'); ctx.fillRect(fr.X(0) - 4, fr.Y(my) - 4, 8, 8);
+    ctx.fillStyle = ck; ctx.strokeStyle = css('--line'); ctx.beginPath(); ctx.arc(fr.X(bh), fr.Y(my), 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = css('--step'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fr.X(b), fr.Y(a + b * st.mx), 8, 0, 2 * Math.PI); ctx.stroke();
+  });
+  // the same rings in the (b, a) plane: ellipses of the matrix [[n, Σx], [Σx, Σx²]], with axis ratio √(λmax/λmin)
+  const sx2 = st.sxx + st.n * st.mx * st.mx, tr = st.n + sx2, det = st.n * st.sxx, disc = Math.sqrt(tr * tr / 4 - det);
+  const ratio = Math.sqrt((tr / 2 + disc) / (tr / 2 - disc));
+  const smin = st.syy * (1 - st.r * st.r);
+  $('vMap').innerHTML = `Minimum at <span class="m">b̂</span> = ${num(bh, 4)} and <span class="m">a + b̂x̄ = ȳ</span> = ${num(my, 4)}, that is â = ${num(st.yOnX.a, 4)}, with S<sub>min</sub> = ${big(smin)}. The horizontal line has S = S<sub>yy</sub> = ${big(st.syy)}, and 1 − S<sub>min</sub>/S<sub>yy</sub> = ${num(1 - smin / st.syy, 4)} = r². Drawn over (b, a), each ring would be an ellipse ${ratio >= 100 ? fmtN(Math.round(ratio)) : num(ratio, 1)} times longer than it is wide.`;
+}
+
+/* r as the geometric mean: built-in datasets and 10,000 random ones */
+const GM = { rows: [], max: 0, maxRel: 0, axisOk: 0, tested: 0, skipped: 0 };
+function gmTest() {
+  const ids = ['galton', 'galtonCm', 'a1', 'a2', 'a3', 'a4'];
+  GM.rows = ids.map(id => { const d = dataset(id); return { name: d.name, ...gmRow(d.x, d.y) }; });
+  const sd = simData(-.4, 300); GM.rows.push({ name: 'simulated, ρ = −0.40, n = 300', ...gmRow(sd.x, sd.y) });
+  const rnd = mulberry32(83), nr = normals(rnd);
+  const draw = kind => kind === 0 ? nr() : kind === 1 ? rnd() : kind === 2 ? -Math.log(1 - rnd()) : Math.floor(5 * rnd());
+  for (let k = 0; k < 10000; k++) {
+    const n = 3 + Math.floor(498 * rnd()), kx = Math.floor(4 * rnd()), ke = Math.floor(4 * rnd()), beta = 4 * rnd() - 2, s = 3 * rnd();
+    const x = [], y = [];
+    for (let i = 0; i < n; i++) { const v = draw(kx); x.push(v); y.push(beta * v + s * draw(ke)); }
+    const st = regressionLines(x, y);
+    if (!(st.sxx > 0 && st.syy > 0 && st.sxy !== 0)) { GM.skipped++; continue; }
+    const r2 = pearson2(x, y).r, diff = Math.abs(r2 - st.gm);
+    GM.tested++; GM.max = Math.max(GM.max, diff); GM.maxRel = Math.max(GM.maxRel, diff / Math.abs(r2));
+    const m = majorAxis(st), lo = Math.min(st.yOnX.b, 1 / st.xOnY.d), hi = Math.max(st.yOnX.b, 1 / st.xOnY.d), tol = 1e-9 * (Math.abs(lo) + Math.abs(hi));
+    if (m >= lo - tol && m <= hi + tol) GM.axisOk++;
+  }
+}
+function gmRow(x, y) {
+  const st = regressionLines(x, y), r2 = pearson2(x, y).r;
+  return { n: st.n, r: r2, byx: st.yOnX.b, bxy: st.xOnY.d, gm: st.gm, diff: Math.abs(r2 - st.gm) };
+}
+function gmText() {
+  const tb = $('tGm').querySelector('tbody');
+  tb.innerHTML = GM.rows.map(r => `<tr><td>${r.name}</td><td>${fmtN(r.n)}</td><td>${num(r.r, 10)}</td><td>${num(r.byx, 6)}</td><td>${num(r.bxy, 6)}</td><td>${num(r.byx * r.bxy, 8)}</td><td>${num(r.gm, 10)}</td><td class="ok">${r.diff === 0 ? '0' : sci(r.diff, 1)}</td></tr>`).join('') +
+    `<tr class="final"><td>${fmtN(GM.tested)} random datasets</td><td>3–500</td><td colspan="5">largest difference over all of them (relative: ${sci(GM.maxRel, 1)})</td><td>${sci(GM.max, 1)}</td></tr>`;
+  $('gmNote').textContent = `The largest relative difference comes from a dataset with r close to 0, where the same absolute error is a larger fraction of r. ${GM.skipped ? GM.skipped + ' random datasets with a zero variance or a zero covariance were skipped.' : 'None of the random datasets had a zero variance or a zero covariance.'} The orthogonal slope lay between b_yx and 1/b_xy in ${fmtN(GM.axisOk)} of the ${fmtN(GM.tested)} datasets.`;
+  $('sMaxDiff').textContent = sci(GM.max, 1);
+  const s = G, g4 = (1 - s.r * s.r) / Math.abs(s.r) * sdx(s) * sdy(s) / (sdx(s) ** 2 + sdy(s) ** 2);
+  $('dkG1').textContent = `Galton: ${num(s.yOnX.b, 6)} × ${num(s.xOnY.d, 6)} = ${num(s.yOnX.b * s.xOnY.d, 8)}, and r² = ${num(s.r * s.r, 8)}.`;
+  $('dkG3').textContent = `Galton: √${num(s.yOnX.b * s.xOnY.d, 8)} = ${num(s.gm, 10)} = r. With the children in centimetres the slopes become ${num(s.yOnX.b * 2.54, 4)} and ${num(s.xOnY.d / 2.54, 4)}, but their product, and r, do not change.`;
+  $('dkG4').textContent = `Galton: arctan(1/b_xy) − arctan(b_yx) = ${num(angleDeg(s), 4)}°, and the formula gives arctan(${num(g4, 6)}) = ${num(Math.atan(g4) * 180 / Math.PI, 4)}°.`;
+}
+
+/* regression to the mean on Galton's classes */
+function classMeans(keys, vals) {         // mean of vals within each distinct key, with counts
+  const m = new Map();
+  keys.forEach((k, i) => { const e = m.get(k) || { k, s: 0, n: 0 }; e.s += vals[i]; e.n++; m.set(k, e); });
+  return [...m.values()].map(e => ({ key: e.k, mean: e.s / e.n, n: e.n })).sort((p, q) => p.key - q.key);
+}
+const GCOL = classMeans(GX, GY), GROW = classMeans(GY, GX);
+function meanText() {
+  const s = G, sx = sdx(s), sy = sdy(s);
+  const xp = s.mx + 2 * sx, yp = s.my + s.r * 2 * sy, yc = s.my + 2 * sy, xc = s.mx + s.r * 2 * sx;
+  $('rmText').innerHTML = `Galton saw this in 1886. A mid-parent 2 standard deviations above the mean (<span class="m">x̄ + 2s<sub>x</sub></span> = ${num(xp, 1)} inches) predicts a child only r·2 = ${num(2 * s.r, 2)} standard deviations above the mean (${num(yp, 1)} inches). He called it “regression towards mediocrity” and put the factor at about 2/3; in inches, the slope here is ${num(s.yOnX.b, 3)}. The effect runs in both directions. A child 2 standard deviations above the mean (${num(yc, 1)} inches) predicts a mid-parent also only ${num(2 * s.r, 2)} standard deviations above (${num(xc, 1)} inches). A biological force pulling each generation toward the average could not also act backwards in time. The effect is simply what a correlation below 1 implies.`;
+  const wls = (cls, mean0, key0) => { let a = 0, b = 0; for (const c of cls) { a += c.n * (c.key - key0) * (c.mean - mean0); b += c.n * (c.key - key0) ** 2; } return a / b; };
+  const bc = wls(GCOL, s.my, s.mx), br = wls(GROW, s.mx, s.my);
+  const big10 = GCOL.filter(c => c.n >= 10), top = big10[big10.length - 1], bot = big10[0];   // extreme classes with at least 10 children
+  $('vMean').innerHTML = `A line fitted to the ${GCOL.length} teal class means, each weighted by its number of children, has slope ${num(bc, 6)}: exactly b<sub>yx</sub> = ${num(s.yOnX.b, 6)}, because inside each class the deviations from the class mean add up to zero. The ${GROW.length} indigo means give ${num(br, 6)} = b<sub>xy</sub>. ` +
+    `The tallest mid-parent class with at least 10 children (${top.key} in, ${top.n} children) has children averaging ${num(top.mean, 1)} in; the shortest such class (${bot.key} in, ${bot.n} children) has children averaging ${num(bot.mean, 1)} in. Both are closer to the mean of ${num(s.my, 1)} in than their parents.`;
+}
+function drawMean() {
+  const fr = plot($('cvMean'), { x: [61, 75], y: [61, 75], xlab: 'mid-parent height (in)', ylab: 'child height (in)' });
+  lineYX(fr, 0, 1, css('--muted'), 1.2, [3, 4]);
+  lineYX(fr, G.yOnX.a, G.yOnX.b, css('--key'), 2.4);
+  lineXY(fr, G.xOnY.c, G.xOnY.d, css('--hash'), 2.4);
+  bubbles(fr, GCOL.map(c => ({ x: c.key, y: c.mean, k: c.n })), css('--key'), 1.1, .7);
+  bubbles(fr, GROW.map(c => ({ x: c.mean, y: c.key, k: c.n })), css('--hash'), 1.1, .7);
+  $('legMean').innerHTML = leg('var(--key)', 'mean child per mid-parent class, and y on x') + leg('var(--hash)', 'mean mid-parent per child class, and x on y') + leg('var(--muted)', 'y = x', 'dash');
+}
+
+/* inference */
+function infText() {
+  const ids = ['galton', 'galtonCm', 'a1', 'a2', 'a3', 'a4'];
+  const rows = ids.map(id => { const d = dataset(id); return { name: d.name, x: d.x, y: d.y }; });
+  const sd = simData(-.4, 300); rows.push({ name: 'simulated, ρ = −0.40, n = 300', ...sd });
+  $('tInf').querySelector('tbody').innerHTML = rows.map(r => {
+    const st = regressionLines(r.x, r.y), tt = tTest(st.r, st.n), ts = tSlopes(st);
+    return `<tr><td>${r.name}</td><td>${fmtN(st.n)}</td><td>${num(st.r, 4)}</td><td>${pc(st.r * st.r)}</td><td>${num(ts.tyx, 4)}</td><td>${num(ts.txy, 4)}</td><td>${pval(tt.p)}</td></tr>`;
+  }).join('');
+  const tg = tTest(G.r, G.n);
+  $('infNote').innerHTML = `Significance is not strength. With Galton’s 928 children, t = ${num(tg.t, 2)} and p = ${pval(tg.p)}: overwhelming evidence that ρ ≠ 0. Yet the line explains only <b>${pc(G.r * G.r)}</b> of the variation in the children’s heights. Anscombe’s four datasets share the same p = ${pval(tTest(regressionLines(ANS_X, ANS_Y[0]).r, 11).p)}, which means something only for dataset I, the only one where a straight line with normal errors is a sensible model.`;
+}
+
+function ex2Checks() {
+  const s = G, sx = sdx(s), sy = sdy(s);
+  $('dkR4').textContent = `Galton: S_xy/S_xx = ${big(s.sxy)} / ${big(s.sxx)} = ${num(s.yOnX.b, 6)}, and r·s_y/s_x = ${num(s.r, 6)} × ${num(sy, 4)}/${num(sx, 4)} = ${num(s.r * sy / sx, 6)}; â = ${num(s.my, 4)} − ${num(s.yOnX.b, 4)} × ${num(s.mx, 4)} = ${num(s.yOnX.a, 4)}.`;
+  const Sx = GX.reduce((t, v) => t + v, 0), Sx2 = GX.reduce((t, v) => t + v * v, 0);
+  $('dkR5').textContent = `Galton: n Σx² − (Σx)² = ${big(s.n * Sx2 - Sx * Sx)}, and n·S_xx = ${big(s.n * s.sxx)}.`;
+  const smin = S_direct({ x: GX, y: GY }, s.yOnX.a, s.yOnX.b);
+  $('dkR6').textContent = `Galton: the residuals of the fitted line give S = ${num(smin, 4)}, and S_yy(1 − r²) = ${num(s.syy * (1 - s.r * s.r), 4)}. The line explains r² = ${pc(s.r * s.r, 2)} of S_yy = ${num(s.syy, 2)}.`;
+  const tests = [[0, 1], [20, .7], [-40, 1.6]].map(([a, b]) => `S(${String(a).replace('-', '−')}, ${b}) = ${num(S_direct({ x: GX, y: GY }, a, b), 3)} directly, ${num(S_square(s, a, b), 3)} by the formula`);
+  $('dkComp').textContent = `Check on Galton’s data: ${tests.join('; ')}.`;
+}
+
+/* ============================================================
+   EXERCISE 3. Independence and uncorrelation
+   ============================================================ */
+const CONV = [];
+function simConv() {
+  const N = 1000, rnd = mulberry32(84), nr = normals(rnd);
+  const mk = (name, look, col, gen) => { const x = [], y = []; for (let i = 0; i < N; i++) { const [a, b] = gen(); x.push(a); y.push(b); } return { name, look, col, x, y }; };
+  CONV.push(mk('Independent: X, Y ~ N(0, 1)', 'The control: two independent normal variables. No pattern at all.', '--key', () => [nr(), nr()]));
+  CONV.push(mk('Example 2: Y = X²', 'Y is a function of X, yet the parabola is symmetric, so the products cancel.', '--pub', () => { const v = 2 * rnd() - 1; return [v, v * v]; }));
+  CONV.push(mk('Example 3: a circle', 'X = cos Θ and Y = sin Θ: every point satisfies X² + Y² = 1.', '--pub', () => { const t = 2 * Math.PI * rnd(); return [Math.cos(t), Math.sin(t)]; }));
+  CONV.push(mk('Example 4: Y = WX', 'Both variables are N(0, 1), yet the points lie on the two diagonals, because |Y| = |X|.', '--pub', () => { const v = nr(); return [v, rnd() < .5 ? v : -v]; }));
+  for (const c of CONV) { c.st = regressionLines(c.x, c.y); c.t = tTest(c.st.r, N); c.chi = quartileChi2(c.x, c.y); c.dc = dCor(c.x, c.y); }
+}
+function convText() {
+  $('convCharts').innerHTML = CONV.map((c, i) => `<div class="chart"><h4>${c.name}</h4><p class="look">${c.look}</p>` +
+    `<canvas id="cvC${i}" style="height:230px" role="img" aria-label="Scatter plot: ${c.name}"></canvas><div class="verdict ${i ? 'dep' : 'ind'}" id="vC${i}"></div></div>`).join('');
+  CONV.forEach((c, i) => {
+    $('vC' + i).innerHTML = `r = <b>${num(c.st.r, 3)}</b> (test of ρ = 0: p = ${pval(c.t.p)}). χ² = ${num(c.chi.chi2, 1)}, p = <b>${pval(c.chi.p)}</b>. Distance correlation ${num(c.dc, 3)}.`;
+  });
+  $('tConv').querySelector('tbody').innerHTML = CONV.map(c => `<tr><td>${c.name}</td><td>${num(c.st.r, 4)}</td><td>${pval(c.t.p)}</td><td>${num(c.chi.chi2, 1)}</td><td class="${c.chi.p < .05 ? 'bad' : 'ok'}">${pval(c.chi.p)}</td><td>${num(c.dc, 4)}</td></tr>`).join('');
+  const c2 = CONV[1], z = c2.st.r / Math.sqrt(11 / 7 / c2.x.length);
+  $('zEx2').textContent = ` In this sample, example 2 has r = ${num(c2.st.r, 3)}, which is ${num(z, 2)} of these corrected standard deviations away from 0. A deviation that large happens by chance with probability ${pc(2 * Phi(-Math.abs(z)), 1)}, and here it is chance: the population covariance is exactly 0.`;
+  $('sR2').textContent = num(CONV[1].st.r, 3); $('sP2').innerHTML = pval(CONV[1].chi.p);
+}
+function drawConv() {
+  CONV.forEach((c, i) => {
+    const lim = c.name.includes('circle') ? [-1.25, 1.25] : null;
+    const equal = !c.name.includes('X²');   // x and y share their units except in Y = X², so draw them on the same scale
+    const fr = plot($('cvC' + i), { x: lim || rangeOf(c.x, .04), y: lim || rangeOf(c.y, .04), L: 38, xn: 5, yn: 4, equal });
+    inFrame(fr, ctx => { ctx.fillStyle = hexA(css(c.col), .45); for (let j = 0; j < c.x.length; j++) { ctx.beginPath(); ctx.arc(fr.X(c.x[j]), fr.Y(c.y[j]), 2, 0, 2 * Math.PI); ctx.fill(); } });
+  });
+}
+function ex3Checks() {
+  // a discrete example: X ∈ {1, 2, 3} and an independent Y ∈ {0, 2}; the joint table is the product of the marginals
+  const xv = [1, 2, 3], px = [.2, .5, .3], yv = [0, 2], py = [.6, .4];
+  let exy = 0; xv.forEach((x, i) => yv.forEach((y, j) => { exy += x * y * px[i] * py[j]; }));
+  const ex = xv.reduce((s, x, i) => s + x * px[i], 0), ey = yv.reduce((s, y, j) => s + y * py[j], 0);
+  $('dkU2').textContent = `Check: X ∈ {1, 2, 3} with probabilities 0.2, 0.5, 0.3 and an independent Y ∈ {0, 2} with probabilities 0.6, 0.4. The double sum over the 6 cells of the product table gives E[XY] = ${exy.toFixed(4)}, and E[X]E[Y] = ${ex.toFixed(1)} × ${ey.toFixed(1)} = ${(ex * ey).toFixed(4)}.`;
+  const rnd = mulberry32(86), N = 100000, x = [], y = [];
+  for (let i = 0; i < N; i++) { x.push(rnd()); y.push(-Math.log(1 - rnd())); }
+  const st = regressionLines(x, y);
+  $('dkU5').textContent = `Simulation: ${fmtN(N)} independent pairs, X uniform on (0, 1) and Y exponential(1). Sample covariance ${num(st.sxy / (N - 1), 5)}, r = ${num(st.r, 5)}: inside the ±2/√n = ±${(2 / Math.sqrt(N)).toFixed(4)} expected from chance alone.`;
+  // Berkeley (homework 6): men = 1, admitted = 1, one record per applicant
+  const gx = [], ay = [];
+  const add = (g, a, k) => { for (let i = 0; i < k; i++) { gx.push(g); ay.push(a); } };
+  add(1, 1, BERK.mA); add(1, 0, BERK.mR); add(0, 1, BERK.fA); add(0, 0, BERK.fR);
+  const n = gx.length, r = regressionLines(gx, ay).r;
+  const O = [[BERK.mA, BERK.mR], [BERK.fA, BERK.fR]], Rw = O.map(rw => rw[0] + rw[1]), Cl = [O[0][0] + O[1][0], O[0][1] + O[1][1]];
+  let chi2 = 0; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const E = Rw[i] * Cl[j] / n; chi2 += (O[i][j] - E) ** 2 / E; }
+  $('dkB').textContent = `Berkeley (homework 6), men = 1 and admitted = 1: r over the ${fmtN(n)} applicants is ${num(r, 4)}; n·r² = ${num(n * r * r, 4)}, and Pearson’s χ² from the expected counts is ${num(chi2, 4)}.`;
+  $('sBerk').textContent = num(n * r * r, 2);
+}
+
+/* the sample r of independent normal pairs */
+const NULLR = {};
+function simNull(n) {
+  if (NULLR[n]) return NULLR[n];
+  const nr = normals(mulberry32(850 + n)), M = 20000, rs = new Float64Array(M), x = new Array(n), y = new Array(n);
+  for (let m = 0; m < M; m++) { for (let i = 0; i < n; i++) { x[i] = nr(); y[i] = nr(); } rs[m] = pearson2(x, y).r; }
+  const rCrit = alpha => { const t = tCrit(n - 2, alpha); return { t, r: t / Math.sqrt(n - 2 + t * t) }; };   // exact: P(|r| > r) = alpha
+  const { t: tc, r: rc } = rCrit(.05), r50 = rCrit(.5).r, r10 = rCrit(.1).r;
+  let s2 = 0, out = 0, out50 = 0, out10 = 0;
+  for (const r of rs) { const a = Math.abs(r); s2 += r * r; if (a > rc) out++; if (a > r50) out50++; if (a > r10) out10++; }
+  return (NULLR[n] = { n, rs, M, sd: Math.sqrt(s2 / M), out: out / M, rc, tc, r50, out50: out50 / M, r10, out10: out10 / M });
+}
+function drawNull() {
+  const n = +$('nullN').value, R = simNull(n), K = 50, w = 2 / K, cnt = new Float64Array(K);
+  for (const r of R.rs) cnt[Math.min(K - 1, Math.floor((r + 1) / w))]++;
+  const dens = r => Math.exp((n - 4) / 2 * Math.log1p(-r * r) - lnBeta(.5, (n - 2) / 2));
+  const bars = [...cnt].map((c, k) => [-1 + k * w, -1 + (k + 1) * w, c / (R.M * w)]);
+  const curve = Array.from({ length: 401 }, (_, i) => { const r = -1 + i / 200; return [r, Math.abs(r) < 1 ? dens(r) : 0]; });
+  const ymax = Math.max(...bars.map(b => b[2]), ...curve.slice(1, -1).map(p => p[1])) * 1.1;
+  const fr = plot($('cvNull'), { x: [-1, 1], y: [0, ymax], xlab: 'sample r', bars, barColor: css('--hash'), series: [{ pts: curve, color: css('--ink'), width: 2 }] });
+  seg(fr, -R.rc, 0, -R.rc, ymax, css('--pub'), 1.5, [5, 4]); seg(fr, R.rc, 0, R.rc, ymax, css('--pub'), 1.5, [5, 4]);
+  $('legNull').innerHTML = leg('var(--hash)', '20,000 simulated samples') + leg('var(--ink)', 'exact density', 'line') + leg('var(--pub)', '±r_c, 5% test', 'dash');
+  $('vNull').innerHTML = `n = ${n}: the standard deviation of the simulated r is <b>${R.sd.toFixed(4)}</b>, against 1/√(n − 1) = ${(1 / Math.sqrt(n - 1)).toFixed(4)}. The critical value is r<sub>c</sub> = ${R.rc.toFixed(4)} (t<sub>c</sub> = ${R.tc.toFixed(4)} with ${n - 2} df), and ${pc(R.out, 2)} of the samples exceed it, against the nominal 5%. So with n = ${n}, two variables that have nothing to do with each other give |r| &gt; ${R.r50.toFixed(2)} in half of the samples (simulated: ${pc(R.out50, 1)}) and |r| &gt; ${R.r10.toFixed(2)} in one sample out of ten (simulated: ${pc(R.out10, 1)}). With few data, a sizeable r is not evidence of a relationship until it has passed the test.`;
+  $('stNull').textContent = `${fmtN(R.M)} samples of ${n} pairs.`;
+}
+
+/* ============================================================
+   HERO AND SUMMARY
+   ============================================================ */
+function drawHero() {
+  const fr = plot($('heroPlot'), { x: [63, 74], y: [61, 74.5], L: 34, xn: 5, yn: 4 });
+  bubbles(fr, aggregate(GX, GY), css('--ink'), 1.5, .35);
+  lineYX(fr, G.yOnX.a, G.yOnX.b, css('--key'), 2.6);
+  lineXY(fr, G.xOnY.c, G.xOnY.d, css('--hash'), 2.6);
+  inFrame(fr, ctx => { ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(fr.X(G.mx), fr.Y(G.my), 4, 0, 2 * Math.PI); ctx.fill(); });
+}
+function summaryText() {
+  $('stk').textContent = `${num(G.r, 3)} = √(${num(G.yOnX.b, 3)} × ${num(G.xOnY.d, 3)})`;
+  const ra = ANS_Y.map((y, i) => regressionLines(ansX(i), y).r);
+  $('sAns').textContent = `${num(Math.min(...ra), 4)} to ${num(Math.max(...ra), 4)}`;
+  $('sByx').textContent = num(G.yOnX.b, 4); $('sBxy').textContent = num(G.xOnY.d, 4);
+  $('sProd').textContent = num(G.yOnX.b * G.xOnY.d, 4); $('sR').textContent = num(G.gm, 4);
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+showCode('codeReg', [regressionLines]);
+showCode('codeDcor', [dCor]);
+newExpSample();
+$('rhoIn').addEventListener('input', drawExplorer);
+$('expN').addEventListener('change', drawExplorer);
+$('expNew').addEventListener('click', () => { EXP.seed++; newExpSample(); drawExplorer(); });
+$('dsSel').addEventListener('change', updData);
+['simRho', 'simN', 'ownData'].forEach(id => $(id).addEventListener('input', updData));
+['candA', 'candB'].forEach(id => $(id).addEventListener('input', () => {
+  const a = parseFloat($('candA').value), b = parseFloat($('candB').value);
+  if (Number.isFinite(a) && Number.isFinite(b)) { CUR.a = a; CUR.b = b; drawCand(); drawMap(); }
+}));
+$('btnBest').addEventListener('click', () => { if (CUR.st) { setCand(CUR.st.yOnX.a, CUR.st.yOnX.b); drawCand(); drawMap(); } });
+$('btnFlat').addEventListener('click', () => { if (CUR.st) { setCand(CUR.st.my, 0); drawCand(); drawMap(); } });
+$('cvMap').addEventListener('click', e => {
+  if (!MAPF) return;
+  const rc = $('cvMap').getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+  if (px < MAPF.L || px > MAPF.L + MAPF.pw || py < MAPF.T || py > MAPF.T + MAPF.ph) return;
+  const b = MAPF.x[0] + (px - MAPF.L) / MAPF.pw * (MAPF.x[1] - MAPF.x[0]), m = MAPF.y[1] - (py - MAPF.T) / MAPF.ph * (MAPF.y[1] - MAPF.y[0]);
+  setCand(m - b * CUR.st.mx, b); drawCand(); drawMap();      // the map's vertical axis is the height a + b·x̄
+});
+$('nullN').addEventListener('change', drawNull);
+summaryText(); ex1Text(); ansTable(); ex2Checks(); meanText(); infText();
+// the heavier computations run after the first paint, one task each, so the page stays responsive
+const START = [gmTest, gmText, simConv, convText, ex3Checks, () => simNull(10), updData, () => {
+  redrawers.push(drawHero, drawExplorer, drawAns, drawTwo, drawCand, drawMap, drawMean, drawConv, drawNull);
+  redrawers.forEach(fn => fn());
+}];
+(function next(i) { if (i < START.length) setTimeout(() => { START[i](); next(i + 1); }, i ? 0 : 30); })(0);
+</script>
+</body>
+</html>

@@ -621,6 +621,9 @@ code{font-family:var(--mono);font-size:.84em}
 .controls .field select#epsSel,.controls .field select#idsPrior{min-width:9.5rem}   /* short options: no need for the 19rem of homework 6 */
 @media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}   /* the code window must not widen the page */
 @media (max-width:640px){.controls .field input[type=number]{min-width:0;width:6.5rem}}
+/* fix of December 2026: X̄ is X plus a combining macron, which only the math font (STIX) places correctly. In running text
+   it goes in .m, like the other math; in monospace text (legends, captions, check lines) the bar is an overline. */
+.xbar{text-decoration:overline}
 </style>
 </head>
 <body>
@@ -695,13 +698,13 @@ a += k;   b += n − k</pre>
     <div class="deriv">
       <div class="dstep"><span class="dn">a.s.</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> almost surely &nbsp;⇔&nbsp; <i>P</i>( { ω : <i>X<sub>n</sub></i>(ω) → <i>X</i>(ω) } ) = 1 &nbsp;⇔&nbsp; for every ε &gt; 0, &nbsp;<i>P</i>( sup<sub><i>k</i> ≥ <i>n</i></sub> |<i>X<sub>k</sub></i> − <i>X</i>| &gt; ε ) → 0</div><p class="dw">Almost every path converges as a sequence of numbers. The second form says the same thing in terms of probabilities: the chance that the path <i>ever again</i> strays farther than ε after time n goes to 0. It is a statement about the whole future of the path, not about one time.</p></div></div>
       <div class="dstep"><span class="dn">P</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in probability &nbsp;⇔&nbsp; for every ε &gt; 0, &nbsp;<i>P</i>( |<i>X<sub>n</sub></i> − <i>X</i>| &gt; ε ) → 0</div><p class="dw">At each single large time n, a deviation larger than ε is unlikely. The definition never links different times. A path may stray infinitely often, as long as the times at which it strays become rare enough.</p></div></div>
-      <div class="dstep"><span class="dn">L²</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in mean square &nbsp;⇔&nbsp; <i>E</i>[ (<i>X<sub>n</sub></i> − <i>X</i>)² ] → 0 &nbsp;&nbsp;(more generally, in L<sup>p</sup>: <i>E</i>|<i>X<sub>n</sub></i> − <i>X</i>|<sup><i>p</i></sup> → 0)</div><p class="dw">The average squared distance goes to 0. It needs finite second moments and is sensitive to rare, very large values: a deviation of size n that happens with probability 1/n still contributes n·(1/n)·n = n to the mean square. It is the natural mode for estimators, because E(θ̂ − θ)² is the mean squared error.</p></div></div>
+      <div class="dstep"><span class="dn">L²</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in mean square &nbsp;⇔&nbsp; <i>E</i>[ (<i>X<sub>n</sub></i> − <i>X</i>)² ] → 0 &nbsp;&nbsp;(more generally, in L<sup>p</sup>: <i>E</i>|<i>X<sub>n</sub></i> − <i>X</i>|<sup><i>p</i></sup> → 0)</div><p class="dw">The average squared distance goes to 0. It needs finite second moments and is sensitive to rare, very large values: a deviation of size n that happens with probability 1/n still contributes n·(1/n)·n = n to the mean square. It is the natural mode for estimators, because <span class="m">E(θ̂ − θ)²</span> is the mean squared error.</p></div></div>
       <div class="dstep"><span class="dn">D</span><div><div class="dm"><i>X<sub>n</sub></i> → <i>X</i> in distribution &nbsp;⇔&nbsp; <i>F<sub>n</sub></i>(<i>x</i>) → <i>F</i>(<i>x</i>) at every <i>x</i> where <i>F</i> is continuous &nbsp;⇔&nbsp; <i>E g</i>(<i>X<sub>n</sub></i>) → <i>E g</i>(<i>X</i>) for every bounded continuous <i>g</i></div><p class="dw">Only the distributions are compared. Xₙ and X need not be defined on the same space, and Xₙ need not be close to X at all. It is the only mode that is really about the law of Xₙ rather than about its values. Continuity points are excluded on purpose: Xₙ = 1/n should converge to 0, yet Fₙ(0) = 0 for every n while F(0) = 1.</p></div></div>
     </div>
     <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Mode</th><th>What is compared</th><th>Same probability space?</th><th>Typical result</th></tr></thead><tbody>
       <tr><td>almost sure</td><td>each path Xₙ(ω) with X(ω), over all future times</td><td>yes</td><td>strong law of large numbers, Glivenko–Cantelli</td></tr>
       <tr><td>in probability</td><td>Xₙ with X, one time n at a time</td><td>yes</td><td>weak law of large numbers, consistency of estimators</td></tr>
-      <tr><td>mean square (L²)</td><td>the average of (Xₙ − X)²</td><td>yes, and finite variances</td><td>X̄ₙ → μ with E(X̄ₙ − μ)² = σ²/n; mean squared error of estimators</td></tr>
+      <tr><td>mean square (L²)</td><td>the average of (Xₙ − X)²</td><td>yes, and finite variances</td><td><span class="m">X̄ₙ → μ</span> with <span class="m">E(X̄ₙ − μ)² = σ²/n</span>; mean squared error of estimators</td></tr>
       <tr><td>in distribution</td><td>only Fₙ with F</td><td>no</td><td>central limit theorem, asymptotic normality of estimators, Poisson limit</td></tr>
     </tbody></table></div>
 
@@ -734,11 +737,11 @@ a += k;   b += n − k</pre>
 
     <h3 id="c-counter">Counterexamples: the arrows do not reverse</h3>
     <div class="tbl-box auto scroll"><table class="num grid"><thead><tr><th>Sequence</th><th>limit</th><th>a.s.</th><th>in P</th><th>L²</th><th>in D</th><th>why</th></tr></thead><tbody>
-      <tr><td>1. Xₙ independent, Bernoulli(1/n)</td><td>0</td><td class="n">no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">P(Xₙ ≠ 0) = E Xₙ² = 1/n → 0, but Σ 1/n = ∞, so by the second Borel–Cantelli lemma Xₙ = 1 infinitely often on almost every path</td></tr>
-      <tr><td>2. Xₙ = n · 1{U ≤ 1/n}, one U ~ Uniform(0, 1)</td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="why">for each U &gt; 0, Xₙ = 0 as soon as n &gt; 1/U; but E Xₙ² = n² · (1/n) = n → ∞ (even E Xₙ = 1 for every n)</td></tr>
-      <tr><td>3. Xₙ = −Z for every n, Z ~ N(0, 1)</td><td>Z</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">−Z has the same distribution as Z, yet |Xₙ − Z| = 2|Z| never shrinks</td></tr>
-      <tr><td>4. Zₙ = √n (X̄ₙ − μ)/σ, i.i.d. steps (the CLT)</td><td>N(0, 1)</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">E(Z₂ₙ − Zₙ)² = 2 − √2 for every n, so (Zₙ) is not Cauchy in probability and has no limit in probability (simulated below)</td></tr>
-      <tr><td>5. Xₙ independent, Bernoulli(1/n²)</td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">Σ 1/n² &lt; ∞, so by the first Borel–Cantelli lemma only finitely many Xₙ are 1</td></tr>
+      <tr><td>1. <span class="m">Xₙ</span> independent, <span class="m">Bernoulli(1/n)</span></td><td>0</td><td class="n">no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">P(Xₙ ≠ 0) = E Xₙ² = 1/n → 0, but Σ 1/n = ∞, so by the second Borel–Cantelli lemma Xₙ = 1 infinitely often on almost every path</td></tr>
+      <tr><td>2. <span class="m">Xₙ = n · 1{U ≤ 1/n}</span>, one <span class="m">U ~ Uniform(0, 1)</span></td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="why">for each U &gt; 0, Xₙ = 0 as soon as n &gt; 1/U; but E Xₙ² = n² · (1/n) = n → ∞ (even E Xₙ = 1 for every n)</td></tr>
+      <tr><td>3. <span class="m">Xₙ = −Z</span> for every <span class="m">n</span>, <span class="m">Z ~ N(0, 1)</span></td><td>Z</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">−Z has the same distribution as Z, yet |Xₙ − Z| = 2|Z| never shrinks</td></tr>
+      <tr><td>4. <span class="m">Zₙ = √n (X̄ₙ − μ)/σ</span>, i.i.d. steps (the CLT)</td><td>N(0, 1)</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="y">yes</td><td class="why">E(Z₂ₙ − Zₙ)² = 2 − √2 for every n, so (Zₙ) is not Cauchy in probability and has no limit in probability (simulated below)</td></tr>
+      <tr><td>5. <span class="m">Xₙ</span> independent, <span class="m">Bernoulli(1/n²)</span></td><td>0</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="why">Σ 1/n² &lt; ∞, so by the first Borel–Cantelli lemma only finitely many Xₙ are 1</td></tr>
     </tbody></table></div>
     <div class="prose" style="margin-top:1.4rem">
       <p>Sequences 1 and 5 differ only in how fast P(Xₙ = 1) goes to 0, and that is exactly the difference between convergence in probability and almost sure convergence. The Borel–Cantelli lemmas make it precise. If Σ P(Aₙ) &lt; ∞, only finitely many of the events Aₙ occur. If the Aₙ are independent and Σ P(Aₙ) = ∞, infinitely many occur. With P(Xₙ = 1) = 1/n the expected number of 1s up to N is the harmonic number H<sub>N</sub> ≈ ln N + 0.577. It grows without bound, but so slowly that each block from 2ʲ to 2ʲ⁺¹ adds about ln 2 ≈ 0.69 of them.</p>
@@ -768,8 +771,8 @@ a += k;   b += n − k</pre>
 
     <h3 id="c-lln">The law of large numbers: in probability, and almost surely</h3>
     <div class="prose">
-      <p>Let X₁, X₂, … be i.i.d. with mean μ, and <span class="m">X̄ₙ = Sₙ/n</span>. The <b>weak law</b> says X̄ₙ → μ in probability. With a finite variance σ² the proof takes one line, I1 with <span class="m">E(X̄ₙ − μ)² = σ²/n</span> (derived in “Why √n” below), and on the way it shows X̄ₙ → μ in mean square too. Khinchin’s version needs only a finite mean. The <b>strong law</b> (Kolmogorov) says X̄ₙ → μ almost surely, and E|X₁| &lt; ∞ is enough. If E|X₁| = ∞, X̄ₙ diverges on almost every path. Etemadi (1981) showed that pairwise independence is enough for the strong law.</p>
-      <p>The two laws answer different questions. The weak law is about one fixed, large sample: the estimate X̄ₙ is probably close to μ. The strong law is about a single experiment that keeps running: the running average of this one sequence will eventually stay within ε of μ forever. That is what justifies reading a probability as a long-run frequency, and trusting a single long Monte Carlo run. The chart separates the two probabilities in the a.s. definition for Bernoulli(0.3) steps.</p>
+      <p>Let X₁, X₂, … be i.i.d. with mean μ, and <span class="m">X̄ₙ = Sₙ/n</span>. The <b>weak law</b> says <span class="m">X̄ₙ → μ</span> in probability. With a finite variance σ² the proof takes one line, I1 with <span class="m">E(X̄ₙ − μ)² = σ²/n</span> (derived in “Why √n” below), and on the way it shows <span class="m">X̄ₙ → μ</span> in mean square too. Khinchin’s version needs only a finite mean. The <b>strong law</b> (Kolmogorov) says <span class="m">X̄ₙ → μ</span> almost surely, and E|X₁| &lt; ∞ is enough. If E|X₁| = ∞, <span class="m">X̄ₙ</span> diverges on almost every path. Etemadi (1981) showed that pairwise independence is enough for the strong law.</p>
+      <p>The two laws answer different questions. The weak law is about one fixed, large sample: the estimate <span class="m">X̄ₙ</span> is probably close to μ. The strong law is about a single experiment that keeps running: the running average of this one sequence will eventually stay within ε of μ forever. That is what justifies reading a probability as a long-run frequency, and trusting a single long Monte Carlo run. The chart separates the two probabilities in the a.s. definition for Bernoulli(0.3) steps.</p>
     </div>
     <div class="controls">
       <div class="field"><label for="epsSel">Tolerance ε</label><select id="epsSel"><option value="2">0.02</option><option value="5" selected>0.05</option><option value="10">0.10</option></select></div>
@@ -806,7 +809,7 @@ a += k;   b += n − k</pre>
     <div class="charts">
       <div class="chart">
         <h4>Distance between time n and time 2n</h4>
-        <p class="look">Simulated mean squares over 10,000 paths. Raspberry: E(Z₂ₙ − Zₙ)², with the exact value 2 − √2 dashed. Teal: E(X̄₂ₙ − X̄ₙ)², with 1/(2n) dashed. Log–log axes.</p>
+        <p class="look">Simulated mean squares over 10,000 paths. Raspberry: E(Z₂ₙ − Zₙ)², with the exact value 2 − √2 dashed. Teal: E(<span class="xbar">X</span>₂ₙ − <span class="xbar">X</span>ₙ)², with 1/(2n) dashed. Log–log axes.</p>
         <div class="legend" id="legZ"></div>
         <canvas id="cvZ" role="img" aria-label="Mean squared distance between time n and time 2n for the normalized sum and for the average"></canvas>
         <div class="verdict" id="vZ"></div>
@@ -824,19 +827,19 @@ a += k;   b += n − k</pre>
 
     <h3 id="c-other">Other important results, and the mode each one uses</h3>
     <div class="tbl-box auto scroll"><table class="txt"><thead><tr><th>Result</th><th>Statement</th><th>Mode</th></tr></thead><tbody>
-      <tr><td>Weak LLN (Chebyshev, Khinchin)</td><td>X̄ₙ → μ</td><td>in probability (and in L² if σ² &lt; ∞)</td></tr>
-      <tr><td>Strong LLN (Kolmogorov, Etemadi)</td><td>X̄ₙ → μ</td><td>almost surely</td></tr>
-      <tr><td>Glivenko–Cantelli</td><td>sup<sub>x</sub> |F̂ₙ(x) − F(x)| → 0, where F̂ₙ is the empirical distribution function</td><td>almost surely, uniformly in x</td></tr>
-      <tr><td>Consistency of an estimator</td><td>θ̂ₙ → θ. Since MSE = variance + bias², an MSE that tends to 0 gives consistency through I1</td><td>in probability (“weak”), almost surely (“strong”), in L² (MSE → 0)</td></tr>
-      <tr><td>CLT (Lindeberg–Lévy, Lindeberg–Feller, Lyapunov)</td><td>√n (X̄ₙ − μ)/σ → N(0, 1)</td><td>in distribution</td></tr>
-      <tr><td>Slutsky’s theorem</td><td>Xₙ → X in D and Yₙ → c in P ⇒ Xₙ + Yₙ → X + c and YₙXₙ → cX in D</td><td>combines D with P</td></tr>
-      <tr><td>Continuous mapping</td><td>g continuous ⇒ g(Xₙ) → g(X)</td><td>preserves a.s., P and D</td></tr>
-      <tr><td>Delta method</td><td>√n (g(X̄ₙ) − g(μ)) → N(0, g′(μ)² σ²)</td><td>in distribution</td></tr>
-      <tr><td>Asymptotic normality of the MLE</td><td>√n (θ̂ₙ − θ) → N(0, 1/I(θ)), I the Fisher information</td><td>in distribution</td></tr>
-      <tr><td>Poisson limit (law of rare events)</td><td>Binomial(n, λ/n) → Poisson(λ)</td><td>in distribution</td></tr>
-      <tr><td>Lévy’s continuity theorem</td><td>characteristic functions φₙ(t) → φ(t) for every t, φ continuous at 0 ⇒ Xₙ → X in D</td><td>in distribution: the tool behind the CLT</td></tr>
-      <tr><td>Monte Carlo integration</td><td>(1/n) Σ g(Uᵢ) → ∫ g, with error about σ/√n</td><td>a.s. for the value (SLLN), in D for the error bars (CLT)</td></tr>
-      <tr><td>Bernstein–von Mises (exercise 2)</td><td>the posterior is close to N(θ̂ₙ, 1/(n I(θ)))</td><td>total-variation distance → 0 in probability</td></tr>
+      <tr><td>Weak LLN (Chebyshev, Khinchin)</td><td><span class="m">X̄ₙ → μ</span></td><td>in probability (and in L² if σ² &lt; ∞)</td></tr>
+      <tr><td>Strong LLN (Kolmogorov, Etemadi)</td><td><span class="m">X̄ₙ → μ</span></td><td>almost surely</td></tr>
+      <tr><td>Glivenko–Cantelli</td><td><span class="m">sup<sub>x</sub> |F̂ₙ(x) − F(x)| → 0</span>, where <span class="m">F̂ₙ</span> is the empirical distribution function</td><td>almost surely, uniformly in x</td></tr>
+      <tr><td>Consistency of an estimator</td><td><span class="m">θ̂ₙ → θ</span>. Since MSE = variance + bias², an MSE that tends to 0 gives consistency through I1</td><td>in probability (“weak”), almost surely (“strong”), in L² (MSE → 0)</td></tr>
+      <tr><td>CLT (Lindeberg–Lévy, Lindeberg–Feller, Lyapunov)</td><td><span class="m">√n (X̄ₙ − μ)/σ → N(0, 1)</span></td><td>in distribution</td></tr>
+      <tr><td>Slutsky’s theorem</td><td><span class="m">Xₙ → X</span> in D and <span class="m">Yₙ → c</span> in P ⇒ <span class="m">Xₙ + Yₙ → X + c</span> and <span class="m">YₙXₙ → cX</span> in D</td><td>combines D with P</td></tr>
+      <tr><td>Continuous mapping</td><td><span class="m">g</span> continuous ⇒ <span class="m">g(Xₙ) → g(X)</span></td><td>preserves a.s., P and D</td></tr>
+      <tr><td>Delta method</td><td><span class="m">√n (g(X̄ₙ) − g(μ)) → N(0, g′(μ)² σ²)</span></td><td>in distribution</td></tr>
+      <tr><td>Asymptotic normality of the MLE</td><td><span class="m">√n (θ̂ₙ − θ) → N(0, 1/I(θ))</span>, I the Fisher information</td><td>in distribution</td></tr>
+      <tr><td>Poisson limit (law of rare events)</td><td><span class="m">Binomial(n, λ/n) → Poisson(λ)</span></td><td>in distribution</td></tr>
+      <tr><td>Lévy’s continuity theorem</td><td>characteristic functions <span class="m">φₙ(t) → φ(t)</span> for every <span class="m">t</span>, <span class="m">φ</span> continuous at 0 ⇒ <span class="m">Xₙ → X</span> in D</td><td>in distribution: the tool behind the CLT</td></tr>
+      <tr><td>Monte Carlo integration</td><td><span class="m">(1/n) Σ g(Uᵢ) → ∫ g</span>, with error about <span class="m">σ/√n</span></td><td>a.s. for the value (SLLN), in D for the error bars (CLT)</td></tr>
+      <tr><td>Bernstein–von Mises (exercise 2)</td><td>the posterior is close to <span class="m">N(θ̂ₙ, 1/(n I(θ)))</span></td><td>total-variation distance → 0 in probability</td></tr>
     </tbody></table></div>
 
     <h3 id="c-sqrt">Why √n: variances add</h3>
@@ -863,10 +866,10 @@ a += k;   b += n − k</pre>
       <canvas id="cvDep" class="tall" role="img" aria-label="Variance of the sum against n for independent, AR(1), common-shock and differenced processes"></canvas>
       <div class="verdict" id="vDep"></div>
     </div>
-    <p class="small prose" style="margin-top:1.2rem">The table measures the effect on inference at n = 1,024. “Effective n” is n²/Var(Sₙ): the number of independent observations that would give the same Var(X̄ₙ). The coverage of the textbook interval X̄ₙ ± 1.96 sₙ/√n is simulated over the 2,000 paths. Its large-n value is 2Φ(1.96 √(n s²/Var(Sₙ))) − 1, where s² is the limit of the sample variance (1, or 1 − c for the common shock).</p>
+    <p class="small prose" style="margin-top:1.2rem">The table measures the effect on inference at n = 1,024. “Effective n” is n²/Var(Sₙ): the number of independent observations that would give the same <span class="m">Var(X̄ₙ)</span>. The coverage of the textbook interval <span class="m">X̄ₙ ± 1.96 sₙ/√n</span> is simulated over the 2,000 paths. Its large-n value is 2Φ(1.96 √(n s²/Var(Sₙ))) − 1, where s² is the limit of the sample variance (1, or 1 − c for the common shock).</p>
     <div class="tbl-box auto scroll"><table class="num" id="tDep"><thead><tr><th>Process</th><th>lag-1 corr.</th><th>Var(Sₙ)/n</th><th>sim.</th><th>effective n</th><th>coverage, theory</th><th>sim.</th></tr></thead><tbody></tbody></table></div>
     <div class="prose" style="margin-top:1.4rem">
-      <p><b>Weak, short-range dependence</b> (AR(1)) keeps the √n rate and the CLT, but replaces σ² by the long-run variance <span class="m">σ²(1 + ρ)/(1 − ρ)</span>, the sum of all autocovariances. The textbook formula s/√n then understates the error by a factor √3. The interval looks precise but misses the mean about a quarter of the time. This is why time series, clustered or spatial data need HAC (“Newey–West”) or cluster-robust standard errors, block bootstraps, or an effective sample size. <b>A common component</b> never averages out: X̄ₙ → √c W, a random limit, so there is no LLN and more data do not help. This is the situation of a systematic error shared by all measurements. <b>Negative dependence</b> can beat √n, and antithetic variates in Monte Carlo use exactly this. Long-range dependence gives Var(Sₙ) ∝ n<sup>2H</sup> with a Hurst exponent H ≠ ½, and a rate n<sup>H</sup> instead of √n.</p>
+      <p><b>Weak, short-range dependence</b> (AR(1)) keeps the √n rate and the CLT, but replaces σ² by the long-run variance <span class="m">σ²(1 + ρ)/(1 − ρ)</span>, the sum of all autocovariances. The textbook formula s/√n then understates the error by a factor √3. The interval looks precise but misses the mean about a quarter of the time. This is why time series, clustered or spatial data need HAC (“Newey–West”) or cluster-robust standard errors, block bootstraps, or an effective sample size. <b>A common component</b> never averages out: <span class="m">X̄ₙ → √c W</span>, a random limit, so there is no LLN and more data do not help. This is the situation of a systematic error shared by all measurements. <b>Negative dependence</b> can beat √n, and antithetic variates in Monte Carlo use exactly this. Long-range dependence gives Var(Sₙ) ∝ n<sup>2H</sup> with a Hurst exponent H ≠ ½, and a rate n<sup>H</sup> instead of √n.</p>
       <p><b>Finite variance matters too.</b> V2 needs σ² &lt; ∞. For the Cauchy distribution even the mean does not exist, and the average of n independent standard Cauchy variables is again standard Cauchy for every n. No normalization by √n (or by n) makes it converge to a constant. Sums of heavy-tailed variables with tail index α &lt; 2 need the scale n<sup>1/α</sup> and have stable, non-normal limits.</p>
     </div>
     <div class="chart">
@@ -961,7 +964,7 @@ a += k;   b += n − k</pre>
       <div class="dstep"><span class="dn">P2</span><div><div class="dm">π(<i>p</i>) = Beta(<i>a</i>, <i>b</i>) &nbsp;∝&nbsp; <i>p</i><sup><i>a</i> − 1</sup> (1 − <i>p</i>)<sup><i>b</i> − 1</sup>, &nbsp;&nbsp; prior mean <i>a</i>/(<i>a</i> + <i>b</i>)</div><p class="dw">a and b act like a earlier successes and b earlier failures: the prior is worth about a + b attempts, which is exactly the weight it gets in P4.</p></div></div>
       <div class="dstep"><span class="dn">P3</span><div><div class="dm">π(<i>p</i> | <i>k</i>) ∝ <i>p</i><sup><i>a</i> + <i>k</i> − 1</sup> (1 − <i>p</i>)<sup><i>b</i> + <i>n</i> − <i>k</i> − 1</sup> &nbsp;=&nbsp; Beta(<i>a</i> + <i>k</i>, &nbsp;<i>b</i> + <i>n</i> − <i>k</i>)</div><p class="dw">Multiply P1 by P2 (B5). The whole update is two additions: a += k, b += n − k.</p><div class="dchk" id="dkP3"></div></div></div>
       <div class="dstep"><span class="dn">P4</span><div><div class="dm"><i>E</i>[<i>p</i> | <i>k</i>] = (<i>a</i> + <i>k</i>)/(<i>a</i> + <i>b</i> + <i>n</i>) = <i>w</i> · <i>k</i>/<i>n</i> + (1 − <i>w</i>) · <i>a</i>/(<i>a</i> + <i>b</i>), &nbsp;&nbsp; <i>w</i> = <i>n</i>/(<i>a</i> + <i>b</i> + <i>n</i>)</div><p class="dw">The posterior mean is a weighted average of the data’s estimate k/n (the MLE) and the prior mean. The data’s weight w goes to 1 as n grows, and the prior’s weight (a + b)/(a + b + n) falls like 1/n.</p><div class="dchk" id="dkP4"></div></div></div>
-      <div class="dstep final"><span class="dn">P5</span><div><div class="dm">Var(<i>p</i> | <i>k</i>) = <i>m</i>(1 − <i>m</i>) / (<i>a</i> + <i>b</i> + <i>n</i> + 1) &nbsp;≈&nbsp; <i>p</i>(1 − <i>p</i>)/<i>n</i>, &nbsp;&nbsp; <i>m</i> = <i>E</i>[<i>p</i> | <i>k</i>]</div><p class="dw">The posterior standard deviation shrinks like 1/√n, with the same σ/√n as the standard error of exercise 1. This is the Bernstein–von Mises theorem in a simple case: for large n the posterior is close to the normal N(k/n, p̂(1 − p̂)/n) whatever the (positive, smooth) prior.</p><div class="dchk" id="dkP5"></div></div></div>
+      <div class="dstep final"><span class="dn">P5</span><div><div class="dm">Var(<i>p</i> | <i>k</i>) = <i>m</i>(1 − <i>m</i>) / (<i>a</i> + <i>b</i> + <i>n</i> + 1) &nbsp;≈&nbsp; <i>p</i>(1 − <i>p</i>)/<i>n</i>, &nbsp;&nbsp; <i>m</i> = <i>E</i>[<i>p</i> | <i>k</i>]</div><p class="dw">The posterior standard deviation shrinks like 1/√n, with the same σ/√n as the standard error of exercise 1. This is the Bernstein–von Mises theorem in a simple case: for large n the posterior is close to the normal <span class="m">N(k/n, p̂(1 − p̂)/n)</span> whatever the (positive, smooth) prior.</p><div class="dchk" id="dkP5"></div></div></div>
     </div>
     <div class="controls">
       <div class="field grow" style="flex:1 1 100%"><label for="prSel">Prior</label><select id="prSel"></select></div>
@@ -1007,7 +1010,7 @@ a += k;   b += n − k</pre>
 
     <h3 id="b-zero">Zero successes, and a prior of zero</h3>
     <div class="prose">
-      <p><b>Zero counts.</b> A penetration test with 0 successes in 20 attempts gives the maximum-likelihood estimate p̂ = 0, which says the attack never works. Nobody believes that. With the uniform prior the posterior is Beta(1, 21). Its mean is Laplace’s rule of succession, (k + 1)/(n + 2) = <b id="zMean">…</b>, and its 95% upper bound is 1 − 0.05<sup>1/21</sup> = <b id="zU">…</b> (from the quantile function: <b id="zUq">…</b>). The Jeffreys prior gives <b id="zJ">…</b>. The frequentist answers are close: the exact one-sided Clopper–Pearson bound 1 − 0.05<sup>1/20</sup> = <b id="zCP">…</b> and the “rule of three” approximation 3/n = 0.15. Here the prior does exactly what is wanted: it turns “never seen” into “rare, at most about 13%”.</p>
+      <p><b>Zero counts.</b> A penetration test with 0 successes in 20 attempts gives the maximum-likelihood estimate <span class="m">p̂ = 0</span>, which says the attack never works. Nobody believes that. With the uniform prior the posterior is Beta(1, 21). Its mean is Laplace’s rule of succession, (k + 1)/(n + 2) = <b id="zMean">…</b>, and its 95% upper bound is 1 − 0.05<sup>1/21</sup> = <b id="zU">…</b> (from the quantile function: <b id="zUq">…</b>). The Jeffreys prior gives <b id="zJ">…</b>. The frequentist answers are close: the exact one-sided Clopper–Pearson bound 1 − 0.05<sup>1/20</sup> = <b id="zCP">…</b> and the “rule of three” approximation 3/n = 0.15. Here the prior does exactly what is wanted: it turns “never seen” into “rare, at most about 13%”.</p>
       <p><b>Zero priors.</b> If π(θ) = 0 on some region, the posterior is 0 there whatever the data, because it is a product. A prior that rules out p &gt; 0.5 (“this system cannot be broken more often than not”) will never be revised above 0.5, even after 1,000 successes in 1,000 attempts. Lindley called the advice never to give probability 0 or 1 to anything that is not logically impossible or certain “Cromwell’s rule”. In practice it means keeping a little prior mass on every outcome that is physically possible.</p>
     </div>
 
@@ -1049,7 +1052,7 @@ a += k;   b += n − k</pre>
       <tr><td>Main tool</td><td>sampling distribution of an estimator: p-values, confidence intervals</td><td>posterior distribution</td></tr>
       <tr><td>A 95% interval means</td><td>the procedure covers the true θ in 95% of repetitions</td><td>P(θ in the interval | these data) = 0.95</td></tr>
       <tr><td>Prior information</td><td>not used formally</td><td>used through π(θ)</td></tr>
-      <tr><td>Large n</td><td>θ̂ ≈ N(θ, 1/(n I(θ))) by the CLT</td><td>posterior ≈ N(θ̂, 1/(n I(θ̂))) by Bernstein–von Mises: numerically the same intervals</td></tr>
+      <tr><td>Large n</td><td><span class="m">θ̂ ≈ N(θ, 1/(n I(θ)))</span> by the CLT</td><td>posterior <span class="m">≈ N(θ̂, 1/(n I(θ̂)))</span> by Bernstein–von Mises: numerically the same intervals</td></tr>
     </tbody></table></div>
     <div class="prose" style="margin-top:1.4rem">
       <p><b>Influence on the conclusions.</b> The two examples show the two ends. In the alarm example the prior is not a matter of opinion. The base rate is a measurable frequency, and ignoring it is simply an error. Different base rates (1 in 10 against 1 in 10,000) turn the same alert from “almost surely an attack” into “almost surely noise”. In the success-rate example, with 10 attempts the optimistic vendor prior leads to “probably below the 20% threshold”, while the other three say “probably above”. With 1,000 attempts all four agree. The likelihood’s information grows like n, while the prior’s stays fixed. This is the Bayesian counterpart of the √n of exercise 1: the posterior concentrates around the truth at rate 1/√n, as long as the prior does not exclude it.</p>
@@ -1362,13 +1365,13 @@ function simLLN(E) {
     let d = 0, lim = 0, L = 0, g = 0, next = LLN_GRID[0];   // d = 100k − 30n and lim = E·n, kept as integers
     for (let n = 1; n <= LLN_N; n++) {
       d += rnd() < .3 ? 70 : -30; lim += E;               // one Bernoulli(0.3) step
-      const out = d > lim || d < -lim;                    // |X̄_n − 0.3| > ε
+      const out = d > lim || d < -lim;                    // |Xbar_n − 0.3| > ε
       if (out) L = n;                                     // core: the last time the running mean is farther than ε
       if (n === next) { if (out) single[g]++; next = LLN_GRID[++g] ?? Infinity; }
     }
     last[i] = L;
   }
-  // core: some k in [n, N] with |X̄_k − p| > ε  ⇔  the last such time is ≥ n
+  // core: some k in [n, N] with |Xbar_k − p| > ε  ⇔  the last such time is ≥ n
   const sup = LLN_GRID.map(n => last.filter(L => L >= n).length / LLN_M);
   return { E, sup, single: [...single].map(v => v / LLN_M), exact: LLN_GRID.map(n => tailExact(n, E)) };
 }
@@ -1389,13 +1392,13 @@ function drawLLN() {
       { pts: G.map((n, g) => [n, LLN.single[g]]), color: css('--key'), line: false, dots: true, r: 2.6 },
       { pts: G.map((n, g) => [n, LLN.sup[g]]), color: css('--hash'), width: 2.2, dots: true, r: 2.6 },
     ] });
-  $('legLLN').innerHTML = leg('var(--key)', 'P(|X̄ₙ − p| > ε), exact', 'line') + leg('var(--key)', 'the same, simulated') +
-    leg('var(--hash)', 'P(some k ≥ n has |X̄ₖ − p| > ε), simulated', 'line') + leg('var(--step)', 'Chebyshev bound σ²/(nε²)', 'dash');
+  $('legLLN').innerHTML = leg('var(--key)', 'P(|<span class="xbar">X</span>ₙ − p| > ε), exact', 'line') + leg('var(--key)', 'the same, simulated') +
+    leg('var(--hash)', 'P(some k ≥ n has |<span class="xbar">X</span>ₖ − p| > ε), simulated', 'line') + leg('var(--step)', 'Chebyshev bound σ²/(nε²)', 'dash');
   const first = arr => { const g = arr.findIndex((v, i) => arr.slice(i).every(u => u < .05)); return g < 0 ? null : G[g]; };
   const nS = first(LLN.exact), nU = first(LLN.sup), nC = Math.ceil(.21 / (.05 * e * e));
   const g100 = G.indexOf(100);
   $('vLLN').innerHTML = `With ε = ${e.toFixed(2)}: at n = 100 a deviation larger than ε has probability ${pc(LLN.exact[g100])} (exact; simulated ${pc(LLN.single[g100])}), while the probability that the running mean leaves the ε-band at <i>some</i> later time is ${pc(LLN.sup[g100])}. The single-time probability stays below 5% from n ≈ ${nS ? fmtN(nS) : '—'}, the whole-future probability only from n ≈ ${nU ? fmtN(nU) : '—'}. Chebyshev guarantees 5% only from n = ${fmtN(nC)}: it is a crude bound, but it is enough for the proof. Both curves go to 0, so here the weak and the strong law both hold. In the Bernoulli(1/n) counterexample the first kind of curve goes to 0 while the second stays at 1.`;
-  $('dkV4').textContent = `check: with p = 0.3, ε = ${e.toFixed(2)}, n = 1,000: exact P(|X̄ₙ − p| > ε) = ${sci(LLN.exact[G.indexOf(1000)], 2)} ≤ σ²/(nε²) = ${(.21 / (1000 * e * e)).toFixed(4)}`;
+  $('dkV4').innerHTML = `check: with p = 0.3, ε = ${e.toFixed(2)}, n = 1,000: exact P(|<span class="xbar">X</span>ₙ − p| > ε) = ${sci(LLN.exact[G.indexOf(1000)], 2)} ≤ σ²/(nε²) = ${(.21 / (1000 * e * e)).toFixed(4)}`;
 }
 
 /* ============================================================
@@ -1462,9 +1465,9 @@ function drawZ() {
       { pts: ZS.map(z => [z.n, z.dz]), color: cp, dots: true },
       { pts: ZS.map(z => [z.n, z.dm]), color: ck, dots: true },
     ] });
-  $('legZ').innerHTML = leg('var(--pub)', 'E(Z₂ₙ − Zₙ)²') + leg('var(--key)', 'E(X̄₂ₙ − X̄ₙ)²') + leg('var(--ink)', 'exact', 'dash');
+  $('legZ').innerHTML = leg('var(--pub)', 'E(Z₂ₙ − Zₙ)²') + leg('var(--key)', 'E(<span class="xbar">X</span>₂ₙ − <span class="xbar">X</span>ₙ)²') + leg('var(--ink)', 'exact', 'dash');
   const L = ZS[ZS.length - 1];
-  $('vZ').innerHTML = `At n = ${fmtN(L.n)}: E(Z₂ₙ − Zₙ)² = <b>${L.dz.toFixed(3)}</b> (exact ${T2.toFixed(3)}), the same as at n = 10 (${ZS[0].dz.toFixed(3)}). The average, instead, has E(X̄₂ₙ − X̄ₙ)² = ${sci(L.dm, 2)} (exact ${sci(1 / (2 * L.n), 2)}). The average converges; the normalized sum only converges in distribution.`;
+  $('vZ').innerHTML = `At n = ${fmtN(L.n)}: <span class="m">E(Z₂ₙ − Zₙ)²</span> = <b>${L.dz.toFixed(3)}</b> (exact ${T2.toFixed(3)}), the same as at n = 10 (${ZS[0].dz.toFixed(3)}). The average, instead, has <span class="m">E(X̄₂ₙ − X̄ₙ)²</span> = ${sci(L.dm, 2)} (exact ${sci(1 / (2 * L.n), 2)}). The average converges; the normalized sum only converges in distribution.`;
   $('sZ').textContent = L.dz.toFixed(3);
   const s = ZS.find(z => z.n === 1000);
   plot($('cvScatter'), { x: [-4, 4], y: [-4, 4], L: 34, xlab: 'Zₙ', xn: 8,
@@ -1665,7 +1668,7 @@ function updBeta() {
     tileHtml(pc(w), 'weight of the data, n/(a + b + n)');
   $('dkP3').textContent = `check: Beta(${+a.toFixed(3)}, ${+b.toFixed(3)}) with k = ${k}, n − k = ${n - k} gives Beta(${+P.A.toFixed(3)}, ${+P.B.toFixed(3)})`;
   $('dkP4').textContent = n ? `check: ${w.toFixed(4)} × ${(k / n).toFixed(4)} + ${(1 - w).toFixed(4)} × ${(a / (a + b)).toFixed(4)} = ${(w * k / n + (1 - w) * a / (a + b)).toFixed(6)} = (a + k)/(a + b + n) = ${P.mean.toFixed(6)}` : 'check: with n = 0 the posterior is the prior (w = 0)';
-  $('dkP5').textContent = n ? `check: posterior sd ${P.sd.toFixed(5)} against √(p̂(1 − p̂)/n) = ${Math.sqrt((k / n) * (1 - k / n) / n).toFixed(5)}` : '';
+  $('dkP5').innerHTML = n ? `check: posterior sd ${P.sd.toFixed(5)} against √(<span class="m">p̂</span>(1 − <span class="m">p̂</span>)/n) = ${Math.sqrt((k / n) * (1 - k / n) / n).toFixed(5)}` : '';
   drawBeta(P);
   // the same data under every prior, and the frequentist intervals
   const rows = PRIORS.map(pr => { const Q = posterior(pr.a, pr.b, n, k); return `<tr><td>${short(pr)}</td><td>${f3(pr.a / (pr.a + pr.b))}</td><td>${pc(n / (pr.a + pr.b + n))}</td><td>${f3(Q.mean)}</td><td>${f3(Q.lo)} – ${f3(Q.hi)}</td><td class="${Q.above > .5 ? 'bad' : 'ok'}">${pc(Q.above)}</td></tr>`; });

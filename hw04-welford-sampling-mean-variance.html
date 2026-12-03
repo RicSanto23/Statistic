@@ -555,6 +555,10 @@ table.txt th { font-family: var(--mono); font-size: .7rem; }
   .formula.big { font-size: 1.05rem; }
 }
 
+/* homework 4 additions (December 2026)
+   x̄ is x plus a combining macron, which only the math font (STIX) places correctly: in running text it goes in .m,
+   like the other math; in monospace text (table headers, tile labels) the bar is drawn as an overline. */
+.xbar{text-decoration:overline}
 </style>
 </head>
 <body>
@@ -759,7 +763,7 @@ ss += d · (x − mean)</pre>
     <div class="prose">
       <p>For each n and each hacker I take the sample mean <span class="m">x̄ = M<sub>n</sub></span> and the sample variance <span class="m">s² = SS<sub>n</sub>/(n−1)</span>. I also take the variance with divisor n, <span class="m">SS<sub>n</sub>/n</span>, to see why the n−1 is there. Then I average over the m hackers. The columns marked z say how many standard errors the average is away from the truth: for a correct estimator most of them should lie between −2 and 2, and they are marked as failures only beyond 3.3 (the 0.1% level, as on the other pages).</p>
     </div>
-    <div class="tbl-box auto scroll"><table class="num" id="avgTbl"><thead><tr><th>n</th><th>average of x̄</th><th>z for μ</th><th>average of s²<br>(divisor n−1)</th><th>z for σ²</th><th>average of SS/n<br>(divisor n)</th><th>expected<br>(n−1)/n · σ²</th><th>z for σ²</th></tr></thead><tbody></tbody></table></div>
+    <div class="tbl-box auto scroll"><table class="num" id="avgTbl"><thead><tr><th>n</th><th>average of <span class="xbar">x</span></th><th>z for μ</th><th>average of s²<br>(divisor n−1)</th><th>z for σ²</th><th>average of SS/n<br>(divisor n)</th><th>expected<br>(n−1)/n · σ²</th><th>z for σ²</th></tr></thead><tbody></tbody></table></div>
     <p class="small" id="avgNote" style="margin-top:.7rem"></p>
     <div class="charts">
       <div class="chart"><h4>Average of the sample means, against n</h4>
@@ -794,7 +798,7 @@ ss += d · (x − mean)</pre>
       <p>The averages above say nothing about how far one hacker is from the truth. For that I look at the spread between hackers: the standard deviation of the m sample means and of the m sample variances, for each n. Theory says the sample means have standard deviation <span class="m">σ/√n</span>. For the sample variance the exact value is <span class="m">√Var(s²)</span> with <span class="m">Var(s²) = μ<sub>4</sub>/n − σ⁴·(n−3)/(n(n−1))</span>, where μ<sub>4</sub> is the fourth central moment of the scores; for large n this is about <span class="m">√((μ<sub>4</sub> − σ⁴)/n)</span>.</p>
     </div>
     <div class="facts" id="spreadFacts"></div>
-    <div class="tbl-box auto scroll"><table class="num" id="spreadTbl"><thead><tr><th>n</th><th>spread of x̄<br>measured</th><th>σ/√n</th><th>ratio</th><th>spread of s²<br>measured</th><th>exact</th><th>ratio</th><th>spread of x̄<br>as share of μ</th><th>spread of s²<br>as share of σ²</th></tr></thead><tbody></tbody></table></div>
+    <div class="tbl-box auto scroll"><table class="num" id="spreadTbl"><thead><tr><th>n</th><th>spread of <span class="xbar">x</span><br>measured</th><th>σ/√n</th><th>ratio</th><th>spread of s²<br>measured</th><th>exact</th><th>ratio</th><th>spread of <span class="xbar">x</span><br>as share of μ</th><th>spread of s²<br>as share of σ²</th></tr></thead><tbody></tbody></table></div>
     <div class="charts">
       <div class="chart"><h4>Spread of the sample means, against n</h4>
         <p class="look">Both axes are logarithmic. Teal dots: measured over the m hackers. Dashed: σ/√n.</p>
@@ -821,7 +825,7 @@ ss += d · (x − mean)</pre>
     </div>
     <div class="chart-sel"><label for="mnSel">Systems per hacker, n</label><select id="mnSel"></select></div>
     <div class="charts">
-      <div class="chart"><h4>Running average of x̄, minus μ</h4>
+      <div class="chart"><h4>Running average of <span class="m">x̄</span>, minus <span class="m">μ</span></h4>
         <p class="look">Teal line: error of the average of the first h hackers. Dashed funnel: ±2σ/√(nh).</p>
         <canvas id="chMnMean" role="img" aria-label="Error of the running average of the sample means against the number of hackers"></canvas><p class="verdict" id="vdMnMean"></p></div>
       <div class="chart"><h4>Running average of the variance, minus σ²</h4>
@@ -1319,7 +1323,7 @@ function renderCov() {
     `<tr><td>${nTxt(s.n)}</td><td class="alt">${pct(s.covZ)}</td><td class="${s.okz ? 'ok' : 'bad'}">${pct(s.wz[0])} to ${pct(s.wz[1])}</td><td class="mean">${pct(s.covT)}</td><td class="${s.okt ? 'ok' : 'bad'}">${pct(s.wt[0])} to ${pct(s.wt[1])}</td></tr>`).join('');
   const firstAll = key => { for (let i = 0; i < ST.length; i++) if (ST.slice(i).every(s => s[key])) return ST[i].n; return null; };
   const nt = firstAll('okt'), nz = firstAll('okz'), s5 = ST[idxOf(5)], s2 = ST[0], badT = ST.filter(s => !s.okt).map(s => nTxt(s.n));
-  $('vdCov').innerHTML = `Each hacker builds an interval from its own x̄ and s². At n = 2, ${pct(s2.zeroFrac, 0)} of the hackers score the same on both systems: their s² is 0, their interval has zero width, and it contains μ only if the repeated score happens to be μ. With so few scores the plain 1.96 interval is also too short: at n = 5 it contains μ for ${pct(s5.covZ)} of the hackers, the t interval for ${pct(s5.covT)}. The range columns give the 99.9% confidence range, computed from the m hackers, for the true coverage; green means that 95% lies inside it. This is so for the t interval from n = ${nt ? nTxt(nt) : 'no value of n'} on, and for 1.96 from n = ${nz ? nTxt(nz) : 'no value of n'} on. ` + (badT.length ? `The t interval is still off target at n = ${badT.join(', ')}, because the scores are not normal and the intervals rest on only a few of them.` : 'The t interval is consistent with 95% at every n.');
+  $('vdCov').innerHTML = `Each hacker builds an interval from its own <span class="m">x̄</span> and s². At n = 2, ${pct(s2.zeroFrac, 0)} of the hackers score the same on both systems: their s² is 0, their interval has zero width, and it contains μ only if the repeated score happens to be μ. With so few scores the plain 1.96 interval is also too short: at n = 5 it contains μ for ${pct(s5.covZ)} of the hackers, the t interval for ${pct(s5.covT)}. The range columns give the 99.9% confidence range, computed from the m hackers, for the true coverage; green means that 95% lies inside it. This is so for the t interval from n = ${nt ? nTxt(nt) : 'no value of n'} on, and for 1.96 from n = ${nz ? nTxt(nz) : 'no value of n'} on. ` + (badT.length ? `The t interval is still off target at n = ${badT.join(', ')}, because the scores are not normal and the intervals rest on only a few of them.` : 'The t interval is consistent with 95% at every n.');
 }
 
 function renderSpread() {
@@ -1333,15 +1337,15 @@ function renderSpread() {
   const nMean = Math.ceil((20 * Math.sqrt(D.s2) / D.mu) ** 2); let nVar = 3; while (nVar < 5e6 && Math.sqrt(varS2(D, nVar)) / D.s2 > 0.05) nVar++;
   RES.need = { nMean, nVar };
   $('spreadFacts').innerHTML =
-    tileHtml(f(slM, 2), `slope of the spread of x̄ against n, on log axes (theory ${f(slMt, 2)})`) +
+    tileHtml(f(slM, 2), `slope of the spread of <span class="xbar">x</span> against n, on log axes (theory ${f(slMt, 2)})`) +
     tileHtml(f(slV, 2), `slope of the spread of s², for n ≥ 10 (exact formula ${f(slVt, 2)})`) +
-    tileHtml(fmtN(nMean), 'systems needed for the typical error of x̄ to fall below 5% of μ') +
+    tileHtml(fmtN(nMean), 'systems needed for the typical error of <span class="xbar">x</span> to fall below 5% of μ') +
     tileHtml(fmtN(nVar), 'systems needed for the typical error of s² to fall below 5% of σ²', true);
   const worstM = Math.max(...ST.map(s => Math.abs(s.sdMean / s.thSdMean - 1))), worstV = Math.max(...ST.map(s => Math.abs(s.sdS2 / s.thSdS2 - 1)));
   const s100 = ST[idxOf(100)], s1k = ST[idxOf(10000)];
   $('vdSdMean').textContent = `Measured slope ${f(slM, 2)}; the theory σ/√n has ${f(slMt, 2)}. The measured spread is within ${f(100 * worstM, 1)}% of σ/√n at every n.`;
-  $('vdSdVar').textContent = `For n ≥ 10 the measured slope is ${f(slV, 2)}, the exact formula's is ${f(slVt, 2)}. The measured spread is within ${f(100 * worstV, 1)}% of the exact value at every n. The spread of s² is always larger, relative to its target, than the spread of x̄.`;
-  $('spreadConclusion').innerHTML = `<strong>What I conclude.</strong> Increasing n does not move the averages (they were already right) but it shrinks the variability of both estimators like 1/√n: with four times as many systems per hacker the spread of x̄ and of s² is about halved. At n = 100 the typical error of x̄ is ${pct(s100.sdMean / D.mu)} of μ and that of s² is ${pct(s100.sdS2 / D.s2)} of σ²; at n = 10,000 they are ${pct(s1k.sdMean / D.mu, 2)} and ${pct(s1k.sdS2 / D.s2, 2)}. The variance is the harder one to pin down: it needs about ${fmtN(nVar)} systems for the precision the mean reaches with ${fmtN(nMean)}, because its spread depends on the fourth moment (μ₄/σ⁴ = ${f(D.kappa, 2)} here), not only on σ. The shape changes as well: the sample means turn into a bell (the central limit theorem), and the sample variances, which cannot go below 0, start out skewed to the right and need a larger n to look like a bell.`;
+  $('vdSdVar').innerHTML = `For n ≥ 10 the measured slope is ${f(slV, 2)}, the exact formula's is ${f(slVt, 2)}. The measured spread is within ${f(100 * worstV, 1)}% of the exact value at every n. The spread of s² is always larger, relative to its target, than the spread of <span class="m">x̄</span>.`;
+  $('spreadConclusion').innerHTML = `<strong>What I conclude.</strong> Increasing n does not move the averages (they were already right) but it shrinks the variability of both estimators like 1/√n: with four times as many systems per hacker the spread of <span class="m">x̄</span> and of s² is about halved. At n = 100 the typical error of <span class="m">x̄</span> is ${pct(s100.sdMean / D.mu)} of μ and that of s² is ${pct(s100.sdS2 / D.s2)} of σ²; at n = 10,000 they are ${pct(s1k.sdMean / D.mu, 2)} and ${pct(s1k.sdS2 / D.s2, 2)}. The variance is the harder one to pin down: it needs about ${fmtN(nVar)} systems for the precision the mean reaches with ${fmtN(nMean)}, because its spread depends on the fourth moment (μ₄/σ⁴ = ${f(D.kappa, 2)} here), not only on σ. The shape changes as well: the sample means turn into a bell (the central limit theorem), and the sample variances, which cannot go below 0, start out skewed to the right and need a larger n to look like a bell.`;
 }
 
 /* ---------- charts ---------- */
@@ -1381,7 +1385,7 @@ function drawAvg() {
   let lo = D.mu - 2 * se(2), hi = D.mu + 2 * se(2);
   ST.forEach(s => { lo = Math.min(lo, s.avgMean); hi = Math.max(hi, s.avgMean); });
   const pad = (hi - lo) * .12, ym = niceTicks(lo - pad, hi + pad, 5);
-  let F = axes($('chAvgMean'), { xlog: true, xMin: 2, xMax: N_MAX, yMin: ym.min, yMax: ym.max, xTicks: xT, yTicks: ym.ticks, xFmt: tickFmt, yFmt: v => +v.toFixed(3), xLabel: 'systems per hacker, n', yLabel: 'average of x̄', left: 62 });
+  let F = axes($('chAvgMean'), { xlog: true, xMin: 2, xMax: N_MAX, yMin: ym.min, yMax: ym.max, xTicks: xT, yTicks: ym.ticks, xFmt: tickFmt, yFmt: v => +v.toFixed(3), xLabel: 'systems per hacker, n', yLabel: 'average sample mean', left: 62 });
   band(F, xs, xs.map(n => D.mu - 2 * se(n)), xs.map(n => D.mu + 2 * se(n)), hexA(ink, .1));
   hline(F, D.mu, ink);
   dots(F, ST.map(s => [s.n, s.avgMean]), key);
@@ -1411,7 +1415,7 @@ function drawSpread() {
     polyline(F, xs.map(n => [n, theo(n)]), css('--ink'), 1.6, [5, 4]);
     dots(F, ST.map(s => [s.n, meas(s)]), color, 4.4);
   };
-  mk('chSdMean', s => s.sdMean, n => Math.sqrt(D.s2 / n), css('--key'), 'spread of x̄');
+  mk('chSdMean', s => s.sdMean, n => Math.sqrt(D.s2 / n), css('--key'), 'spread of the sample mean');
   mk('chSdVar', s => s.sdS2, n => Math.sqrt(varS2(D, n)), css('--pub'), 'spread of s²');
 }
 
@@ -1467,19 +1471,19 @@ function drawMN() {
   hline(F, 0, ink, [2, 3], 1.2); hline(F, -D.s2 / n, hash, [6, 4], 1.6);
   polyline(F, e3, hash, 2); polyline(F, e2, pub, 2);
   const last = k => k[k.length - 1][1];
-  $('vdMnMean').textContent = `After all ${fmtN(m)} hackers the average of x̄ is off from μ by ${f(last(e1), 4)}, inside the funnel ±${f(funM(m), 4)}. The funnel narrows like 1/√h.`;
+  $('vdMnMean').innerHTML = `After all ${fmtN(m)} hackers the average of <span class="m">x̄</span> is off from μ by ${f(last(e1), 4)}, inside the funnel ±${f(funM(m), 4)}. The funnel narrows like 1/√h.`;
   const gap = D.s2 / n, hidden = gap < funV(m);
   $('vdMnVar').textContent = `After all ${fmtN(m)} hackers the average of s² is off by ${f(last(e2), 4)} (funnel ±${f(funV(m), 4)}) and the average of SS/n by ${f(last(e3), 4)}, next to the predicted −σ²/n = ${f(-gap, 4)}. ` + (hidden ? 'At this n the bias is smaller than the funnel, so even all these hackers cannot see it: pick a smaller n.' : 'More hackers narrow the funnel but never close that gap.');
   $('mnHead').textContent = `At n = ${nTxt(n)} and m = ${fmtN(m)}`;
   const rows = [
-    ['x̄ of one hacker', '0', 'σ/√n', `standard deviation ${f(Math.sqrt(D.s2 / n), 4)}`],
+    ['<span class="m">x̄</span> of one hacker', '0', 'σ/√n', `standard deviation ${f(Math.sqrt(D.s2 / n), 4)}`],
     ['s² of one hacker', '0', '√Var(s²), about √((μ₄ − σ⁴)/n)', `standard deviation ${f(Math.sqrt(vS), 4)}`],
-    ['average of x̄ over m hackers', '0', 'σ/√(nm)', `±${f(Math.sqrt(D.s2 / (n * m)), 5)}`],
+    ['average of <span class="m">x̄</span> over m hackers', '0', 'σ/√(nm)', `±${f(Math.sqrt(D.s2 / (n * m)), 5)}`],
     ['average of s² over m hackers', '0', '√(Var(s²)/m)', `±${f(Math.sqrt(vS / m), 5)}`],
     ['average of SS/n over m hackers', '−σ²/n', '(n−1)/n · √(Var(s²)/m)', `bias ${f(-gap, 4)}, spread ±${f((n - 1) / n * Math.sqrt(vS / m), 5)}`]
   ];
   $('mnTbl').tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
-  $('mnConclusion').innerHTML = `<strong>What I conclude.</strong> n and m do different jobs. More systems per hacker (n) makes <i>each</i> hacker's x̄ and s² better, with errors that fall like 1/√n, and it also removes the bias of dividing by n, which is σ²/n. More hackers (m) makes the <i>average</i> over hackers better, with errors that fall like 1/√m, but it cannot remove a bias: the average of SS/n converges, very precisely, to the wrong number. In the exercise, the average of x̄ and the average of s² are unbiased, so for them both knobs help, and together they give an error of σ/√(nm) for the mean.`;
+  $('mnConclusion').innerHTML = `<strong>What I conclude.</strong> n and m do different jobs. More systems per hacker (n) makes <i>each</i> hacker's <span class="m">x̄</span> and s² better, with errors that fall like 1/√n, and it also removes the bias of dividing by n, which is σ²/n. More hackers (m) makes the <i>average</i> over hackers better, with errors that fall like 1/√m, but it cannot remove a bias: the average of SS/n converges, very precisely, to the wrong number. In the exercise, the average of <span class="m">x̄</span> and the average of s² are unbiased, so for them both knobs help, and together they give an error of σ/√(nm) for the mean.`;
 }
 function renderLuck() {
   const R = RES, D = R.D, s5 = Array.from(R.M[idxOf(5)]).sort((a, b) => a - b), s500 = Array.from(R.M[idxOf(500)]).sort((a, b) => a - b);
